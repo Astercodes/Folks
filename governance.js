@@ -17,10 +17,10 @@ const modules = [
 ["Family Governance Dashboard","Quarterly governance summary","Family vision and mission overview|Active strategic goals|Upcoming family meetings|Pending decisions and approvals|Outstanding resolutions|Assigned responsibilities|Policies due for review|Strategic plan progress|Family achievements|Governance reports|Recent governance activities|Reminders and notifications"]
 ].map(([title,prompt,features])=>({title,prompt,features:features.split('|')}))
 
-const panel=document.createElement('dialog')
+const panel=document.createElement('section')
 panel.id='governance'
 panel.setAttribute('aria-label','Family administration categories')
-document.body.append(panel)
+panel.tabIndex=-1
 const inside=s=>panel.querySelector(s)
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const day=offset=>{
@@ -28,7 +28,7 @@ const day=offset=>{
  d.setDate(d.getDate()+offset)
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
-let category=0, section=-1, role='Admin', origin='', position=0
+let category=0, section=-1, role='Admin'
 const records=vault.data.records
 function allowed(r){return role==='Admin'||r.access!=='Private'}
 function editable(r){return role==='Admin'||r.access==='Can edit'}
@@ -36,23 +36,18 @@ const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id})).filter(allowed)
 const openRecords=()=>visibleRecords().filter(r=>r.status!=='Complete')
 const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(7)).sort((a,b)=>a.date.localeCompare(b.date))
 function enterArea(n){
- if(!panel.open){
-   origin=location.hash;position=scrollY
-   panel.showModal()
- }
+ if(saving)return
+ if(inside('#gedit') && changed && !confirm('Discard unsaved record changes?'))return
+ changed=false
  category=n;section=-1
- panel.classList.remove('slide')
- void panel.offsetWidth
- panel.classList.add('slide')
+ if(drawer.open)drawer.close()
+ search.value=''
+ filter()
  paint()
+ const selected=sidebar.querySelector('[aria-current]')
+ if(!mobile.matches)selected.scrollIntoView({block:'nearest'})
+ panel.focus({preventScroll:true})
 }
-function exitArea(){
- if(!panel.open||saving)return
- panel.close();panel.replaceChildren();home()
- history.replaceState(null,"",location.pathname)
- window.scrollTo(0,position)
-}
-panel.oncancel=e=>{e.preventDefault();exitArea()}
 const options=(values,current)=>values.map(x=>`<option ${x===current?'selected':''}>${safe(x)}</option>`).join('')
 const icon=(d)=>`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 const searchIcon=icon('M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6')
@@ -60,13 +55,7 @@ const bell=icon('M4 17h16l-2-4V9a6 6 0 1 0-12 0v4ZM10 20q2 3 4 0')
 const report=icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')
 function paint(){
  const area=areas[category]
- panel.innerHTML=`<div class="gbar">
- <button data-act="prev" aria-label="Previous category">←</button>
- <span>${num(category+1)} / 20</span>
- <button data-act="next" aria-label="Next category">→</button>
- <select aria-label="Select category" id="gcategory">${areas.map((a,i)=>`<option value="${i}" ${category===i?'selected':''}>${a.title}</option>`).join('')}</select>
- <button data-act="exit" aria-label="Close panel">×</button></div>
- <div class="gscroll"><div class="gbanner"><div><small>${category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>${category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
  ${category?`<div class="gbody"><small>Category overview</small><ul>${area.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>`:`<div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search governance" aria-label="Search governance" id="gquery"></div>
  <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>
@@ -155,7 +144,7 @@ function record(id){
  const fresh=!h.length
  if(fresh)records.push(h)
  h.push(v)
- try{await vault.save()}catch(err){h.pop();if(fresh)records.pop();throw err}
+ try{await vault.save();changed=false}catch(err){h.pop();if(fresh)records.pop();throw err}
  section=r.m;paint()
  }catch(err){alert(err.message);button.disabled=false;button.textContent='Save record'}
  finally{saving=false}
@@ -184,18 +173,15 @@ panel.oninput=e=>{
  inside('#gcontent').innerHTML=`<h3>Search results</h3><h4>Sections · ${matches.length}</h4><div class="ggrid">${matches.map(([,i])=>card(i)).join('')}</div><h4>Records · ${found.length}</h4>${rows(found)}`
 }
 panel.onchange=e=>{
- if(e.target.id==='gcategory')enterArea(Number(e.target.value))
+
  if(e.target.id==='grole'){role=e.target.value;paint()}
 }
 panel.onclick=e=>{
  if(saving)return
  const button=e.target.closest('[data-act]')
- if(!button){if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)exitArea();return}
+ if(!button)return
  const id=Number(button.dataset.id)
  switch(button.dataset.act){
- case 'exit':exitArea();break
- case 'next':enterArea((category+1)%20);break
- case 'prev':enterArea((category+19)%20);break
  case 'module':inside('#gquery').value='';show(id);break
  case 'back':section=-1;paint();break
  case 'alerts':inside('#gquery').value='';show(-2);break
@@ -205,34 +191,51 @@ panel.onclick=e=>{
  }
 }
 
-let saving=false
+let saving=false,changed=false
+panel.addEventListener("input",e=>{if(e.target.closest("#gedit"))changed=true})
 window.onhashchange=lock
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}})
 document.querySelector('#session').innerHTML='<span>Local profile</span><button id="logout">Sign out ↗</button>'
 document.querySelector('#logout').onclick=lock
 const main=document.querySelector('main')
-function home(){
- role='Admin'
- const name=safe(vault.data.household)
- main.innerHTML=`<div class="workspace"><div class="welcome"><div><small>Family portal</small><h1>${name}</h1>
- <p>${records.length} governance records &nbsp; · &nbsp; ${reminders().length} upcoming reminders</p>
- <button id="resume">Family Governance <span>→</span></button></div>${artwork(0)}</div>
- <div class="browse"><h2>Family administration</h2><input type="search" id="filter" placeholder="Search 20 categories" aria-label="Search categories"></div>
- <div class="tiles"></div></div>`
- function filter(){
- const query=main.querySelector('#filter').value.toLowerCase().trim()
- main.querySelector('.tiles').innerHTML=areas.map((a,i)=>a.title.toLowerCase().includes(query)?`<button data-category="${i}"><span>${num(i+1)} <b>↗</b></span><strong>${a.title}</strong><em>${i?'Overview':'14 sections · Dashboard'}</em></button>`:'').join('')||'<p>No matching categories.</p>'
- }
- main.querySelector('#filter').oninput=filter
- main.querySelector('#resume').onclick=()=>enterArea(0)
- main.querySelector('.tiles').onclick=e=>{
+main.className='workspace'
+main.innerHTML=`<button id="openCategories" aria-controls="drawer" aria-haspopup="dialog">☰ &nbsp; Categories</button><dialog id="drawer" aria-label="Categories"></dialog>`
+const sidebar=document.createElement('aside')
+sidebar.className='categories'
+sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
+<label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find a category" aria-label="Search categories"></label>
+<div class="railTitle">Categories <span>20</span></div>
+<div class="rail" role="navigation" aria-label="Family administration"></div>`
+const search=sidebar.querySelector('input')
+const rail=sidebar.querySelector('.rail')
+const drawer=main.querySelector('#drawer')
+const mobile=matchMedia('(max-width:760px)')
+const toggle=main.querySelector('#openCategories')
+main.append(panel)
+function layout(){
+ if(drawer.open)drawer.close()
+ if(mobile.matches)drawer.append(sidebar)
+ else main.insertBefore(sidebar,panel)
+}
+mobile.addEventListener('change',layout)
+layout()
+function filter(){
+ const query=search.value.trim().toLowerCase()
+ rail.innerHTML=areas.map((a,i)=>a.title.toLowerCase().includes(query)?`<button data-category="${i}" ${i===category?'aria-current="page"':''}><span>${num(i+1)}</span>${a.title}</button>`:'').join('')||'<p>No matching categories.</p>'
+}
+search.oninput=filter
+sidebar.querySelector('button').onclick=()=>drawer.close()
+toggle.onclick=()=>{
+ drawer.showModal()
+ rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+}
+rail.onclick=e=>{
  const button=e.target.closest('[data-category]')
  if(button)enterArea(Number(button.dataset.category))
- }
- filter()
 }
 const target=Number(location.hash.match(/^#area-(\d+)$/)?.[1])
 history.replaceState(null,'',location.pathname)
-home()
-if(target>=1&&target<=20)enterArea(target-1)
+enterArea(target>=1&&target<=20?target-1:0)
 }
+
+
