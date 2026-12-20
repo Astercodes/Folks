@@ -123,7 +123,7 @@ function dimensions(){
  return topics.map((t,i)=>`<article class="chapter">
  <figure><div class="frame">${artwork(i)}</div>
  </figure>
- <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p></div>
+ <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p>${i===0?'<a class="glaunch" href="#area-1">Explore Family Governance ↗</a>':''}</div>
  </article>`).join('')
 }
 const landing=hero+
@@ -141,7 +141,9 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 function render(){
  closeMenus();observer.disconnect()
  let [route,id]=location.hash.slice(1).split('-'),i=Number(id)
- if(route==='area'){route=i===20?'intelligence':'topic';i=ids.findIndex(a=>a.includes(i))}
+ const requested=route==='area'&&i>=1&&i<=20?i-1:route==='topic'&&i===0?0:-1
+ if(panel.open)panel.close()
+ if(requested>=0)route='home'
  if(route==='group')route='platform'
  let content
  if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('FOLKS',...notices[route])}${cta(route==='signin'?'preview':route==='policy'?'privacy':'faq',route==='signin'?'Explore the preview':route==='policy'?'Privacy & security':'Read FAQs')}</section>`
@@ -170,6 +172,7 @@ function render(){
  $('main').innerHTML=content+(['start','preview'].includes(route)?'':home?end:end+newsletter)
 
  if($('#feature'))selectTopic(0)
+ if(requested>=0)enterArea(requested)
  document.title='FOLKS — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
@@ -177,6 +180,7 @@ function render(){
 }
 window.onhashchange=render
 render()
+
 
 
 
