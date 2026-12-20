@@ -74,3 +74,15 @@ body:has(.workspace) header{padding-inline:28px;flex:none;height:70px}
 .find input{font-size:16px}
 body:has(.workspace) header{padding-inline:20px}
 }
+
+.rail button.active{font-weight:600;background:#ffe7da;color:#a10430;box-shadow:inset 3px 0 #ed421a}
+.rail button.active span{color:inherit}
+.rail button i{width:7px;height:7px;margin-left:auto;margin-right:4px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(-45deg);transition:transform .22s;flex:none}
+.rail button[aria-expanded=true] i{transform:rotate(45deg)}
+.subrail:not([hidden]){display:grid;gap:3px;margin:6px 0 12px 19px;padding:0 0 0 10px;border-left:1px solid #ecd2c7;animation:rise .24s}
+.subrail a{display:block;position:relative;font-size:13px;line-height:1.45;color:#674f56;padding:10px 12px;border-radius:9px}
+.subrail a:hover{color:#ab032c;background:#fff1e9}
+.subrail a[aria-current]{background:#ffefe5;color:#90002e;font-weight:600}
+.subrail a[aria-current]:before{content:"";position:absolute;background:#dc3119;width:7px;height:7px;border-radius:50%;left:-14px;top:calc(50% - 3px)}
+@media(max-width:760px){.subrail a{font-size:14px;padding-block:12px}}
+

@@ -1,6 +1,6 @@
 export function portal(vault,{artwork,num,ids,lock}){
 // Each module has a title, a sample record prompt and its feature catalogue.
-const modules = [
+const governance = [
 ["Family Constitution","Article 1 · Our purpose","Constitution creation and customisable templates|Articles, clauses and provisions|Family rights and obligations|Member review and approval|Digital acknowledgement and signatures|Amendments and version history"],
 ["Family Vision and Mission Statements","The home we want to build","Family vision statement|Family mission statement|Family purpose statement|Short-term and long-term aspirations|Member contributions and approval|Periodic review and updates"],
 ["Family Core Values","How we practise generosity","Core values selection and definition|Supporting beliefs and convictions|Practical expressions of each value|Scriptural foundations|Family values acknowledgement|Values reflection and review"],
@@ -17,6 +17,8 @@ const modules = [
 ["Family Governance Dashboard","Quarterly governance summary","Family vision and mission overview|Active strategic goals|Upcoming family meetings|Pending decisions and approvals|Outstanding resolutions|Assigned responsibilities|Policies due for review|Strategic plan progress|Family achievements|Governance reports|Recent governance activities|Reminders and notifications"]
 ].map(([title,prompt,features])=>({title,prompt,features:features.split('|')}))
 
+const catalog=areas.map((area,index)=>index===0?governance:area.features.map(title=>({title,prompt:title,features:[title]})))
+let modules=governance,expanded=-1
 const panel=document.createElement('section')
 panel.id='governance'
 panel.setAttribute('aria-label','Family administration categories')
@@ -32,21 +34,38 @@ let category=0, section=-1, role='Admin'
 const records=vault.data.records
 function allowed(r){return role==='Admin'||r.access!=='Private'}
 function editable(r){return role==='Admin'||r.access==='Can edit'}
-const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id})).filter(allowed).sort((a,b)=>b.time-a.time)
+const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id})).filter(r=>(r.category??0)===category&&allowed(r)).sort((a,b)=>b.time-a.time)
 const openRecords=()=>visibleRecords().filter(r=>r.status!=='Complete')
 const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(7)).sort((a,b)=>a.date.localeCompare(b.date))
-function enterArea(n){
- if(saving)return
- if(inside('#gedit') && changed && !confirm('Discard unsaved record changes?'))return
+function route(n,i){
+ return '#area-'+(n+1)+(i>=0?'/feature-'+(i+1):'')
+}
+function enterArea(n,i=-1,mode='push'){
+ if(saving||changed&&inside('#gedit')&&!confirm('Discard unsaved record changes?'))return false
  changed=false
- category=n;section=-1
+ category=n
+ modules=catalog[n]
+ section=i
+ expanded=mode==='initial'&&i===-1?-1:n
  if(drawer.open)drawer.close()
  search.value=''
  filter()
  paint()
- const selected=sidebar.querySelector('[aria-current]')
- if(!mobile.matches)selected.scrollIntoView({block:'nearest'})
+ const current=rail.querySelector('[aria-current]')||rail.querySelector('[data-category="'+n+'"]')
+ if(!mobile.matches)current?.scrollIntoView({block:'nearest'})
  panel.focus({preventScroll:true})
+ document.title=(modules[i]?.title||areas[n].title)+' · FOLKS'
+ const path=route(n,i)
+ if(mode==='initial')history.replaceState(null,'',path)
+ else if(location.hash!==path)history.pushState(null,'',path)
+ return true
+}
+function followLocation(mode){
+ const match=location.hash.match(/^#area-(\d+)(?:\/feature-(\d+))?$/)
+ const n=Number(match?.[1])-1,i=Number(match?.[2])-1
+ if(mode!=='initial'&&!catalog[n]){lock();return}
+ const target=catalog[n]?n:0
+ if(!enterArea(target,catalog[target][i]?i:-1,mode))history.replaceState(null,'',route(category,section))
 }
 const options=(values,current)=>values.map(x=>`<option ${x===current?'selected':''}>${safe(x)}</option>`).join('')
 const icon=(d)=>`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
@@ -56,17 +75,17 @@ const report=icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')
 function paint(){
  const area=areas[category]
  panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>${category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
- ${category?`<div class="gbody"><small>Category overview</small><ul>${area.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>`:`<div class="gtools">
- <div class="gsearch">${searchIcon}<input type="search" placeholder="Search governance" aria-label="Search governance" id="gquery"></div>
+ <div class="gtools">
+ <div class="gsearch">${searchIcon}<input type="search" placeholder="Search this category" aria-label="Search governance" id="gquery"></div>
  <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>
  <button data-act="alerts" aria-label="Reminders" title="Reminders">${bell}<b>${reminders().length}</b></button>
  <button data-act="export" aria-label="Export report" title="Export report">${report}</button></div>
- <div class="gbody"><div id="gcontent"></div><p class="gnote">Saved on this device. Member view simulates permissions. Reminders appear here only.</p></div>`}</div>`
- if(!category)show(section)
+ <div class="gbody"><div id="gcontent"></div><p class="gnote">Saved on this device. Member view simulates permissions. Reminders appear here only.</p></div></div>`
+ show(section)
 }
 function card(i){
  const m=modules[i]
- return `<button class="gcard" data-act="module" data-id="${i}"><span>${num(i+1)}</span><div>${m.title}<em>${m.features.length} features</em></div><b>↗</b></button>`
+ return `<button class="gcard" data-act="module" data-id="${i}"><span>${num(i+1)}</span><div>${m.title}<em>${category?visibleRecords().filter(r=>r.m===i).length+' records':m.features.length+' features'}</em></div><b>↗</b></button>`
 }
 function rows(entries){
  return entries.map(r=>`<button class="grow" data-act="record" data-id="${r.id}"><div>${safe(r.title)}<em>${safe(r.owner||'Unassigned')} · ${r.date||'No date'}</em></div><span>${r.status}</span></button>`).join('')||'<p>No records here yet.</p>'
@@ -81,19 +100,19 @@ function dashboard(){
 function show(i){
  section=i
  const main=inside('#gcontent')
- if(i===-1)main.innerHTML=dashboard()+`<div class="gtitle"><h3>Explore governance</h3><small>01 — 14</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
+ if(i===-1)main.innerHTML=(category?"":dashboard())+`<div class="gtitle"><h3>${category?"Features":"Explore governance"}</h3><small>01 — ${num(modules.length)}</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
  else if(i===-2)main.innerHTML=back()+`<h3>Reminders</h3><p>Overdue or due within seven days</p>`+rows(reminders())
  else{
  const m=modules[i]
- const extras=i===13?dashboard()+`<h4>Recent activity</h4>`+rows(visibleRecords()):''
- main.innerHTML=back()+`<small>Section ${num(i+1)} / 14</small><h3>${m.title}</h3>${extras}
- <div class="gtitle"><h4>${i===13?'Reports':'Records'}</h4>${role==='Admin'?'<button class="gprimary" data-act="new">＋ New record</button>':''}</div>
- ${rows(visibleRecords().filter(r=>r.m===i))}<h4>Feature overview</h4><ul>${m.features.map(f=>`<li>${f}</li>`).join('')}</ul>
- <button class="gnext" data-act="module" data-id="${(i+1)%14}">Next · ${modules[(i+1)%14].title} →</button>`
+ const extras=!category&&i===13?dashboard()+`<h4>Recent activity</h4>`+rows(visibleRecords()):''
+ main.innerHTML=back()+`<small>${areas[category].title} · ${num(i+1)} / ${num(modules.length)}</small><h3>${m.title}</h3>${extras}
+ <div class="gtitle"><h4>${!category&&i===13?'Reports':'Records'}</h4>${role==='Admin'?'<button class="gprimary" data-act="new">＋ New record</button>':''}</div>
+ ${rows(visibleRecords().filter(r=>r.m===i))}${category?'':`<h4>Feature overview</h4><ul>${m.features.map(f=>`<li>${f}</li>`).join('')}</ul>`}
+ <button class="gnext" data-act="module" data-id="${(i+1)%modules.length}">Next · ${modules[(i+1)%modules.length].title} →</button>`
  }
- if(i!==-1)inside('.gscroll').scrollTop=inside('.gbanner').offsetHeight
+ inside('.gscroll').scrollTop=0
 }
-function back(){return '<button class="gback" data-act="back">← Governance overview</button>'}
+function back(){return '<button class="gback" data-act="back">← Category overview</button>'}
 const templates={
  0:'Article 1 · Purpose\n\nArticle 2 · Rights and obligations\n\nArticle 3 · Decisions and amendments\n\nAcknowledgements and date\n',
  1:'Vision\n\nMission\n\nPurpose\n\nAspirations\n',
@@ -104,7 +123,7 @@ const templates={
 }
 function record(id){
  const h=records[id]||[]
- const r=h.at(-1)||{m:section,title:'',notes:templates[section]||'',owner:'',access:'Private',status:'Draft',remind:true,files:[]}
+ const r=h.at(-1)||{m:section,title:'',notes:category?'':templates[section]||'',owner:'',access:'Private',status:'Draft',remind:true,files:[]}
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
  const m=modules[r.m],edit=editable(r)
  inside('#gcontent').innerHTML=back()+`<small>${m.title}</small><h3>${h.length?'Record details':'New record'}</h3>
@@ -128,7 +147,7 @@ function record(id){
  e.preventDefault();e.stopPropagation()
  if(!edit)return
  const data=new FormData(form)
- const v={...r,...Object.fromEntries(data),access:data.get('access')||r.access,time:Date.now(),remind:data.has('remind'),files:r.files.concat(data.getAll('files').filter(f=>f.name))}
+ const v={...r,category,...Object.fromEntries(data),access:data.get('access')||r.access,time:Date.now(),remind:data.has('remind'),files:r.files.concat(data.getAll('files').filter(f=>f.name))}
  const button=form.querySelector('.gprimary')
  if(saving)return
  saving=true;button.disabled=true;button.textContent='Saving…'
@@ -145,7 +164,7 @@ function record(id){
  if(fresh)records.push(h)
  h.push(v)
  try{await vault.save();changed=false}catch(err){h.pop();if(fresh)records.pop();throw err}
- section=r.m;paint()
+ section=r.m;expanded=category;filter();history.replaceState(null,'',route(category,section));paint()
  }catch(err){alert(err.message);button.disabled=false;button.textContent='Save record'}
  finally{saving=false}
  }
@@ -157,17 +176,18 @@ function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(a.href),20000)
 }
 function exportReport(){
- const lines=visibleRecords().filter(r=>section<0||section===13||r.m===section).map(r=>[modules[r.m].title,r.feature,r.title,r.status,r.owner,r.date,r.notes,r.access,r.files.map(f=>f.name).join(', '),new Date(r.time).toISOString()])
+ const lines=visibleRecords().filter(r=>section<0||(!category&&section===13)||r.m===section).map(r=>[modules[r.m].title,r.feature,r.title,r.status,r.owner,r.date,r.notes,r.access,r.files.map(f=>f.name).join(', '),new Date(r.time).toISOString()])
  lines.unshift(['Section','Feature','Title','Status','Owner','Date','Notes','Access','Attachments','Updated'])
  const csv=lines.map(row=>row.map(x=>'"'+String(x||'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
- download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'FOLKS-governance.csv')
+ download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'FOLKS-'+areas[category].title+'.csv')
 }
 panel.oninput=e=>{
  if(e.target.id!=='gquery')return
+ if(inside('#gedit')&&changed&&!confirm('Discard unsaved record changes?')){e.target.value='';return}
+ changed=false
  const q=e.target.value.trim().toLowerCase()
- if(!q){show(-1);return}
+ if(!q){show(section);return}
  inside(".gscroll").scrollTop=inside(".gbanner").offsetHeight
- section=-1
  const matches=modules.map((m,i)=>[m,i]).filter(([m])=>[m.title,...m.features].some(s=>s.toLowerCase().includes(q)))
  const found=visibleRecords().filter(r=>[r.title,r.notes,r.owner,r.feature,...r.files.map(f=>f.name)].join(' ').toLowerCase().includes(q))
  inside('#gcontent').innerHTML=`<h3>Search results</h3><h4>Sections · ${matches.length}</h4><div class="ggrid">${matches.map(([,i])=>card(i)).join('')}</div><h4>Records · ${found.length}</h4>${rows(found)}`
@@ -182,10 +202,10 @@ panel.onclick=e=>{
  if(!button)return
  const id=Number(button.dataset.id)
  switch(button.dataset.act){
- case 'module':inside('#gquery').value='';show(id);break
- case 'back':section=-1;paint();break
+ case 'module':enterArea(category,id);break
+ case 'back':enterArea(category);break
  case 'alerts':inside('#gquery').value='';show(-2);break
- case 'record':record(id);break
+ case 'record':enterArea(category,records[id].at(-1).m);record(id);break
  case 'new':record(-1);break
  case 'export':exportReport();break
  }
@@ -193,7 +213,7 @@ panel.onclick=e=>{
 
 let saving=false,changed=false
 panel.addEventListener("input",e=>{if(e.target.closest("#gedit"))changed=true})
-window.onhashchange=lock
+window.onhashchange=()=>followLocation('history')
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}})
 document.querySelector('#session').innerHTML='<span>Local profile</span><button id="logout">Sign out ↗</button>'
 document.querySelector('#logout').onclick=lock
@@ -203,7 +223,7 @@ main.innerHTML=`<button id="openCategories" aria-controls="drawer" aria-haspopup
 const sidebar=document.createElement('aside')
 sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
-<label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find a category" aria-label="Search categories"></label>
+<label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
 <div class="railTitle">Categories <span>20</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>`
 const search=sidebar.querySelector('input')
@@ -221,21 +241,46 @@ mobile.addEventListener('change',layout)
 layout()
 function filter(){
  const query=search.value.trim().toLowerCase()
- rail.innerHTML=areas.map((a,i)=>a.title.toLowerCase().includes(query)?`<button data-category="${i}" ${i===category?'aria-current="page"':''}><span>${num(i+1)}</span>${a.title}</button>`:'').join('')||'<p>No matching categories.</p>'
+ rail.innerHTML=areas.map((a,i)=>{
+ const byTitle=a.title.toLowerCase().includes(query)
+ const children=catalog[i].map((m,j)=>byTitle||m.title.toLowerCase().includes(query)?
+ `<a href="${route(i,j)}" data-feature="${j}" data-parent="${i}" ${category===i&&section===j?'aria-current="page"':''}>${m.title}</a>`:'').join('')
+ if(!children)return ''
+ const open=query?true:expanded===i
+ return `<button data-category="${i}" aria-controls="features-${i}" aria-expanded="${open}" ${i===category?'class="active"':''}><span>${num(i+1)}</span>${a.title}<i aria-hidden="true"></i></button>
+ <div id="features-${i}" class="subrail" ${open?'':'hidden'}>
+ <a href="${route(i,-1)}" data-parent="${i}" data-feature="-1" ${category===i&&section<0?'aria-current="page"':''}>Overview</a>${children}</div>`
+ }).join('')||'<p>No matching categories or features.</p>'
 }
 search.oninput=filter
 sidebar.querySelector('button').onclick=()=>drawer.close()
 toggle.onclick=()=>{
  drawer.showModal()
- rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+ const active=rail.querySelector('[aria-current]')
+ const target=active?.offsetHeight?active:rail.querySelector('.active')
+ target?.scrollIntoView({block:'nearest'})
 }
 rail.onclick=e=>{
+ const link=e.target.closest('[data-feature]')
+ if(link){
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ enterArea(Number(link.dataset.parent),Number(link.dataset.feature))
+ return
+ }
  const button=e.target.closest('[data-category]')
- if(button)enterArea(Number(button.dataset.category))
+ if(!button)return
+ const n=Number(button.dataset.category)
+ if(n!==category&&!mobile.matches){enterArea(n);return}
+ const open=button.getAttribute('aria-expanded')==='true'
+ search.value=''
+ expanded=open?-1:n
+ filter()
+ const current=rail.querySelector('[data-category="'+n+'"]')
+ current.focus({preventScroll:true})
+ current.scrollIntoView({block:open?'nearest':'start'})
 }
-const target=Number(location.hash.match(/^#area-(\d+)$/)?.[1])
-history.replaceState(null,'',location.pathname)
-enterArea(target>=1&&target<=20?target-1:0)
+followLocation('initial')
 }
 
 
