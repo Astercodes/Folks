@@ -1,7 +1,22 @@
 const $ = s => document.querySelector(s)
 const ids=[[1,14],[2],[4,5,8,10],[3],[6],[7],[11,12,13],[9,16,17,18],[15],[19]]
 const photos=['family','kitchen','album']
-const scenes=[0,1,1,1,2,0,0,1,2,2]
+const portraits=["governance","relationships","household","finances","faith","health","safety","experiences","kinship","heritage"]
+const descriptions=[
+ 'Parents and their daughter discussing a family plan',
+ 'A couple dancing together at home',
+ 'A mother and son preparing a meal',
+ 'Putting money aside for a home',
+ 'A family gathered in prayer',
+ 'A mother jogging alongside her daughter on a bicycle',
+ 'A father securing his child in a car seat',
+ 'Flying a kite together on the beach',
+ 'A family reunion around a garden table',
+ 'A grandfather sharing old photographs with his granddaughter'
+]
+function portrait(i){
+ return `<img class="photo category-photo" src="images/${portraits[i]}.webp" alt="${descriptions[i]}" width="1024" height="1024" loading="lazy" decoding="async">`
+}
 const tasks=['Agree on three family values','Plan a date night','Make a weekly meal plan','Review the savings goal','Choose a reading for Sunday','Schedule annual checkups','Update emergency contacts','Plan a birthday picnic','Call the grandparents','Record Grandma’s story']
 const num=n=>String(n).padStart(2,'0')
 const link=(route,text)=>`<a href="#${route}">${text}</a>`
@@ -43,7 +58,7 @@ function directory(){
 function selectTopic(i){
  document.querySelectorAll('.catalog button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  const t=topics[i]
- $('#feature').innerHTML=photo(scenes[i])+`<div><h3>${t.headline}</h3><p>${t.copy}</p>${cta('topic-'+i,'Explore '+t.name)}</div>`
+ $('#feature').innerHTML=portrait(i)+`<div><h3>${t.headline}</h3><p>${t.copy}</p>${cta('topic-'+i,'Explore '+t.name)}</div>`
  if(document.activeElement.matches('.catalog button') && innerWidth<=850)$('#feature').scrollIntoView({block:'center'})
 }
 const accordion=n=>pairs(n).map(([q,a],i)=>`<details name="section${n}" ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('')
@@ -92,7 +107,7 @@ document.onsubmit=e=>{
 const list=(title,rows)=>`<section class="list">${intro('FOLKS',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
  const t=topics[i]
- return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Try this priority'),photo(scenes[i]),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
+ return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Try this priority'),portrait(i),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
 }
 const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${i===11?'Choose Get Started to try a sample family space. Accounts and invitations are not available yet.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
 const notices={
@@ -115,13 +130,29 @@ function entries(rows){
 function readingGrid(n,label,theme=''){
  return `<section class="reading ${theme}">${intro(label,brief[n][0],brief[n][n===7?3:1])}<div>${entries(pairs(n))}</div></section>`
 }
-function dimensions(from,to,image){
- return `<div class="spread"><figure>${photo(image)}</figure><div>${topics.slice(from,to).map((t,i)=>`<article><small>${num(from+i+1)} &nbsp; / &nbsp; ${t.name}</small><h3>${t.headline}</h3><p>${t.copy} ${t.more}</p></article>`).join('')}</div></div>`
+const symbols=[
+ 'M3 20h18M5 17V9m7 8V9m7 8V9M2 7l10-5 10 5Z',
+ 'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',
+ 'M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9',
+ 'M3 18v-4m5 4V11m5 7v-5m5 5V9M3 10l6-5 4 3 7-6m-5 0h5v5M2 21h20',
+ 'M12 3v18M5 9h14',
+ 'M2 12h5l3-8 4 16 3-8h5',
+ 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6',
+ 'M12 2l8 6-8 11L4 8ZM4 8h16M12 2v17q2 4 6 2',
+ 'M12 3a3 3 0 1 0 .01 0M6 21v-3a6 6 0 0 1 12 0v3M5 6a3 3 0 0 0 0 6m14-6a3 3 0 0 1 0 6M2 20v-3q0-2 3-3m17 6v-3q0-2-3-3',
+ 'M12 22V9m0 6-5-4m5 6 5-5M9 18C0 19 0 9 5 8 5 0 19 0 19 8c5 1 5 11-4 10M7 22h10'
+]
+function dimensions(){
+ return topics.map((t,i)=>`<article class="chapter">
+ <figure><div class="frame">${portrait(i)}</div>
+ <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${symbols[i]}"/></svg></div></figure>
+ <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p></div>
+ </article>`).join('')
 }
 const landing=hero+
  `<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}</section>
  <section class="dimensions sand">${intro('Explore FOLKS','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
- ${dimensions(0,5,1)}${dimensions(5,10,2)}</section>`+
+ ${dimensions()}</section>`+
  readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
  split(intro('Every generation',brief[6][0],brief[6][1])+photo(0),entries(pairs(6)),'journal sand')+
  readingGrid(7,'How it works')+
@@ -165,10 +196,12 @@ function render(){
  document.title='FOLKS — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
- document.querySelectorAll('main>section:not(:first-child):not(.dimensions):not(.journal), .home main article:not(.suite article)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
+ document.querySelectorAll('main>section:not(:first-child):not(.dimensions):not(.journal), .home main article:not(.suite article,.chapter)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
 }
 window.onhashchange=render
 render()
+
+
 
 
 
