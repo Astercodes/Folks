@@ -1,5 +1,5 @@
 import {marriage,relationshipTools,nextDate} from './relationship.js'
-export function portal(vault,{artwork,num,ids,lock}){
+export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 // Each module has a title, a sample record prompt and its feature catalogue.
 const governance = [
 ["Family Constitution","Article 1 · Our purpose","Constitution creation and customisable templates|Articles, clauses and provisions|Family rights and obligations|Member review and approval|Digital acknowledgement and signatures|Amendments and version history"],
@@ -19,6 +19,9 @@ const governance = [
 ].map(([title,prompt,features])=>({title,prompt,features:features.split('|')}))
 
 const catalog=areas.map((area,index)=>index===0?governance:index===1?marriage:area.features.map(title=>({title,prompt:title,features:[title]})))
+if(demoHousehold)vault=demoHousehold(catalog)
+const demo=vault.demo===true
+let year=''
 let modules=governance,expanded=-1
 const panel=document.createElement('section')
 panel.id='governance'
@@ -36,7 +39,7 @@ const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 function allowed(r){return role==='Admin'||r.access!=='Private'}
 function editable(r){return role==='Admin'||r.access==='Can edit'}
-const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id,date:category===1?nextDate(h.at(-1).date,h.at(-1).repeat,day(0)):h.at(-1).date})).filter(r=>(r.category??0)===category&&allowed(r)).sort((a,b)=>b.time-a.time)
+const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id,date:category===1?nextDate(h.at(-1).date,h.at(-1).repeat,day(0)):h.at(-1).date})).filter(r=>(r.category??0)===category&&allowed(r)&&(!year||r.date?.startsWith(year))).sort((a,b)=>b.time-a.time)
 const openRecords=()=>visibleRecords().filter(r=>r.status!=='Complete')
 const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(7)).sort((a,b)=>a.date.localeCompare(b.date))
 function route(n,i){
@@ -45,6 +48,7 @@ function route(n,i){
 function enterArea(n,i=-1,mode='push'){
  if(saving||changed&&inside('#gedit')&&!confirm('Discard unsaved record changes?'))return false
  changed=false
+ if(n!==category)year=""
  category=n
  if(n===1)role='Admin'
  modules=catalog[n]
@@ -81,9 +85,10 @@ function paint(){
  <div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search this category" aria-label="Search this category" id="gquery"></div>
  ${category===1?'<button data-act="together" class="pairBtn">View together</button>':` <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>`}
+ ${demo?`<select id="demoYear" aria-label="Filter by year"><option value="">All years</option>${Array.from(new Set(records.filter(h=>h.at(-1).category===category).map(h=>h.at(-1).date.slice(0,4)).filter(Boolean))).sort().reverse().map(y=>`<option ${year===y?'selected':''}>${y}</option>`).join('')}</select>`:''}
  <button data-act="alerts" aria-label="Reminders" title="Reminders">${bell}<b>${reminders().length}</b></button>
  <button data-act="export" aria-label="Export report" title="Export report">${report}</button></div>
- <div class="gbody"><div id="gcontent"></div><p class="gnote">${category===1?'Private to this device profile. Shared viewing requires both people present. Reminders appear in the portal only.':'Saved on this device. Member view simulates permissions. Reminders appear here only.'}</p></div></div>`
+ <div class="gbody"><div id="gcontent"></div><p class="gnote">${demo?'Fictional household · Changes reset on refresh. Use sample information only.':category===1?'Private to this device profile. Shared viewing requires both people present. Reminders appear in the portal only.':'Saved on this device. Member view simulates permissions. Reminders appear here only.'}</p></div></div>`
  show(section)
 }
 function card(i){
@@ -100,10 +105,22 @@ function dashboard(){
  <div class="gstats">${[[8,'Meetings'],[7,'Decisions'],[9,'Resolutions'],[12,'Strategic goals']].map(([m,label])=>`<button data-act="module" data-id="${m}"><strong>${num(open.filter(r=>r.m===m).length)}</strong>${label}</button>`).join('')}</div>
  <div class="gvision"><div><small>Family vision</small>${safe(all.find(r=>r.m===1)?.notes||'Add a vision statement to begin.')}</div><div class="gring" style="--value:${progress}%"><b>${progress}%</b></div><em>Strategic plan</em></div>`
 }
+function familyHistory(){
+ const all=visibleRecords(),pending=openRecords()
+ const due=pending.slice().sort((a,b)=>a.date.localeCompare(b.date))
+ const historic=all.filter(r=>r.status==='Complete')
+ const chapter=year?vault.years[Number(year)-vault.base]:vault.highlights[category]
+ return `<div class="familyStory"><small>${year||vault.base+' – '+(vault.base+4)} · Fictional family</small>
+ <h3>${chapter?.[0]||'Looking ahead'}</h3>
+ <p>${chapter?.[1]||'New commitments the family is preparing for.'}</p>
+ <div><strong>${all.length} records</strong><span>${historic.length} complete</span><span>${pending.length} open</span></div></div>
+ ${due.length?'<h4>Needs attention</h4>'+rows(due.slice(0,3)):''}
+ ${historic.length?'<h4>From the archive</h4>'+rows(historic.slice(0,3)):''}`
+}
 function show(i){
  section=i
  const main=inside('#gcontent')
- if(i===-1)main.innerHTML=(category===1?couple.overview(visibleRecords()):category?"":dashboard())+`<div class="gtitle"><h3>${category?"Features":"Explore governance"}</h3><small>01 — ${num(modules.length)}</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
+ if(i===-1)main.innerHTML=(category===1?couple.overview(visibleRecords()):category?"":dashboard())+(demo?familyHistory():'')+`<div class="gtitle"><h3>${category?"Features":"Explore governance"}</h3><small>01 — ${num(modules.length)}</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
  else if(i===-2)main.innerHTML=back()+`<h3>Reminders</h3><p>Overdue or due within seven days</p>`+rows(reminders())
  else{
  const m=modules[i]
@@ -130,7 +147,7 @@ function record(id,featureIndex=0){
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
  const m=modules[r.m],edit=editable(r)
  inside('#gcontent').innerHTML=back()+`<small>${m.title}</small><h3>${h.length?'Record details':'New record'}</h3>
- <form id="gedit"><fieldset ${edit?'':'disabled'}>
+ ${demo?'<p class="demoTag">Demo only · Use fictional details. Refresh to reset.</p>':""}<form id="gedit"><fieldset ${edit?'':'disabled'}>
  <label>Feature<select name="feature">${options(m.features,r.feature||m.features[featureIndex])}</select></label>
  <label>Title<input name="title" maxlength="120" required pattern=".*\\S.*" placeholder="${m.prompt}" value="${safe(r.title)}"></label>
  ${category===1?couple.prompts(r):""}<label>Notes<textarea name="notes" rows="6" placeholder="Add details">${safe(r.notes)}</textarea></label>
@@ -171,6 +188,7 @@ function record(id,featureIndex=0){
  if(fresh)records.push(h)
  h.push(v)
  try{await vault.save();changed=false}catch(err){vault.data.prompts=previous;h.pop();if(fresh)records.pop();throw err}
+ if(year&&!v.date.startsWith(year))year=''
  section=r.m;expanded=category;filter();history.replaceState(null,'',route(category,section));paint()
  }catch(err){alert(err.message);button.disabled=false;button.textContent='Save record'}
  finally{saving=false}
@@ -201,6 +219,10 @@ panel.oninput=e=>{
  inside('#gcontent').innerHTML=`<h3>Search results</h3><h4>Sections · ${matches.length}</h4><div class="ggrid">${matches.map(([,i])=>card(i)).join('')}</div><h4>Records · ${found.length}</h4>${rows(found)}`
 }
 panel.onchange=e=>{
+ if(e.target.id==='demoYear'){
+ if(saving||changed&&inside('#gedit')&&!confirm('Discard unsaved changes?')){e.target.value=year;return}
+ changed=false;year=e.target.value;paint()
+ }
 
  if(e.target.id==='grole'){role=e.target.value;paint()}
 }
@@ -224,7 +246,7 @@ let saving=false,changed=false
 panel.addEventListener("input",e=>{if(e.target.closest("#gedit"))changed=true})
 window.onhashchange=()=>followLocation('history')
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}})
-document.querySelector('#session').innerHTML='<span>Local profile</span><button id="logout">Sign out ↗</button>'
+document.querySelector('#session').innerHTML=demo?'<strong class="demoTag">Demo family</strong><button id="logout">Exit demo ↗</button>':'<a class="demoLink" target="_blank" rel="noopener" href="portal.html?demo">Demo family ↗</a><button id="logout">Sign out ↗</button>'
 document.querySelector('#logout').onclick=lock
 const main=document.querySelector('main')
 main.className='workspace'
@@ -233,6 +255,7 @@ const sidebar=document.createElement('aside')
 sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
 <label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
+${demo?'<div class="demoBio">Kemi &amp; Dami · Parents<br>Amara &amp; Tobi · Children<br>Grandma Sade · Grandmother<br><strong>Sample data resets on refresh.</strong></div>':''}
 <div class="railTitle">Categories <span>20</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>`
 const search=sidebar.querySelector('input')
@@ -291,6 +314,10 @@ rail.onclick=e=>{
 }
 followLocation('initial')
 }
+
+
+
+
 
 
 

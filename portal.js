@@ -25,6 +25,7 @@ function login(){
  ${create?'<label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>':''}
  <output role="alert"></output><button class="btn">${create?'Create profile':'Sign in'} →</button>
  <a href="${create?'#signin':'#create'}">${create?'Already have a profile? Sign in':'New here? Create a profile'}</a>
+ <a class="demoLink" href="portal.html?demo">Explore a demo family →</a>
  <p class="notice">This browser only. No cloud sync or password recovery. Clearing site data removes your profile and records.</p></form></div>`
  const form=$('form')
  form.onsubmit=async e=>{
@@ -45,5 +46,12 @@ function login(){
  }
  }
 }
-window.onhashchange=login
-login()
+if(new URLSearchParams(location.search).has('demo')){
+ const [{portal},{demoHousehold}]=await Promise.all([import('./governance.js'),import('./demo.js')])
+ portal(null,{artwork,num,ids,lock,demoHousehold})
+}else{
+ window.onhashchange=login
+ login()
+}
+
+

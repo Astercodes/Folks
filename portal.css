@@ -86,3 +86,17 @@ body:has(.workspace) header{padding-inline:20px}
 .subrail a[aria-current]:before{content:"";position:absolute;background:#dc3119;width:7px;height:7px;border-radius:50%;left:-14px;top:calc(50% - 3px)}
 @media(max-width:760px){.subrail a{font-size:14px;padding-block:12px}}
 
+
+.demoBio,.familyStory,.gate .demoLink{background:linear-gradient(110deg,#fff0dc,#ffdfd6);border-radius:16px;padding:20px;margin:18px 0}
+.demoBio{font-size:13px;line-height:1.7;margin:16px 6px 0;padding:14px}
+.demoTag,.demoLink,.demoBio strong{color:#980332}
+.familyStory div{display:flex;gap:16px;font-size:14px;flex-wrap:wrap}
+.familyStory span{display:inline!important}
+#governance #demoYear{padding:7px;background:#fff0dd;border-radius:10px}
+@media(max-width:740px){
+body:has(#demoYear) .gtools{flex-wrap:wrap}
+body:has(#demoYear) .gsearch{flex-basis:100%;height:26px}
+body:has(.workspace) header{padding:0 12px}
+#session{gap:9px;font-size:12px}
+#logout{padding:9px}
+}
