@@ -30,22 +30,11 @@ document.addEventListener('click',e=>{
  }else closeMenus()
 })
 document.onkeydown=e=>{if(e.key==='Escape')closeMenus()}
-const slides=[
- ['Everything that<br>makes <em>a family.</em>',brief[1][2],'start','Get Started'
-],
- ['The home<br>you <em>build.</em>','Plan meals, share responsibilities and make room in the week for the people around your table.','topic-2','Explore your home'],
- ['The stories<br>you <em>pass on.</em>','Keep the voices, recipes and traditions that tell the next generation where they came from.','topic-9','Explore heritage']
-]
-let current=0
-function slide(n){
- current=(n+3)%3
- const [title,body,url,label]=slides[current]
- $('.hero').innerHTML=`<img class="back" src="${photos[current]}.webp" alt=""><div class="headline"><small>Built for families. Designed for generations.</small><h1>${title}</h1><p>${body}</p><div class="actions">${cta(url,label)}<a class="outline" href="#platform">Discover FOLKS <span>→</span></a></div></div>`
- $('#count').textContent=num(current+1)
- $('.track').style.setProperty('--pos',current)
-}
-const hero=`<div class="stage"><section class="hero" aria-live="polite"></section>
-<div class="controls"><a href="#fullness" onclick="event.preventDefault();$('#fullness').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})"><span>↓</span> Scroll to discover</a><div><strong id="count"></strong><i class="track"></i>03<button aria-label="Previous story" onclick="slide(current-1)">←</button><button aria-label="Next story" onclick="slide(current+1)">→</button></div></div></div>`
+const hero=`<div class="stage"><section class="hero">
+<img class="back" src="family.webp" alt="A family sharing a laugh at sunset">
+<div class="headline"><small>Built for families. Designed for generations.</small>
+<h1>Everything that<br>makes <em>a family.</em></h1><p>${brief[1][2]}</p></div>
+</section><div class="controls"><div><span>↓</span> Scroll to discover</div></div></div>`
 const paragraphs=lines=>lines.map(l=>`<p>${clean(l)}</p>`).join('')
 const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About FOLKS')}</section>`
 function directory(){
@@ -119,6 +108,27 @@ const privacyPage=privacy.split('<a class="btn"')[0]+'</section>'+list('Our prin
  ['Household information','The nickname and checkboxes stay in page memory. Closing the tab or reloading clears them. Use fictional details on shared devices.'],
  ['Access and sharing','Anyone looking at this tab can see the preview. There are no accounts or access controls. Please keep sensitive records out of the demo.'],
  ['Site hosting','Vercel serves the website and receives standard web requests. Fonts and photos are hosted with the site. The preview has no advertising trackers.']])
+// The landing page presents the full story in reading order.
+function entries(rows){
+ return rows.map(([title,body])=>`<article><h3>${title}</h3><p>${body}</p></article>`).join('')
+}
+function readingGrid(n,label,theme=''){
+ return `<section class="reading ${theme}">${intro(label,brief[n][0],brief[n][n===7?3:1])}<div>${entries(pairs(n))}</div></section>`
+}
+function dimensions(from,to,image){
+ return `<div class="spread"><figure>${photo(image)}</figure><div>${topics.slice(from,to).map((t,i)=>`<article><small>${num(from+i+1)} &nbsp; / &nbsp; ${t.name}</small><h3>${t.headline}</h3><p>${t.copy} ${t.more}</p></article>`).join('')}</div></div>`
+}
+const landing=hero+
+ `<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}</section>
+ <section class="dimensions sand">${intro('Explore FOLKS','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
+ ${dimensions(0,5,1)}${dimensions(5,10,2)}</section>`+
+ readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
+ split(intro('Every generation',brief[6][0],brief[6][1])+photo(0),entries(pairs(6)),'journal sand')+
+ readingGrid(7,'How it works')+
+ split(intro(brief[8][0],clean(brief[8][1]),brief[8][3])+`<div class="orb" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`,entries(pairs(8)),'journal dark')+
+ readingGrid(9,'Privacy & security')+
+ `<section class="suite sand">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([name,title,...copy],i)=>`<article>${photo([1,2,0][i])}<h3>${name}</h3><p><strong>${clean(title)}</strong></p><p>${copy.find(line=>line.startsWith(name))||copy[0]}</p></article>`).join('')}</div></section>
+ <section class="reading answers">${intro('FAQs',brief[11][0],'The platform is in preview. Accounts, sharing and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,i===11?'Select Get Started to try a sample household. Changes last until you refresh or close the tab.':a]))}</div></section>`
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}))
 function render(){
  closeMenus();observer.disconnect()
@@ -145,20 +155,22 @@ function render(){
  case 'faq':content=faq;break
  case 'start':content=start(i);break
  case 'preview':content=preview();break
- default:content=hero+fullness+directory()+philosophy+focus+preview()+seasons+how+intelligence+privacy+suite+faq
+ default:content=landing
  }
  const home=content.startsWith(hero)
  document.body.classList.toggle('home',home)
- $('main').innerHTML=content+(['start','preview'].includes(route)?'':end+newsletter)
- if(home)slide(0)
+ $('main').innerHTML=content+(['start','preview'].includes(route)?'':home?end:end+newsletter)
+
  if($('#feature'))selectTopic(0)
  document.title='FOLKS — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
- document.querySelectorAll('main>section:not(:first-child)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
+ document.querySelectorAll('main>section:not(:first-child):not(.dimensions):not(.journal), .home main article:not(.suite article)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
 }
 window.onhashchange=render
 render()
+
+
 
 
 

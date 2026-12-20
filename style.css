@@ -231,3 +231,33 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 
 .dark:has(details){background:linear-gradient(125deg,#8b0034,#c5051c 55%,#a70000)}.dark details p{opacity:1}.dark summary{border-color:#fff6}.headline p{max-width:min(41vw,28em)}@media(max-width:760px){.headline p{max-width:480px}}
 
+
+/* Continuous homepage */
+.home .controls div{gap:12px}
+.home .hero p{margin-bottom:0}
+.home .reading>p,.dimensions>p{max-width:760px}
+.reading>div,.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6vw;margin-top:clamp(36px,5vw,85px)}
+.reading article,.journal article,.spread article{border-top:1px solid var(--line);padding:28px 0}
+.reading article h3,.journal article h3{font:600 clamp(22px,1.85vw,34px)/1.18 Figtree,sans-serif;letter-spacing:-.03em;text-wrap:pretty}
+.home article p{margin:12px 0 0;line-height:1.58;font-size:clamp(16px,1.16vw,21px)}
+.home .dark{--line:#ffffff59;background:linear-gradient(125deg,#8b0034,#c5051c 55%,#a70000)}
+.home .dark article h3{color:#ffe097}
+.home .dark p{opacity:1}
+.spread,.journal{align-items:start}
+.spread figure{margin:0}
+.spread figure,.journal>div:first-child{position:sticky;top:8vh}
+.spread .photo{height:78vh}
+.spread:nth-of-type(2) figure{order:2}
+.spread article small{margin-bottom:12px}
+.journal .photo{height:38vh}
+.journal .orb{max-height:36vh;margin:auto}
+.home .suite article h3{margin-top:24px}
+@media(max-width:850px){
+.reading>div,.spread{grid-template-columns:1fr}
+.spread figure,.journal>div:first-child{position:static}
+.spread:nth-of-type(2) figure{order:0}
+.spread .photo,.journal .photo{height:min(82vw,420px);margin-bottom:22px}
+.reading article,.journal article,.spread article{padding:21px 0}
+}
+@media(max-height:650px){.journal>div:first-child{position:static}}
+
