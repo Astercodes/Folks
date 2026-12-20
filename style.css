@@ -161,3 +161,72 @@ h2{font-size:clamp(37px,9vw,56px)}
 @media(max-width:385px){.actions a{font-size:13px;padding:0 10px}.controls a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media(min-width:761px) and (max-width:1050px){.hero:after{background:linear-gradient(90deg,#240513ed,#2c041690 49%,transparent 79%),linear-gradient(transparent 68%,#220310aa)}}
+
+/* Sandstone spectrum */
+:root{--wine:#95083d;--orange:#fe5100;--paper:#fff;--line:#98082830;--sun:#ffd88a;--fire:linear-gradient(115deg,#95083d,#d90b0d 54%,#fe5100)}
+body{color:#500014}
+.logo{font:600 30px DM;letter-spacing:-1.4px}
+header{gap:2vw;padding-inline:4.5%}
+nav{margin:auto;gap:2.35vw}
+.signin{white-space:nowrap}
+header .btn{white-space:nowrap}
+.home header .btn,.hero .btn,.dark .btn,.end .btn{background:linear-gradient(110deg,#ffe6a8,#ffb443);color:#64001b}
+.stage{background:#a70000}
+.back{filter:saturate(1.34)}
+.hero:after{background:radial-gradient(ellipse 66% 67% at 8% 120%,#fdcb8a 4%,#fe5100 33%,#f41a00 55%,transparent 82%),linear-gradient(113deg,#750022 1%,#a50034 25%,#cb080aeb 40%,#f41a0055 56%,transparent 68%),linear-gradient(#76000088,transparent 26%,transparent 70%,#630000cc)}
+.headline small,.dark small{color:#ffe09d}
+.hero em,.dark em,.end em{color:#ffd88a}
+.hero p{opacity:1}
+.outline{background:#76000052}
+.controls a{text-shadow:0 1px 5px #760000}
+.btn,.meter i{background:var(--fire)}
+.btn:hover,.home header .btn:hover,.outline:hover{background:#71001e;color:white}
+em,small,.catalog button[aria-pressed=true],details[open] summary,.center svg{color:#c51012}
+.sand{background:linear-gradient(120deg,#fff6e1,#ffdfb7 52%,#ffb4bc)}
+.dark,.end{background:radial-gradient(ellipse at 96% 115%,#ffd88a,#fe5100 24%,transparent 57%),linear-gradient(130deg,#71001e,#ae003c 42%,#eb1300)}
+.dark details,.dark summary{border-color:#ffffff52}
+.dark details[open] summary{color:#ffe9b5}
+.dark .orb{filter:saturate(1.8)}
+#feature>div{background:linear-gradient(transparent,#90032aca 34%,#71001e)}
+#board aside{background:#ffd88a}
+.suite .btn{margin-top:34px}
+.suite article a{font-weight:600;color:#8d0023}
+.end{background:linear-gradient(105deg,#850029dc,#c90000b5),url(canyon.png) center/cover}
+.directory>p{max-width:780px}
+.subscribe{display:flex;gap:10px;flex-wrap:wrap}
+.subscribe input{width:54%;height:56px;background:white;border:none;border-radius:28px;padding:14px}
+.subscribe button:disabled{cursor:default}
+footer{grid-template-columns:repeat(5,1fr);gap:35px;background:linear-gradient(125deg,#750022,#8e001e 62%,#ba0900);font-size:15px}
+.brand{grid-column:1/-1}
+.brand p{max-width:670px}
+footer a:not(.logo){opacity:1}
+@media(max-width:1100px){
+header{font-size:14px;gap:14px;padding-inline:3%}
+nav{gap:14px}
+header .btn{padding:0 15px;gap:6px}
+footer{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:950px){
+#menu{display:block;margin-left:4px;font-size:23px}
+nav{display:none}
+nav.open{display:grid;position:absolute;top:72px;inset-inline:5%;padding:24px;background:white;color:var(--wine);border-radius:18px;box-shadow:0 16px 50px #24051b42}
+#platform{text-align:left}
+#dropdown{top:151px;left:5%;right:5%;font-size:14px}
+.signin{margin-left:auto}
+header .btn{margin:0}
+}
+@media(max-width:760px){
+header{padding-inline:5%;gap:11px}
+.logo{font-size:22px}
+.logo svg{width:26px}
+header .btn{padding:0 11px}
+.stage{background:linear-gradient(150deg,#fe5100,#e61900 55%,#95083d 88%)}
+.hero:after{background:linear-gradient(#71001ec9,transparent 20%,transparent 30%,#f41a0040 39%,#cf0b0a 61%,#95083d 87%,#7c032d)}
+.headline small{font-size:10px;letter-spacing:1.15px;margin-bottom:12px}
+.hero{padding-top:345px;min-height:max(795px,100svh)}
+.hero p{margin:14px 0 20px}
+footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
+}
+@media(max-width:400px){header{gap:9px;font-size:13px}header .btn span{display:none}.subscribe input{width:100%}}
+
+.dark:has(details){background:linear-gradient(125deg,#8b0034,#c5051c 55%,#a70000)}.dark details p{opacity:1}.dark summary{border-color:#fff6}.headline p{max-width:min(41vw,28em)}@media(max-width:760px){.headline p{max-width:480px}}
