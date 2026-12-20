@@ -63,55 +63,24 @@ const suite=`<section class="sand suite">${intro('CLANOR Group',brief[10][0],bri
 const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with FOLKS')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
 const newsletter=split(intro('Newsletter',brief[13][0],brief[13][1]),'<div class="subscribe"><input type="email" disabled placeholder="Email Address" aria-label="Email Address"><button disabled class="btn">Subscribe</button></div><p>Subscriptions are coming soon. No emails are collected.</p>','sand')
 
-let family='The Martins', priorities=[2,8,9], completed=new Set([2])
-const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-function board(){
- const remaining=priorities.filter(i=>!completed.has(i))
- return `<article id="board"><small>Family space · Preview</small><h3>${escapeText(family)}</h3><div class="meter"><i style="width:${100*completed.size/priorities.length}%"></i></div><strong>${completed.size} of ${priorities.length} ${priorities.length===1?"priority":"priorities"} complete</strong>
- ${priorities.map(i=>`<label><input type="checkbox" ${completed.has(i)?'checked':''} onchange="toggleTask(${i})">${tasks[i]}</label>`).join('')}
- <aside>✦ &nbsp; ${remaining.length?'Up next · '+tasks[remaining[0]]:'All done. Celebrate together!'}</aside>${link('start','Edit priorities →')}</article>`
-}
-function toggleTask(i){
- if(completed.has(i))completed.delete(i)
- else completed.add(i)
- const index=priorities.indexOf(i)
- $('#board').outerHTML=board()
- document.querySelectorAll('#board input')[index].focus({preventScroll:true})
-}
-function preview(){
- return split(intro('Interactive preview','Less administration.<br><em>More meaningful living.</em>','Try checking off a commitment. Your family’s progress and next priority update together.')+cta('start','Personalise your space'),board(),'sand')
-}
-function start(n){
- return split(intro('Try FOLKS','Create your <em>family space.</em>','Choose a household nickname and one or more priorities. This preview lasts until you refresh or close this tab. Use sample details only.')+link('preview','View current space →'),`<form id="setup"><label>Household nickname<input required name="house" maxlength="36" pattern=".*\\S.*" value="${escapeText(family)}"></label><strong>Choose your priorities</strong>${topics.map((t,i)=>`<label><input type="checkbox" name="topic" value="${i}" ${(topics[n]?n===i:priorities.includes(i))?'checked':''}>${t.name}</label>`).join('')}<output role="alert"></output><button class="btn">Open family space →</button></form>`,'sand')
-}
-document.onsubmit=e=>{
- e.preventDefault()
- const data=new FormData(e.target), selected=data.getAll('topic').map(Number)
- if(!selected.length){$('output').textContent='Choose at least one priority.';return}
- const same=family===data.get('house').trim();family=data.get('house').trim()
- completed=new Set(selected.filter(i=>completed.has(i)&&priorities.includes(i)&&same))
- priorities=selected
- location.hash='preview'
-}
 const list=(title,rows)=>`<section class="list">${intro('FOLKS',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
  const t=topics[i]
- return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Try this priority'),artwork(i),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
+ return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Get Started'),artwork(i),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
 }
-const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${i===11?'Choose Get Started to try a sample family space. Accounts and invitations are not available yet.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
+const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${i===11?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
 const notices={
- signin:['Sign In','Family accounts are coming soon. You can explore a sample household without entering credentials.'],
  contact:['Contact Us','Direct enquiries are not open yet. Find answers about the platform in our FAQs.'],
  feedback:['Feedback & Suggestions','The feedback channel is not open yet.'],
  partnerships:['Partnerships','Partnership enquiries are not open yet.'],
- policy:['Privacy Policy','The full policy is pending. Our privacy page explains how the preview uses information.'],
+ policy:['Privacy Policy','The full policy is pending. Our privacy page explains how local profiles work.'],
  terms:['Terms of Service','Terms for household accounts are pending. This demo uses temporary sample data only.'],
- cookies:['Cookie Policy','The preview uses no application cookies. Your selections stay in memory until you refresh or close this tab.']
+ cookies:['Cookie Policy','The portal stores your local profile in this browser using IndexedDB. Clearing site data removes it.']
 }
-const privacyPage=privacy.split('<a class="btn"')[0]+'</section>'+list('Our principles',pairs(9))+list('How the preview works',[
- ['Household information','The nickname and checkboxes stay in page memory. Closing the tab or reloading clears them. Use fictional details on shared devices.'],
- ['Access and sharing','Anyone looking at this tab can see the preview. There are no accounts or access controls. Please keep sensitive records out of the demo.'],
- ['Site hosting','Vercel serves the website and receives standard web requests. Fonts and photos are hosted with the site. The preview has no advertising trackers.']])
+const privacyPage=privacy.split('<a class="btn"')[0]+'</section>'+list('Our principles',pairs(9))+list('Device profiles',[
+ ['Household information','Your profile and records are stored in this browser. Clearing site data or losing the password means losing access.'],
+ ['Access and sharing','Sign out to lock your profile. The local portal does not sync or share records with other family members.'],
+ ['Site hosting','Vercel serves the website and receives standard web requests. Fonts and photos are hosted with the site. The portal has no advertising trackers.']])
 // The landing page presents the full story in reading order.
 function entries(rows){
  return rows.map(([title,body])=>`<article><h3>${title}</h3><p>${body}</p></article>`).join('')
@@ -123,7 +92,7 @@ function dimensions(){
  return topics.map((t,i)=>`<article class="chapter">
  <figure><div class="frame">${artwork(i)}</div>
  </figure>
- <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p>${i===0?'<a class="glaunch" href="#area-1">Explore Family Governance ↗</a>':''}</div>
+ <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p></div>
  </article>`).join('')
 }
 const landing=hero+
@@ -136,43 +105,40 @@ const landing=hero+
  split(intro(brief[8][0],clean(brief[8][1]),brief[8][3])+`<div class="orb" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`,entries(pairs(8)),'journal dark')+
  readingGrid(9,'Privacy & security')+
  `<section class="suite sand">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([name,title,...copy],i)=>`<article>${artwork(10+i)}<h3>${name}</h3><p><strong>${clean(title)}</strong></p><p>${copy.find(line=>line.startsWith(name))||copy[0]}</p></article>`).join('')}</div></section>
- <section class="reading answers">${intro('FAQs',brief[11][0],'The platform is in preview. Accounts, sharing and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,i===11?'Select Get Started to try a sample household. Changes last until you refresh or close the tab.':a]))}</div></section>`
+ <section class="reading answers">${intro('FAQs',brief[11][0],'Profiles are local to this browser. Shared accounts and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,i===11?'Select Get Started to create a profile on this device, then open the family portal.':a]))}</div></section>`
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}))
 function render(){
  closeMenus();observer.disconnect()
  let [route,id]=location.hash.slice(1).split('-'),i=Number(id)
- const requested=route==='area'&&i>=1&&i<=20?i-1:route==='topic'&&i===0?0:-1
- if(panel.open)panel.close()
- if(requested>=0)route='home'
+ if(['area','signin','preview','start','portal'].includes(route)){
+ location.replace('portal.html'+(route==='start'?'#create':route==='area'&&i>=1&&i<=20?'#area-'+i:''));return
+ }
  if(route==='group')route='platform'
  let content
- if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('FOLKS',...notices[route])}${cta(route==='signin'?'preview':route==='policy'?'privacy':'faq',route==='signin'?'Explore the preview':route==='policy'?'Privacy & security':'Read FAQs')}</section>`
+ if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('FOLKS',...notices[route])}${cta(route==='policy'?'privacy':'faq',route==='policy'?'Privacy & security':'Read FAQs')}</section>`
  else switch(route){
- case 'features':content=focus+preview();break
+ case 'features':content=focus;break
  case 'resources':content=seasons+directory();break
  case 'philosophy':content=philosophy+fullness;break
  case 'cobridey':case 'orchard':{
  const n=route==='orchard'?2:0,[name,title,...copy]=products[n]
  content=split(intro(name,clean(title))+paragraphs(copy)+cta('suite','Explore CLANOR GROUP'),artwork(10+n));break
  }
- case 'platform':content=directory()+preview();break
+ case 'platform':content=directory();break
  case 'topic':content=topic(topics[i]?i:0);break
- case 'how':content=how+preview()+faq;break
- case 'intelligence':content=intelligence+list('How it helps',pairs(8))+preview()+list('Family insights',[[areas[19].title,'<p>The planned platform will help families review patterns over time. This preview uses simple rules to show the next open task.</p><ul>'+areas[19].features.map(s=>'<li>'+s+'</li>').join('')+'</ul>']]);break
+ case 'how':content=how+faq;break
+ case 'intelligence':content=intelligence+list('How it helps',pairs(8))+list('Family insights',[[areas[19].title,'<p>The planned platform will help families review patterns over time. The current portal shows governance progress and upcoming reminders.</p><ul>'+areas[19].features.map(s=>'<li>'+s+'</li>').join('')+'</ul>']]);break
  case 'story':content=split(intro('About FOLKS',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy+suite;break
  case 'suite':content=suite+fullness;break
  case 'privacy':content=privacyPage;break
  case 'faq':content=faq;break
- case 'start':content=start(i);break
- case 'preview':content=preview();break
  default:content=landing
  }
  const home=content.startsWith(hero)
  document.body.classList.toggle('home',home)
- $('main').innerHTML=content+(['start','preview'].includes(route)?'':home?end:end+newsletter)
+ $('main').innerHTML=content+(home?end:end+newsletter)
 
  if($('#feature'))selectTopic(0)
- if(requested>=0)enterArea(requested)
  document.title='FOLKS — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
@@ -180,6 +146,9 @@ function render(){
 }
 window.onhashchange=render
 render()
+
+
+
 
 
 

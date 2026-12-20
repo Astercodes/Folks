@@ -1,3 +1,4 @@
+export function portal(vault,{artwork,num,ids,lock}){
 // Each module has a title, a sample record prompt and its feature catalogue.
 const modules = [
 ["Family Constitution","Article 1 · Our purpose","Constitution creation and customisable templates|Articles, clauses and provisions|Family rights and obligations|Member review and approval|Digital acknowledgement and signatures|Amendments and version history"],
@@ -28,16 +29,7 @@ const day=offset=>{
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 let category=0, section=-1, role='Admin', origin='', position=0
-const records=[
- [1,'Our shared vision','Build a home where everyone feels heard and every generation has something to teach.','Active',90],
- [8,'Sunday family council','Agenda: review our savings plan and share one highlight from the week.','Active',3],
- [7,'Choose a summer project','Discuss the community garden proposal.','In review',1],
- [9,'Set up the education fund','Compare the options together.','Active',6],
- [6,'Plan next week’s meals','Choose three family favourites.','Active',2],
- [4,'Review our screen time agreement','Check the weekend routine.','In review',7],
- [12,'Start our family archive','Collect five stories from grandparents.','Active',30],
- [12,'Complete our family charter','Everyone shared a value.','Complete',-3]
-].map(([m,title,notes,status,offset],i)=>[{m,title,notes,status,date:day(offset),owner:['Maya','Sam'][i%2],access:'Can view',remind:true,files:[],feature:modules[m].features[0],time:Date.now()-i*86400000}])
+const records=vault.data.records
 function allowed(r){return role==='Admin'||r.access!=='Private'}
 function editable(r){return role==='Admin'||r.access==='Can edit'}
 const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id})).filter(allowed).sort((a,b)=>b.time-a.time)
@@ -55,9 +47,9 @@ function enterArea(n){
  paint()
 }
 function exitArea(){
- if(!panel.open)return
- panel.close()
- if(/^#(area-\d+|topic-0)$/.test(location.hash))history.replaceState(null,'',origin||location.pathname)
+ if(!panel.open||saving)return
+ panel.close();panel.replaceChildren();home()
+ history.replaceState(null,"",location.pathname)
  window.scrollTo(0,position)
 }
 panel.oncancel=e=>{e.preventDefault();exitArea()}
@@ -74,13 +66,13 @@ function paint(){
  <button data-act="next" aria-label="Next category">→</button>
  <select aria-label="Select category" id="gcategory">${areas.map((a,i)=>`<option value="${i}" ${category===i?'selected':''}>${a.title}</option>`).join('')}</select>
  <button data-act="exit" aria-label="Close panel">×</button></div>
- <div class="gscroll"><div class="gbanner"><div><small>${category?'Family administration':'Preview · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
+ <div class="gscroll"><div class="gbanner"><div><small>${category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
  ${category?`<div class="gbody"><small>Category overview</small><ul>${area.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>`:`<div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search governance" aria-label="Search governance" id="gquery"></div>
- <select id="grole" title="Preview role · Sample data only" aria-label="Preview role">${options(['Admin','Member'],role)}</select>
+ <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>
  <button data-act="alerts" aria-label="Reminders" title="Reminders">${bell}<b>${reminders().length}</b></button>
  <button data-act="export" aria-label="Export report" title="Export report">${report}</button></div>
- <div class="gbody"><div id="gcontent"></div><p class="gnote">Interactive preview · Use sample information only. Changes and attachments stay in this tab until refresh. Roles simulate access. Reminders appear here only.</p></div>`}</div>`
+ <div class="gbody"><div id="gcontent"></div><p class="gnote">Saved on this device. Member view simulates permissions. Reminders appear here only.</p></div>`}</div>`
  if(!category)show(section)
 }
 function card(i){
@@ -123,7 +115,7 @@ const templates={
 }
 function record(id){
  const h=records[id]||[]
- const r=h.at(-1)||{m:section,title:'',notes:templates[section]||'',owner:'',access:'Can view',status:'Draft',remind:true,files:[]}
+ const r=h.at(-1)||{m:section,title:'',notes:templates[section]||'',owner:'',access:'Private',status:'Draft',remind:true,files:[]}
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
  const m=modules[r.m],edit=editable(r)
  inside('#gcontent').innerHTML=back()+`<small>${m.title}</small><h3>${h.length?'Record details':'New record'}</h3>
@@ -136,20 +128,37 @@ function record(id){
  <label>Status<select name="status">${options(['Draft','In review','Active','Complete'],r.status)}</select></label>
  <label>Member access<select name="access" ${role==='Admin'?'':'disabled'}>${options(['Private','Can view','Can edit'],r.access)}</select></label></div>
  <label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me 7 days before the date</label>
- ${edit?'<label>Attach documents<input type="file" name="files" multiple></label>':''}
+ ${edit?'<label>Attach documents · 5 MB per save<input type="file" name="files" multiple></label>':''}
  </fieldset>${r.files.map((f,j)=>`<button type="button" data-act="download" data-id="${j}">↓ ${safe(f.name)}</button>`).join('')}
  <div class="gtitle">${edit?'<button class="gprimary">Save record</button>':''}<button type="button" data-act="module" data-id="${r.m}">Return to section</button></div></form>
  ${h.length?'<h4>Revision history</h4>':''}${h.map((v,j)=>role!=='Admin'&&v.access==='Private'?'':`<details><summary>Version ${j+1} · ${new Date(v.time).toLocaleString()}</summary><p>${safe(v.title)} · ${v.status} · ${safe(v.owner)} · ${v.date||'Undated'} · ${v.access}</p><pre>${safe(v.notes)}</pre></details>`).reverse().join('')}`
  inside('.gscroll').scrollTop=inside('.gbanner').offsetHeight
  const form=inside('#gedit')
- form.querySelectorAll('[data-act="download"]').forEach(btn=>btn.onclick=()=>{const f=r.files[Number(btn.dataset.id)];download(f,f.name)})
- form.onsubmit=e=>{
+ form.querySelectorAll('[data-act="download"]').forEach(btn=>btn.onclick=()=>{const f=r.files[Number(btn.dataset.id)];download(new Blob([Uint8Array.from(atob(f.bytes),c=>c.charCodeAt(0))]),f.name)})
+ form.onsubmit=async e=>{
  e.preventDefault();e.stopPropagation()
  if(!edit)return
  const data=new FormData(form)
  const v={...r,...Object.fromEntries(data),access:data.get('access')||r.access,time:Date.now(),remind:data.has('remind'),files:r.files.concat(data.getAll('files').filter(f=>f.name))}
- if(!h.length)records.push(h)
- h.push(v);section=r.m;paint()
+ const button=form.querySelector('.gprimary')
+ if(saving)return
+ saving=true;button.disabled=true;button.textContent='Saving…'
+ try{
+ const added=data.getAll('files').filter(f=>f.name)
+ if(added.reduce((sum,f)=>sum+f.size,0)>5242880)throw Error('Use up to 5 MB of attachments per save.')
+ v.files=r.files.concat(await Promise.all(added.map(async f=>{
+ const bytes=new Uint8Array(await f.arrayBuffer())
+ let str=''
+ for(let j=0;j<bytes.length;j+=8192)str+=String.fromCharCode(...bytes.subarray(j,j+8192))
+ return {name:f.name,bytes:btoa(str)}
+ })))
+ const fresh=!h.length
+ if(fresh)records.push(h)
+ h.push(v)
+ try{await vault.save()}catch(err){h.pop();if(fresh)records.pop();throw err}
+ section=r.m;paint()
+ }catch(err){alert(err.message);button.disabled=false;button.textContent='Save record'}
+ finally{saving=false}
  }
 }
 function download(blob,name){
@@ -179,6 +188,7 @@ panel.onchange=e=>{
  if(e.target.id==='grole'){role=e.target.value;paint()}
 }
 panel.onclick=e=>{
+ if(saving)return
  const button=e.target.closest('[data-act]')
  if(!button){if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)exitArea();return}
  const id=Number(button.dataset.id)
@@ -194,12 +204,35 @@ panel.onclick=e=>{
  case 'export':exportReport();break
  }
 }
-document.addEventListener('click',e=>{
- const a=e.target.closest('a[href="#topic-0"],a[href^="#area-"]')
- if(!a)return
- e.preventDefault()
- const n=a.hash==='#topic-0'?0:Number(a.hash.slice(6))-1
- if(n>=0&&n<20)enterArea(n)
-})
 
-
+let saving=false
+window.onhashchange=lock
+window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}})
+document.querySelector('#session').innerHTML='<span>Local profile</span><button id="logout">Sign out ↗</button>'
+document.querySelector('#logout').onclick=lock
+const main=document.querySelector('main')
+function home(){
+ role='Admin'
+ const name=safe(vault.data.household)
+ main.innerHTML=`<div class="workspace"><div class="welcome"><div><small>Family portal</small><h1>${name}</h1>
+ <p>${records.length} governance records &nbsp; · &nbsp; ${reminders().length} upcoming reminders</p>
+ <button id="resume">Family Governance <span>→</span></button></div>${artwork(0)}</div>
+ <div class="browse"><h2>Family administration</h2><input type="search" id="filter" placeholder="Search 20 categories" aria-label="Search categories"></div>
+ <div class="tiles"></div></div>`
+ function filter(){
+ const query=main.querySelector('#filter').value.toLowerCase().trim()
+ main.querySelector('.tiles').innerHTML=areas.map((a,i)=>a.title.toLowerCase().includes(query)?`<button data-category="${i}"><span>${num(i+1)} <b>↗</b></span><strong>${a.title}</strong><em>${i?'Overview':'14 sections · Dashboard'}</em></button>`:'').join('')||'<p>No matching categories.</p>'
+ }
+ main.querySelector('#filter').oninput=filter
+ main.querySelector('#resume').onclick=()=>enterArea(0)
+ main.querySelector('.tiles').onclick=e=>{
+ const button=e.target.closest('[data-category]')
+ if(button)enterArea(Number(button.dataset.category))
+ }
+ filter()
+}
+const target=Number(location.hash.match(/^#area-(\d+)$/)?.[1])
+history.replaceState(null,'',location.pathname)
+home()
+if(target>=1&&target<=20)enterArea(target-1)
+}
