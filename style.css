@@ -259,7 +259,7 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 
 
 /* Family chapters */
-.category-photo{object-position:center}
+.artwork{object-position:center}
 .dimensions{background:linear-gradient(#fff1dc,#fff9f2 23%,#ffe5df 55%,#fff4de 80%,#ffddca);overflow:clip}
 .chapter{--accent:#ae003c;--angle:-5deg;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8vw;margin-top:clamp(70px,9vw,170px);view-timeline-name:--chapter}
 .chapter:nth-of-type(even){--angle:5deg;--accent:#c91905}
@@ -268,9 +268,6 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 .frame{overflow:hidden;border-radius:32px;aspect-ratio:1;background:#ffcd92}
 .chapter .photo{height:100%;width:100%;border-radius:0}
 .chapter figure:before{content:"";position:absolute;inset:2%;border-radius:32px;background:linear-gradient(120deg,#ffae29,#fe5100 40%,var(--accent));transform:rotate(var(--angle));z-index:-1}
-.seal{position:absolute;right:-5%;bottom:9%;width:clamp(58px,6.6vw,128px);aspect-ratio:1;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 12px 24px #81001225}
-.chapter:nth-of-type(even) .seal{left:-5%}
-.seal svg{width:48%;fill:none;stroke:#fff6ce;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .caption small{display:flex;gap:12px;align-items:center;letter-spacing:1.55px;color:var(--accent)}
 .caption i{height:2px;width:45px;background:var(--orange);transform-origin:left;flex:none}
 .caption h3{font-size:clamp(35px,3.65vw,78px);margin-bottom:24px}
@@ -287,9 +284,8 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 @supports (animation-timeline:view()){
  @media(prefers-reduced-motion:no-preference){
   .chapter .frame{animation:unfold linear both;animation-timeline:--chapter;animation-range:entry 0% entry 80%}
-  .chapter .category-photo{animation:pan linear both;animation-timeline:--chapter;animation-range:entry 0% exit 100%}
+  .chapter .artwork{animation:pan linear both;animation-timeline:--chapter;animation-range:entry 0% exit 100%}
   .chapter figure:before{animation:fan linear both;animation-timeline:--chapter;animation-range:entry 0% entry 100%}
-  .chapter .seal{animation:stamp linear both;animation-timeline:--chapter;animation-range:entry 40% entry 100%}
   .chapter .caption i{animation:draw linear both;animation-timeline:--chapter;animation-range:entry 10% entry 70%}
   .home .back{animation:depth linear both;animation-timeline:scroll(root);animation-range:0 100svh}
   .home .suite img{animation:unfold linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
@@ -303,3 +299,9 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 @keyframes depth{to{transform:translateY(14%) scale(1.1)}}
 
 
+
+.photo.artwork{object-fit:contain;height:auto;aspect-ratio:1}
+.journal .artwork{width:min(100%,38vh);margin-inline:auto}
+#feature .artwork{object-fit:contain;object-position:center top;height:auto}
+#feature>div{position:relative;padding:7%;background:linear-gradient(135deg,#990030,#650025)}
+@media(max-width:850px){.photo.artwork{max-height:none}}
