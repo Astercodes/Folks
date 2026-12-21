@@ -347,8 +347,9 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-export const specOf=r=>r.category>=2?specFor(r.category,r.m):(r.category??0)<2?govFeatureSpec(r.m,r.feature,r.category??0):null
-const ofKind=(all,kind)=>all.filter(r=>specOf(r)?.kind===kind)
+export const specOf=r=>(r.category??0)>=3?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
+const ofKind=(all,kind)=>all.filter(r=>{const s=specOf(r);return s?.kind===kind||s?.xkind===kind})
+const isInc=r=>d(r,'flow')==='Income'||specOf(r)?.o?.inc==='1'
 export function netWorth(all){
  const accounts=sum(ofKind(all,'account'),r=>num(d(r,'balance'))),inv=sum(ofKind(all,'holding'),r=>num(d(r,'value')))
  const property=sum(ofKind(all,'asset'),r=>num(d(r,'value'))),debt=sum(ofKind(all,'debt').filter(open),r=>num(d(r,'balance')))
@@ -363,8 +364,8 @@ const last12=(all,t)=>{
  return ms.map(m=>{
   const rep=ofKind(all,'entry').filter(r=>specOf(r).v==='finreport'&&monthKey(r.date)===m.k)
   const led=ofKind(all,'money').filter(r=>monthKey(r.date)===m.k)
-  const inc=sum(rep,r=>num(d(r,'income')))+sum(led.filter(r=>d(r,'flow')==='Income'),r=>num(d(r,'amount')))
-  const out=sum(rep,r=>num(d(r,'bills'))+num(d(r,'food'))+num(d(r,'other')))+sum(led.filter(r=>d(r,'flow')!=='Income'),r=>num(d(r,'amount')))
+  const inc=sum(rep,r=>num(d(r,'income')))+sum(led.filter(isInc),r=>num(d(r,'amount')))
+  const out=sum(rep,r=>num(d(r,'bills'))+num(d(r,'food'))+num(d(r,'other')))+sum(led.filter(r=>!isInc(r)),r=>num(d(r,'amount')))
   return {l:m.l,a:inc,b:out,k:m.k}
  })
 }
@@ -554,7 +555,7 @@ function INTEL(v,c){
   return `<div class="wsplit">${ring(avg)}<div>${tiles([[String(g.length),'Measured goals'],[String(g.filter(r=>pct(num(d(r,'current')),num(d(r,'target')))>=100).length),'Reached','good'],[String(strat.length?Math.round(100*strat.filter(r=>r.status==='Complete').length/strat.length):0)+'%','Strategic plan complete']])}</div></div>`+card('All goals',bars(g.map(r=>[r.title,pct(num(d(r,'current')),num(d(r,'target')))]),x=>x+'%'))}
  case 'i-ops':{const h=cat(3),tk=h.filter(r=>specOf(r).kind==='task')
   return tiles([[String(m.done),'Tasks completed'],[String(tk.filter(open).length),'Open'],[String(tk.filter(r=>open(r)&&r.date<t).length),'Overdue',tk.some(r=>open(r)&&r.date<t)?'bad':'good'],[String(ofKind(all,'stock').filter(r=>d(r,'min')!==''&&num(d(r,'qty'))<=num(d(r,'min'))).length),'Items to restock']])+card('Open tasks by person',bars([...groupBy(m.tasks.filter(open),r=>d(r,'assignee')||r.owner)].map(([k,a])=>[k,a.length]),x=>x+' open'))}
- case 'i-relationship':{const j=cat(1).filter(r=>r.rating),ms=monthsBack(12,t).map(x=>{const a=j.filter(r=>monthKey(r.date)===x.k);return {l:x.l,a:a.length?sum(a,r=>num(r.rating))/a.length:0}})
+ case 'i-relationship':{const j=cat(1).filter(r=>r.data?.sat).map(r=>({...r,rating:r.data.sat})),ms=monthsBack(12,t).map(x=>{const a=j.filter(r=>monthKey(r.date)===x.k);return {l:x.l,a:a.length?sum(a,r=>num(r.rating))/a.length:0}})
   return tiles([[String(cat(1).length),'Entries this portal holds'],[j.length?(sum(j,r=>num(r.rating))/j.length).toFixed(1):'—','Average rating (1-5)'],[String(cat(1).filter(r=>monthKey(r.date)===monthKey(t)).length),'Entries this month']])+card('Average rating by month',cols(ms,['Rating'],x=>x.toFixed(1)))+'<p class="wnote">Only counts and ratings are used. Private notes are never read here.</p>'}
  case 'i-spiritual':{const p=ofKind(cat(5),'prayer'),mins=cat(5).filter(r=>specOf(r).o.sum==='hours')
   return tiles([[String(p.filter(r=>!d(r,'answered')&&!specOf(r).o.ans&&r.status!=='Complete').length),'Open prayer requests'],[String(p.filter(r=>d(r,'answered')||specOf(r).o.ans||r.status==='Complete').length),'Answered','good'],[String(Math.round(sum(mins,r=>num(d(r,'hours'))))),'Service hours per month'],[String(cat(5).filter(r=>specOf(r).kind==='event'&&r.date>=t&&open(r)).length),'Upcoming prayer and fasting dates']])+card('Where the family serves',bars(mins.map(r=>[r.title,num(d(r,'hours'))]),x=>x+' h'))}
@@ -564,7 +565,7 @@ function INTEL(v,c){
  case 'i-risk':{const r=risks(m);return tiles([[String(r.filter(x=>x.sev>=3).length),'High',r.some(x=>x.sev>=3)?'bad':'good'],[String(r.filter(x=>x.sev===2).length),'Medium'],[String(r.filter(x=>x.sev===1).length),'Low']])+card('Vulnerabilities found',r.length?`<div class="wagenda">${r.map(riskRow).join('')}</div>`:empty('No gaps found.'))+note}
  case 'i-obligations':{const to=addDays(t,45),o=all.filter(r=>open(r)&&specOf(r)?.dated&&r.date&&r.date>=t&&r.date<=to&&r.category!==19&&specOf(r).kind!=='event').sort((a,b)=>a.date.localeCompare(b.date))
   return tiles([[String(o.length),'Obligations in 45 days'],[money(sum(o.filter(r=>['bill','entry'].includes(specOf(r).kind)),r=>num(d(r,'amount'))||num(d(r,'fee'))||num(d(r,'cost'))||0)),'With a known cost']])+card('Everything due',o.length?`<div class="wagenda">${o.slice(0,25).map(r=>`<button data-act="record" data-id="${r.id}" data-cat="${r.category}"><time>${fd(r.date)}</time>${esc(r.title)}<em>${esc(c.areas[r.category].title)} · ${rel(r.date,t)}</em></button>`).join('')}</div>`:empty('Nothing due.'))}
- case 'i-resources':{const sp=new Map();ofKind(all,'money').filter(r=>d(r,'flow')!=='Income'&&r.date>=addMonths(t,-12)).forEach(r=>{const k=c.areas[r.category].title;sp.set(k,(sp.get(k)||0)+num(d(r,'amount')))})
+ case 'i-resources':{const sp=new Map();ofKind(all,'money').filter(r=>!isInc(r)&&r.date>=addMonths(t,-12)).forEach(r=>{const k=c.areas[r.category].title;sp.set(k,(sp.get(k)||0)+num(d(r,'amount')))})
   const pay=sum(all.filter(r=>specOf(r)?.o.sum==='wage'),r=>num(d(r,'wage')))
   return tiles([[money(m.out),'Spent in 12 months'],[money(pay),'Household staff per month'],[money(sum(ofKind(all,'bill').filter(open),r=>num(d(r,'amount'))*(FACT[d(r,'cad')||'Monthly']||1))),'Recurring bills per month']])+card('Spending by category',bars([...sp].sort((a,b)=>b[1]-a[1]),money))}
  case 'i-insights':return card('What the records say',`<ul class="winsights">${insights(m).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+note
