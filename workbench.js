@@ -347,7 +347,7 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-export const specOf=r=>(r.category??0)>=3?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
+export const specOf=r=>(r.category??0)>=4?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
 const ofKind=(all,kind)=>all.filter(r=>{const s=specOf(r);return s?.kind===kind||s?.xkind===kind})
 const isInc=r=>d(r,'flow')==='Income'||specOf(r)?.o?.inc==='1'
 export function netWorth(all){
@@ -553,7 +553,7 @@ function INTEL(v,c){
  case 'i-finance':return tiles([[m.rate+'%','Savings rate'],[money(m.nw.net),'Net worth'],[money(m.nw.debt),'Debt','bad'],[m.cover?m.cover.toFixed(1)+' months':'—','Emergency cover',m.cover>=3?'good':'bad']])+card('Cash flow, last 12 months',cols(m.fin,['Income','Spending']))+netWorthView(m.nw)
  case 'i-goals':{const g=ofKind(all,'goal'),avg=g.length?Math.round(sum(g,r=>pct(num(d(r,'current')),num(d(r,'target'))))/g.length):0,strat=cat(0).filter(r=>r.m===12)
   return `<div class="wsplit">${ring(avg)}<div>${tiles([[String(g.length),'Measured goals'],[String(g.filter(r=>pct(num(d(r,'current')),num(d(r,'target')))>=100).length),'Reached','good'],[String(strat.length?Math.round(100*strat.filter(r=>r.status==='Complete').length/strat.length):0)+'%','Strategic plan complete']])}</div></div>`+card('All goals',bars(g.map(r=>[r.title,pct(num(d(r,'current')),num(d(r,'target')))]),x=>x+'%'))}
- case 'i-ops':{const h=cat(3),tk=h.filter(r=>specOf(r).kind==='task')
+ case 'i-ops':{const h=cat(3),tk=h.filter(r=>specOf(r).kind==='task'||specOf(r).xkind==='task')
   return tiles([[String(m.done),'Tasks completed'],[String(tk.filter(open).length),'Open'],[String(tk.filter(r=>open(r)&&r.date<t).length),'Overdue',tk.some(r=>open(r)&&r.date<t)?'bad':'good'],[String(ofKind(all,'stock').filter(r=>d(r,'min')!==''&&num(d(r,'qty'))<=num(d(r,'min'))).length),'Items to restock']])+card('Open tasks by person',bars([...groupBy(m.tasks.filter(open),r=>d(r,'assignee')||r.owner)].map(([k,a])=>[k,a.length]),x=>x+' open'))}
  case 'i-relationship':{const j=cat(1).filter(r=>r.data?.sat).map(r=>({...r,rating:r.data.sat})),ms=monthsBack(12,t).map(x=>{const a=j.filter(r=>monthKey(r.date)===x.k);return {l:x.l,a:a.length?sum(a,r=>num(r.rating))/a.length:0}})
   return tiles([[String(cat(1).length),'Entries this portal holds'],[j.length?(sum(j,r=>num(r.rating))/j.length).toFixed(1):'—','Average rating (1-5)'],[String(cat(1).filter(r=>monthKey(r.date)===monthKey(t)).length),'Entries this month']])+card('Average rating by month',cols(ms,['Rating'],x=>x.toFixed(1)))+'<p class="wnote">Only counts and ratings are used. Private notes are never read here.</p>'}

@@ -2,6 +2,7 @@ import {seedStructured} from './seed.js'
 import {seedMarriage} from './marseed.js'
 import {seedGovernance} from './govseed.js'
 import {seedFinance} from './finseed.js'
+import {seedOps} from './opsseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
 const stories=`Every voice at Sunday council|Even the youngest can put an item on the agenda. We added a quiet vote after Tobi asked to write his ideas down.
 A home with room at the table|We want the children to know their cousins and feel comfortable asking for help. Leave one Sunday free each month.
@@ -424,7 +425,7 @@ export function demoHousehold(catalog){
  const anchors=[/moving|move|maple|closing|deed|sofa|new house|conveyancer/i,/kitchen|cabinet|counter|appliance|oven|fitter|renovation/i,/pantry|books|library|bursary|shelf|education fund/i,/reunion|venue|guest|picnic|garden lunch/i,/recipe|cookbook|recording|jollof/i]
  const owners=[0,1,0,1,1,0,0,0,1,0,1,1,0,0,5,0,1,2,4,0]
  stories.forEach((group,c)=>{
- if(c>2&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
+ if(c>3&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
  group.slice(0,catalog[c].length).forEach(([title,notes],m)=>{
  const anchor=anchors.findIndex(rx=>rx.test(title))
  const y=anchor<0?(c+m*3)%5:anchor
@@ -470,6 +471,8 @@ export function demoHousehold(catalog){
  seedGovernance(records,{today,stamp,offset:n=>relative(n)})
  for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===2)records.splice(i,1)
  seedFinance(records,{today,stamp,offset:n=>relative(n)})
+ for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===3)records.splice(i,1)
+ seedOps(records,{today,stamp,offset:n=>relative(n)})
  return {demo:true,years,highlights,base,data:{household:'The Adeyemis',partners:['Kemi','Dami'],records,members:[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]},save:async()=>{}}
 }
 

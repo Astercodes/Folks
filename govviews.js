@@ -68,7 +68,7 @@ hooks.actions=(spec,r,t,c)=>{
  if(spec.act==='task'&&isOpen)a.push({a:'done',label:'Done',tone:'go',any:1})
  if(spec.act==='progress'&&isOpen)a.push({a:'setprogress',label:'Progress',ask:{label:'Progress %',type:'number',value:d(r,'progress')}})
  if(spec.act==='measure'&&isOpen)a.push({a:'measure',label:'Record measurement',ask:{label:'New measurement ('+(d(r,'unit')||'units')+')',type:'number',value:d(r,'current')}})
- if(['outcome','verdict','stage'].includes(spec.act)){const f=spec.fields.find(f=>f.k===spec.act);f.o.forEach((x,i)=>{if(i>0&&x!==d(r,f.k))a.push({a:'set:'+f.k+':'+x,label:x,tone:i===1&&spec.act!=='stage'?'go':''})})}
+ if(['outcome','verdict','stage'].includes(spec.act)){const f=spec.fields.find(f=>f.k===spec.act)||spec.fields.find(f=>f.o&&f.k==='state');if(f)f.o.forEach((x,i)=>{if(i>0&&x!==d(r,f.k))a.push({a:'set:'+f.k+':'+x,label:x,tone:i===1&&spec.act!=='stage'?'go':''})})}
  return a
 }
 const stamp=(r,k,line)=>{const m=lines(r,k).filter(x=>x[0]!==line[0]);return m.concat([line]).map(x=>x.join('|')).join('\n')}

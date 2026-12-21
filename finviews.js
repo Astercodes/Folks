@@ -1,5 +1,5 @@
 // Family Financial Management: hooks and views, part 1.
-import {hooks,esc,tiles,card,bars,meter,ring,empty,badge,fd,rel,addDays,pct,cols,spark,groupBy,uniq,sum,open,diff,num,monthKey,monthsBack,specOf,lines,d,FM,money,ofForm,reForm,F,byTime,byDate,list,btn,lock,dateBtn,avg,sameN,isInc,isExp,col,FACT,perMonth,note,tbl,privacyNote,rates,conv,sumM,netWorth,NWBARS,incomeMonths,monthlyIncome,V} from './finlib.js'
+import {finRecs,hooks,esc,tiles,card,bars,meter,ring,empty,badge,fd,rel,addDays,pct,cols,spark,groupBy,uniq,sum,open,diff,num,monthKey,monthsBack,specOf,lines,d,FM,money,ofForm,reForm,F,byTime,byDate,list,btn,lock,dateBtn,avg,sameN,isInc,isExp,col,FACT,perMonth,note,tbl,privacyNote,rates,conv,sumM,netWorth,NWBARS,incomeMonths,monthlyIncome,V} from './finlib.js'
 import {tally} from './govviews.js'
 import {nextDate} from './relationship.js'
 import './marviews.js'
@@ -78,7 +78,7 @@ hooks.apply=(spec,r,act,arg,t,c)=>{
 }
 
 // ---------- helpers ----------
-const A=c=>c.everything.filter(r=>r.category===2)
+const A=c=>finRecs(c)
 const T=c=>c.today
 const nm=c=>c.people.map(p=>p.name)
 const cur=t=>monthKey(t)

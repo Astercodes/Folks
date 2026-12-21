@@ -228,3 +228,7 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wrep th{background:#f7fde6;color:#4a0b40;font-weight:700}.wrep .n,.wrep td.n,.wrep th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.wbvr button{grid-template-columns:1fr auto;}.wbvr button .wmeter,.wbvr button>div{grid-column:1/-1;order:3}}
 @media print{details.wreport{break-inside:avoid}details.wreport:not([open])>*:not(summary){display:block}.wreports,nav,header{display:none!important}}
+/* household operations */
+.wcalday{border-top:1px solid #f3e1ef;padding:8px 0}.wcalday h6{margin:0 0 6px;font:700 13px Inter;color:#4a0b40;text-transform:uppercase;letter-spacing:.06em}
+.wcalday button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px;border-radius:10px;font:500 14px Inter}.wcalday button:hover{background:#f3e1ef}
+.wcalday time{min-width:96px;font:700 12px Inter;text-transform:capitalize}.wcalday em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7}

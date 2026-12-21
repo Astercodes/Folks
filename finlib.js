@@ -11,13 +11,13 @@ export const F=(rs,n)=>rs.filter(r=>r.feature===n)
 export const byTime=(a,b)=>b.time-a.time
 export const byDate=(a,b)=>(a.date||'9').localeCompare(b.date||'9')
 export const list=(items,fn,limit=8)=>items.length?`<div class="wagenda">${items.slice(0,limit).map(fn).join('')}</div>`:''
-export const btn=(r,inner,cls='')=>`<button data-act="record" data-id="${r.id}" data-cat="2" class="${cls}">${inner}</button>`
+export const btn=(r,inner,cls='')=>`<button data-act="record" data-id="${r.id}" data-cat="${r.category??2}" class="${cls}">${inner}</button>`
 export const lock=r=>r.access==='Together'?'':'<i class="wlock">Private</i>'
 export const dateBtn=(r,sub,cls='')=>btn(r,`<time>${r.date?fd(r.date):'—'}</time>${esc(r.title)}<em>${esc(sub||'')}</em>${lock(r)}`,cls)
 export const avg=a=>a.length?sum(a,x=>x)/a.length:0
 export const sameN=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase()
 export const isInc=r=>/^inc/.test(FM(r))&&!['inc_sched','inc_fc'].includes(FM(r))
-export const isExp=r=>/^exp/.test(FM(r))
+export const isExp=r=>/^exp/.test(FM(r))||/^o_ex/.test(FM(r))
 export const col=(title,body,n='')=>`<div class="wcol"><h6>${esc(title)} ${n!==''?`<b>${n}</b>`:''}</h6>${body}</div>`
 export const FACT={Weekly:52/12,Monthly:1,Quarterly:1/3,Annual:1/12,Yearly:1/12,'One-time':0,'One-off':0}
 export const perMonth=(amt,f)=>num(amt)*(FACT[f]??1)
@@ -44,3 +44,6 @@ export const NWBARS=n=>[['Cash and bank',n.cash],['Savings',n.savings],['Emergen
 export function incomeMonths(all,t,n=12){const inc=all.filter(isInc).filter(r=>d(r,'basis')!=='Expected'),exp=all.filter(isExp);return monthsBack(n,t).map(m=>({...m,a:sumM(inc,m.k),b:sumM(exp,m.k)}))}
 export const monthlyIncome=(all,t)=>{const m=incomeMonths(all,t,4).slice(0,3).filter(x=>x.a>0);return avg(m.map(x=>x.a))}
 export const V={}
+// Household Operations expenses count in Family Finance as shadow records, so nothing is entered twice.
+const OPCAT={Groceries:'Food',Utilities:'Utilities',Transport:'Transport'}
+export const finRecs=c=>c.everything.filter(r=>r.category===2||(r.category===3&&/^o_ex/.test(FM(r))&&d(r,'link')!=='Operations only')).map(r=>r.category===3?{...r,data:{...r.data,category:OPCAT[d(r,'ecat')]||'Other',space:'Shared',need:'Essential',flow:'Expense'}}:r)
