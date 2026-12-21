@@ -4,13 +4,14 @@ import './finviews.js'
 import './finviews2.js'
 import './opsviews.js'
 import './spiviews.js'
-import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS} from './govdefs.js'
-const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS]
+import './hviews.js'
+import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS} from './govdefs.js'
+const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
-const catalog=areas.map((area,index)=>index<4||index===5?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
+const catalog=areas.map((area,index)=>index<4||index===5||index===6?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
 if(demoHousehold)vault=demoHousehold(catalog)
 const demo=vault.demo===true
 let year=''
@@ -29,25 +30,27 @@ const day=offset=>{
 let category=0, section=-1, role='Admin'
 let view={status:'',who:'',sort:'auto'},weekOffset=0,reviewYear=''
 const everything=()=>records.map((h,id)=>({...h.at(-1),id,date:recDate(h)})).filter(allowed)
-const memberNames=()=>{if(PC(category))return [...pset(),...(category===5?[]:['Both'])];const n=new Set(people().map(p=>p.name));records.forEach(h=>{const r=h.at(-1);if(r.owner&&r.owner!=='Unassigned')n.add(r.owner);const s=specOf({...r,id:0});s?.fields.forEach(f=>{if(f.t==='member'&&r.data?.[f.k])n.add(r.data[f.k])})});return [...n].slice(0,16)}
+const memberNames=()=>{if(PC(category))return [...pset(),...(FAM(category)?[]:['Both'])];const n=new Set(people().map(p=>p.name));records.forEach(h=>{const r=h.at(-1);if(r.owner&&r.owner!=='Unassigned')n.add(r.owner);const s=specOf({...r,id:0});s?.fields.forEach(f=>{if(f.t==='member'&&r.data?.[f.k])n.add(r.data[f.k])})});return [...n].slice(0,16)}
 const DEFAULT_PEOPLE=[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]
-const pset=()=>category===5?familyPeople().map(p=>p.name):partners()
+const pset=()=>FAM(category)?familyPeople().map(p=>p.name):partners()
 const partners=()=>vault.data.partners?.length===2?vault.data.partners:demo?['Kemi','Dami']:['Me','My spouse']
 const familyPeople=()=>vault.data.members?.length?vault.data.members:demo?DEFAULT_PEOPLE:[{name:'Me',role:'Head of household',vote:true}]
-const people=()=>category===5?familyPeople():PC(category)?partners().map(name=>({name,role:'Spouse',vote:true})):familyPeople()
+const people=()=>FAM(category)?familyPeople():PC(category)?partners().map(name=>({name,role:'Spouse',vote:true})):familyPeople()
 let viewer=''
 const who=()=>viewer&&pset().includes(viewer)?viewer:pset()[0]
-const GC=n=>n<4||n===5
-const PC=n=>n===1||n===2||n===5
-const WB=n=>n>3&&n!==5
+const FAM=n=>n===5||n===6
+const GC=n=>n<4||FAM(n)
+const PC=n=>n===1||n===2||FAM(n)
+const WB=n=>n>3&&!FAM(n)
 const dashIndex=()=>Math.max(0,modules.findIndex(m=>/dashboard$/.test(m.spec.view||'')))
 const sameN=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase()
 const ctx=()=>{const p=people();hooks.setPeople(p);return {people:p,viewer:who(),cat:category,reviewYear,today:day(0),everything:everything(),members:memberNames(),areas,household:vault.data.household,weekOffset,titleOf:(c,m)=>catalog[c]?.[m]?.title||''}}
 const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 const mineR=r=>!r.owner||['Both','Unassigned'].includes(r.owner)||sameN(r.owner,who())
-function allowed(r){return PC(r.category)?r.access==='Together'||mineR(r):role==='Admin'||r.access!=='Private'}
-function editable(r){return PC(r.category)?mineR(r):role==='Admin'||r.access==='Can edit'}
+const guardianCan=r=>{if(r.category!==6)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
+function allowed(r){return PC(r.category)?r.access==='Together'||mineR(r)||guardianCan(r):role==='Admin'||r.access!=='Private'}
+function editable(r){return PC(r.category)?mineR(r)||guardianCan(r):role==='Admin'||r.access==='Can edit'}
 const REC=['k_sched','d_sched','ms_anniv','ms_remind','p_remind','cm_remind']
 const recDate=h=>{const r=h.at(-1);if(r.category!==1||r.status==='Complete'||!r.data?.freq)return r.date;const f=specOf({...r,id:0})?.form;return REC.includes(f)?nextDate(r.date,({Annual:'Yearly',Yearly:'Yearly',Monthly:'Monthly',Weekly:'Weekly',Daily:'Daily'})[r.data.freq]||'Once',day(0)):r.date}
 const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id,date:recDate(h)})).filter(r=>(r.category??0)===category&&allowed(r)&&(!year||r.date?.startsWith(year))).sort((a,b)=>b.time-a.time)
@@ -97,7 +100,7 @@ function paint(){
  panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>${PC(category)?`Family portal · ${modules.length} sections · private by default`:category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
  <div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search this category" aria-label="Search this category" id="gquery"></div>
- ${category===0?'<button data-act="members" class="pairBtn">Family members</button>':''}${PC(category)?`<label class="gviewer">Viewing as <select id="gviewer" aria-label="Viewing as">${options(pset(),who())}</select></label>${category===5?'':'<button data-act="partners" class="pairBtn">Partners</button>'}${category===1?'<button data-act="together" class="pairBtn">View together</button>':''}`:` <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>`}
+ ${category===0?'<button data-act="members" class="pairBtn">Family members</button>':''}${PC(category)?`<label class="gviewer">Viewing as <select id="gviewer" aria-label="Viewing as">${options(pset(),who())}</select></label>${FAM(category)?'':'<button data-act="partners" class="pairBtn">Partners</button>'}${category===1?'<button data-act="together" class="pairBtn">View together</button>':''}`:` <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>`}
  ${demo?`<select id="demoYear" aria-label="Filter by year"><option value="">All years</option>${Array.from(new Set(records.filter(h=>h.at(-1).category===category).map(h=>h.at(-1).date.slice(0,4)).filter(Boolean))).sort().reverse().map(y=>`<option ${year===y?'selected':''}>${y}</option>`).join('')}</select>`:''}
  <button data-act="alerts" aria-label="Reminders" title="Reminders">${bell}<b>${reminders().length}</b></button>
  <button data-act="export" aria-label="Export report" title="Export report">${report}</button></div>
@@ -181,8 +184,8 @@ function record(id,featureIndex=0){
  <div class="ggrid">${PC(category)?`<label>Whose entry<select name="owner" ${r.__new||editable(r)?'':'disabled'}>${options(memberNames(),r.owner||who())}</select></label>`:`<label>Responsible member<input name="owner" value="${safe(r.owner)}"></label>`}
  <label>${sp?safe(sp.dl):'Due or review date'}<input type="date" name="date" value="${r.date||''}"></label>
  <label>Status<select name="status">${options(['Draft','In review','Active','Complete'],r.status)}</select></label>
-${PC(category)?`<label>Visibility<select name="access">${[['Private','Private · only me'],['Together',category===5?'Shared with the family':'Shared with my spouse']].map(([v,l])=>`<option value="${v}" ${r.access===v?'selected':''}>${l}</option>`).join('')}</select></label>`:` <label>Member access<select name="access" ${role==='Admin'?'':'disabled'}>${options(['Private','Can view','Can edit'],r.access)}</select></label>`}</div>
- ${PC(category)?`<div class="privacyBox"><strong>${r.access==='Together'?'Shared with '+(category===5?'the family':'your spouse')+'':'Private by default'}</strong><p>${r.access==='Together'?(category===5?'The family can read this entry.':'Your spouse can read this entry.')+' Change visibility to Private and save to withdraw it.':'Only you can see this entry. Choose '+(category===5?'Shared with the family':'Shared with my spouse')+' when you want them to read it. Attachments and revision history stay with you.'}</p></div>`:''}
+${PC(category)?`<label>Visibility<select name="access">${[['Private','Private · only me'],['Together',FAM(category)?'Shared with the family':'Shared with my spouse']].map(([v,l])=>`<option value="${v}" ${r.access===v?'selected':''}>${l}</option>`).join('')}</select></label>`:` <label>Member access<select name="access" ${role==='Admin'?'':'disabled'}>${options(['Private','Can view','Can edit'],r.access)}</select></label>`}</div>
+ ${PC(category)?`<div class="privacyBox"><strong>${r.access==='Together'?'Shared with '+(FAM(category)?'the family':'your spouse')+'':'Private by default'}</strong><p>${r.access==='Together'?(FAM(category)?'The family can read this entry.':'Your spouse can read this entry.')+' Change visibility to Private and save to withdraw it.':'Only you can see this entry. Choose '+(FAM(category)?'Shared with the family':'Shared with my spouse')+' when you want them to read it. Attachments and revision history stay with you.'}</p></div>`:''}
  ${!sp||sp.dated?`<label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me 7 days before the date</label>`:''}
  ${edit?'<label>Attach documents · 5 MB per save<input type="file" name="files" multiple></label>':''}
  </fieldset>${r.files.map((f,j)=>`<button type="button" data-act="download" data-id="${j}">↓ ${safe(f.name)}</button>`).join('')}

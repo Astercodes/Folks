@@ -245,3 +245,8 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wtimeline em{grid-column:2;font-size:.8rem;color:#6a1257}
 .wb3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:700px){.wb3{grid-template-columns:1fr}.wtimeline button{grid-template-columns:1fr}.wtimeline em{grid-column:1}}
+/* Health and Wellness */
+.wmood{display:flex;gap:6px;flex-wrap:wrap}.wmood button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #eaffa6;cursor:pointer;padding:0}
+.wemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.wemcard{display:grid;gap:3px;text-align:left;padding:14px;border:0;border-top:5px solid #d4ff3a;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(74,11,64,.12);cursor:pointer;font-size:13px}
+.wemcard b{font-size:17px;color:#4a0b40}.wemcard span{color:#6a1257;font-weight:700}.wemcard i{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#3f8f12;margin-top:4px}
