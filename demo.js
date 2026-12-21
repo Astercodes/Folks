@@ -10,6 +10,7 @@ import {seedCalendar} from './cseed.js'
 import {seedHR} from './hrseed.js'
 import {seedDocs} from './dseed.js'
 import {seedSafety} from './sfseed.js'
+import {seedLegal} from './lseed.js'
 import {seedNewMembers} from './famseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
 const stories=`Every voice at Sunday council|Even the youngest can put an item on the agenda. We added a quiet vote after Tobi asked to write his ideas down.
@@ -433,7 +434,7 @@ export function demoHousehold(catalog){
  const anchors=[/moving|move|maple|closing|deed|sofa|new house|conveyancer/i,/kitchen|cabinet|counter|appliance|oven|fitter|renovation/i,/pantry|books|library|bursary|shelf|education fund/i,/reunion|venue|guest|picnic|garden lunch/i,/recipe|cookbook|recording|jollof/i]
  const owners=[0,1,0,1,1,0,0,0,1,0,1,1,0,0,5,0,1,2,4,0]
  stories.forEach((group,c)=>{
- if(c>3&&c!==5&&c!==6&&c!==7&&c!==8&&c!==9&&c!==10&&c!==11&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
+ if(c>3&&c!==5&&c!==6&&c!==7&&c!==8&&c!==9&&c!==10&&c!==11&&c!==12&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
  group.slice(0,catalog[c].length).forEach(([title,notes],m)=>{
  const anchor=anchors.findIndex(rx=>rx.test(title))
  const y=anchor<0?(c+m*3)%5:anchor
@@ -495,6 +496,8 @@ export function demoHousehold(catalog){
  seedDocs(records,{today,stamp,offset:n=>relative(n)})
  for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===11)records.splice(i,1)
  seedSafety(records,{today,stamp,offset:n=>relative(n)})
+ for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===12)records.splice(i,1)
+ seedLegal(records,{today,stamp,offset:n=>relative(n)})
  seedNewMembers(records,{today,stamp,offset:n=>relative(n)})
  return {demo:true,years,highlights,base,data:{household:'The Adeyemis',partners:['Kemi','Dami'],records,members:[{name:'Kemi',full:'Kemi Adeyemi',role:'Parent',vote:true,relation:'Mother',dob:'1985-03-14',phone:'555-0101',email:'kemi@adeyemi.example',address:'14 Maple Close',work:'Product designer',blood:'O+',health:'Penicillin allergy',emergency:'Dami · 555-0102'},{name:'Dami',full:'Dami Adeyemi',role:'Parent',vote:true,relation:'Father',dob:'1982-09-02',phone:'555-0102',email:'dami@adeyemi.example',address:'14 Maple Close',work:'Civil engineer',blood:'A+',health:'None',emergency:'Kemi · 555-0101'},{name:'Amara',full:'Amara Adeyemi',role:'Teen',vote:true,relation:'Daughter',dob:'2009-06-21',phone:'555-0103',address:'14 Maple Close',work:'Year 11, Hillcrest School',blood:'O+',health:'Mild hay fever',emergency:'Kemi · 555-0101',notes:'Plays violin and sings in the youth choir.'},{name:'Tobi',full:'Tobi Adeyemi',role:'Child',vote:false,relation:'Son',dob:'2016-11-05',address:'14 Maple Close',work:'Year 3, Maple Primary',blood:'A+',health:'Peanut allergy',emergency:'Dami · 555-0102',notes:'Loves football and drawing.'},{name:'Grandma Sade',full:'Sade Adeyemi',role:'Elder',vote:true,relation:'Grandmother',dob:'1952-01-28',phone:'555-0110',address:'Flat 2, Ibadan Court',work:'Retired teacher',blood:'B+',health:'Blood pressure medication',emergency:'Dami · 555-0102',notes:'Visits Sundays. Keeps the family stories.'},{name:'Grandpa Femi',full:'Femi Adeyemi',role:'Elder',vote:true,relation:'Grandfather',dob:'1949-07-19',phone:'555-0111',address:'Flat 2, Ibadan Court',work:'Retired civil servant',blood:'O+',health:'Mild arthritis',emergency:'Dami · 555-0102',notes:'Tends the garden and tells the best stories at the dinner table.'},{name:'Kunle',full:'Kunle Adeyemi',role:'Child',vote:false,relation:'Son',dob:'2013-02-09',address:'14 Maple Close',work:'Year 6, Maple Primary',blood:'O+',health:'None',emergency:'Kemi · 555-0101',notes:'Loves science and chess.'},{name:'Ife',full:'Ife Adeyemi',role:'Child',vote:false,relation:'Daughter',dob:'2019-04-12',address:'14 Maple Close',work:'Reception, Maple Primary',blood:'A+',health:'None',emergency:'Dami · 555-0102',notes:'Dances everywhere and collects stickers.'}]},save:async()=>{}}
 }
