@@ -1,4 +1,5 @@
 import {marriage,relationshipTools,nextDate} from './relationship.js'
+import {specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 // Each module has a title, a sample record prompt and its feature catalogue.
 const governance = [
@@ -18,7 +19,7 @@ const governance = [
 ["Family Governance Dashboard","Quarterly governance summary","Family vision and mission overview|Active strategic goals|Upcoming family meetings|Pending decisions and approvals|Outstanding resolutions|Assigned responsibilities|Policies due for review|Strategic plan progress|Family achievements|Governance reports|Recent governance activities|Reminders and notifications"]
 ].map(([title,prompt,features])=>({title,prompt,features:features.split('|')}))
 
-const catalog=areas.map((area,index)=>index===0?governance:index===1?marriage:area.features.map(title=>({title,prompt:title,features:[title]})))
+const catalog=areas.map((area,index)=>index===0?governance:index===1?marriage:area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
 if(demoHousehold)vault=demoHousehold(catalog)
 const demo=vault.demo===true
 let year=''
@@ -35,6 +36,10 @@ const day=offset=>{
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 let category=0, section=-1, role='Admin'
+let view={status:'',who:'',sort:'auto'},weekOffset=0
+const everything=()=>records.map((h,id)=>({...h.at(-1),id})).filter(allowed)
+const memberNames=()=>{const n=new Set();records.forEach(h=>{const r=h.at(-1);if(r.owner&&r.owner!=='Unassigned')n.add(r.owner);const s=r.category>=2?specFor(r.category,r.m):null;s?.fields.forEach(f=>{if(f.t==='member'&&r.data?.[f.k])n.add(r.data[f.k])})});return [...n].slice(0,16)}
+const ctx=()=>({today:day(0),everything:everything(),members:memberNames(),areas,household:vault.data.household,weekOffset,titleOf:(c,m)=>catalog[c]?.[m]?.title||''})
 const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 function allowed(r){return role==='Admin'||r.access!=='Private'}
@@ -49,6 +54,7 @@ function enterArea(n,i=-1,mode='push'){
  if(saving||changed&&inside('#gedit')&&!confirm('Discard unsaved record changes?'))return false
  changed=false
  if(n!==category)year=""
+ if(n!==category||i!==section){view={status:'',who:'',sort:'auto'};weekOffset=0}
  category=n
  if(n===1)role='Admin'
  modules=catalog[n]
@@ -91,12 +97,33 @@ function paint(){
  <div class="gbody"><div id="gcontent"></div><p class="gnote">${demo?'Fictional household · Changes reset on refresh. Use sample information only.':category===1?'Private to this device profile. Shared viewing requires both people present. Reminders appear in the portal only.':'Saved on this device. Member view simulates permissions. Reminders appear here only.'}</p></div></div>`
  show(section)
 }
+const KL={money:'ledger',budget:'budget',account:'balances',debt:'debt planner',holding:'portfolio',bill:'bills',goal:'goals',task:'tasks',event:'calendar',contact:'directory',document:'documents',asset:'register',stock:'inventory',journal:'journal',prayer:'prayer list',project:'projects',mealplan:'week planner',trip:'trips',kin:'relatives',entry:'tracker',report:'live report'}
+const kindLabel=sp=>sp?KL[sp.kind]||'':''
 function card(i){
  const m=modules[i]
- return `<button class="gcard" data-act="module" data-id="${i}"><span>${num(i+1)}</span><div>${m.title}<em>${category>1?visibleRecords().filter(r=>r.m===i).length+' records':m.features.length+' features'}</em></div><b>↗</b></button>`
+ return `<button class="gcard" data-act="module" data-id="${i}"><span>${num(i+1)}</span><div>${m.title}<em>${category>1?visibleRecords().filter(r=>r.m===i).length+' records · '+kindLabel(m.spec):m.features.length+' features'}</em></div><b>↗</b></button>`
 }
 function rows(entries){
- return entries.map(r=>`<button class="grow" data-act="record" data-id="${r.id}"><div>${safe(r.title)}<em>${safe(r.owner||'Unassigned')} · ${r.date||'No date'}</em></div><span>${r.status}</span></button>`).join('')||'<p>No records here yet.</p>'
+ const t=day(0)
+ return entries.map(r=>{
+ const sp=r.category>=2?specFor(r.category,r.m):null
+ const meta=sp?safe(metaLine(sp,r,t)):safe(r.owner||'Unassigned')+' · '+(r.date||'No date')
+ const acts=sp&&role==='Admin'?actionsFor(sp,r,t).map(a=>`<button class="gq ${a.tone||''}" data-act="quick" data-id="${r.id}" data-q="${safe(a.a)}">${safe(a.label)}</button>`).join(''):''
+ return `<div class="grow"><button class="gmain" data-act="record" data-id="${r.id}" data-cat="${r.category??0}"><div>${safe(r.title)}<em>${meta}</em></div>${sp?badgeFor(sp,r,t):`<span>${r.status}</span>`}</button>${acts?`<div class="gqs">${acts}</div>`:''}</div>`}).join('')||'<p>No records here yet.</p>'
+}
+function sortRows(sp,list){
+ const a=list.slice(),by=view.sort==='auto'?(sp?.dated?'date':'recent'):view.sort
+ if(by==='title')return a.sort((x,y)=>x.title.localeCompare(y.title))
+ if(by==='date')return a.sort((x,y)=>(x.status==='Complete')-(y.status==='Complete')||(x.date||'9').localeCompare(y.date||'9'))
+ if(by==='newest')return a.sort((x,y)=>(y.date||'').localeCompare(x.date||''))
+ return a.sort((x,y)=>y.time-x.time)
+}
+function toolbar(sp,list){
+ const who=[...new Set(list.map(r=>sp.fields.filter(f=>f.t==='member').map(f=>r.data?.[f.k]).find(Boolean)||r.owner).filter(x=>x&&x!=='Unassigned'))]
+ return `<div class="gfilters"><select id="vstatus" aria-label="Status"><option value="">All records</option><option ${view.status==='open'?'selected':''} value="open">Open</option><option ${view.status==='done'?'selected':''} value="done">Complete</option></select>${who.length>1?`<select id="vwho" aria-label="Person"><option value="">Everyone</option>${who.map(w=>`<option ${view.who===w?'selected':''}>${safe(w)}</option>`).join('')}</select>`:''}<select id="vsort" aria-label="Sort"><option value="auto">Smart order</option>${[['date','Date, soonest first'],['newest','Date, newest first'],['recent','Recently edited'],['title','Title A–Z']].map(([k,l])=>`<option value="${k}" ${view.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>`
+}
+function filtered(sp,list){
+ return sortRows(sp,list.filter(r=>(!view.status||(view.status==='open')===(r.status!=='Complete'))&&(!view.who||[r.owner,...sp.fields.filter(f=>f.t==='member').map(f=>r.data?.[f.k])].includes(view.who))))
 }
 function dashboard(){
  const all=visibleRecords(),open=openRecords(),goals=all.filter(r=>r.m===12)
@@ -120,14 +147,14 @@ function familyHistory(){
 function show(i){
  section=i
  const main=inside('#gcontent')
- if(i===-1)main.innerHTML=(category===1?couple.overview(visibleRecords()):category?"":dashboard())+(demo?familyHistory():'')+`<div class="gtitle"><h3>${category?"Features":"Explore governance"}</h3><small>01 — ${num(modules.length)}</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
+ if(i===-1)main.innerHTML=(category===1?couple.overview(visibleRecords()):category?(category>1?`<div class="wb">${categoryView(category,visibleRecords(),ctx())}</div>`:''):dashboard())+(demo?familyHistory():'')+`<div class="gtitle"><h3>${category?"Features":"Explore governance"}</h3><small>01 — ${num(modules.length)}</small></div><div class="ggrid">${modules.map((_,j)=>card(j)).join('')}</div>`
  else if(i===-2)main.innerHTML=back()+`<h3>Reminders</h3><p>Overdue or due within seven days</p>`+rows(reminders())
  else{
  const m=modules[i]
  const extras=category===1&&i===14?couple.overview(visibleRecords(),true):category===1&&i===1?couple.comparison(visibleRecords()):!category&&i===13?dashboard()+`<h4>Recent activity</h4>`+rows(visibleRecords()):''
  main.innerHTML=back()+`<small>${areas[category].title} · ${num(i+1)} / ${num(modules.length)}</small><h3>${m.title}</h3>${extras}
- <div class="gtitle"><h4>${category===1?'My entries':!category&&i===13?'Reports':'Records'}</h4>${role==='Admin'?'<button class="gprimary" data-act="new">＋ New record</button>':''}</div>
- ${rows(visibleRecords().filter(r=>r.m===i))}${category>1?'':`<h4>Feature overview</h4><ul>${m.features.map((f,k)=>`<li>${category===1?`<button class="addFeature" data-act="new" data-id="${k}">${f} ＋</button>`:f}</li>`).join('')}</ul>`}
+ <div class="gtitle"><h4>${category===1?'My entries':!category&&i===13?'Reports':category>1?(m.spec.v?.startsWith('i-')?'Notes':'Entries'):'Records'}</h4>${role==='Admin'&&!(category>1&&m.spec.v?.startsWith('i-'))?`<button class="gprimary" data-act="new">＋ ${category>1?'Add':'New'} ${category>1?'entry':'record'}</button>`:''}</div>
+ ${category>1?`<div class="wb">${moduleView(m.spec,visibleRecords().filter(r=>r.m===i),ctx())}</div>${m.spec.v?.startsWith('i-')?'':toolbar(m.spec,visibleRecords().filter(r=>r.m===i))}`:''}${category>1?rows(filtered(m.spec,visibleRecords().filter(r=>r.m===i))):rows(visibleRecords().filter(r=>r.m===i))}${category>1?'':`<h4>Feature overview</h4><ul>${m.features.map((f,k)=>`<li>${category===1?`<button class="addFeature" data-act="new" data-id="${k}">${f} ＋</button>`:f}</li>`).join('')}</ul>`}
  <button class="gnext" data-act="module" data-id="${(i+1)%modules.length}">Next · ${modules[(i+1)%modules.length].title} →</button>`
  }
  inside('.gscroll').scrollTop=0
@@ -143,32 +170,36 @@ const templates={
 }
 function record(id,featureIndex=0){
  const h=records[id]||[]
- const r=h.at(-1)||{m:section,title:'',notes:category?'':templates[section]||'',owner:'',access:'Private',status:'Draft',remind:true,files:[]}
+ const sp0=category>1?modules[section]?.spec:null
+ const r=h.at(-1)||{m:section,title:'',notes:category?'':templates[section]||'',owner:'',access:'Private',status:sp0?(sp0.o.ans?'Complete':'Active'):'Draft',remind:sp0?!!sp0.dated:true,files:[],data:{},__new:true,date:sp0?.o.dl&&sp0.kind==='task'?'':''}
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
- const m=modules[r.m],edit=editable(r)
+ const m=modules[r.m],edit=editable(r),sp=category>1?m.spec:null
  inside('#gcontent').innerHTML=back()+`<small>${m.title}</small><h3>${h.length?'Record details':'New record'}</h3>
  ${demo?'<p class="demoTag">Demo only · Use fictional details. Refresh to reset.</p>':""}<form id="gedit"><fieldset ${edit?'':'disabled'}>
- <label>Feature<select name="feature">${options(m.features,r.feature||m.features[featureIndex])}</select></label>
+ ${sp?`<input type="hidden" name="feature" value="${safe(r.feature||m.features[0])}">`:`<label>Feature<select name="feature">${options(m.features,r.feature||m.features[featureIndex])}</select></label>`}
  <label>Title<input name="title" maxlength="120" required pattern=".*\\S.*" placeholder="${m.prompt}" value="${safe(r.title)}"></label>
- ${category===1?couple.prompts(r):""}<label>Notes<textarea name="notes" rows="6" placeholder="Add details">${safe(r.notes)}</textarea></label>
+ ${sp?`<div class="wfields">${fieldInputs(sp,r,memberNames())}</div>`:''}${category===1?couple.prompts(r):""}<label>Notes<textarea name="notes" rows="6" placeholder="Add details">${safe(r.notes)}</textarea></label>
  <div class="ggrid"><label>Responsible member<input name="owner" value="${safe(r.owner)}"></label>
- <label>Due or review date<input type="date" name="date" value="${r.date||''}"></label>
+ <label>${sp?safe(sp.dl):'Due or review date'}<input type="date" name="date" value="${r.date||''}"></label>
  <label>Status<select name="status">${options(['Draft','In review','Active','Complete'],r.status)}</select></label>
  ${category===1?couple.visibility(r):` <label>Member access<select name="access" ${role==='Admin'?'':'disabled'}>${options(['Private','Can view','Can edit'],r.access)}</select></label>`}</div>
  ${category===1?`<div class="privacyBox"><strong>Private by default</strong><label class="gtick"><input type="checkbox" name="together" ${r.access==='Together'?'checked':''}> Include this title and notes in View together</label><p>Only select this if you want to show the full notes. Uncheck and save to remove this entry from shared viewing.</p></div>`:''}
- <label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me 7 days before the date</label>
+ ${!sp||sp.dated?`<label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me 7 days before the date</label>`:''}
  ${edit?'<label>Attach documents · 5 MB per save<input type="file" name="files" multiple></label>':''}
  </fieldset>${r.files.map((f,j)=>`<button type="button" data-act="download" data-id="${j}">↓ ${safe(f.name)}</button>`).join('')}
  <div class="gtitle">${edit?'<button class="gprimary">Save record</button>':''}<button type="button" data-act="module" data-id="${r.m}">Return to section</button></div></form>
  ${h.length?'<h4>Revision history</h4>':''}${h.map((v,j)=>role!=='Admin'&&v.access==='Private'?'':`<details><summary>Version ${j+1} · ${new Date(v.time).toLocaleString()}</summary><p>${safe(v.title)} · ${v.status} · ${safe(v.owner)} · ${v.date||'Undated'} · ${v.access}</p><pre>${safe([v.questions,v.notes,v.rating?`Rating: ${v.rating}/5`:"",v.repeat].filter(Boolean).join("\n"))}</pre></details>`).reverse().join('')}`
  inside('.gscroll').scrollTop=inside('.gbanner').offsetHeight
  const form=inside('#gedit')
+ wireChecks(form)
  form.querySelectorAll('[data-act="download"]').forEach(btn=>btn.onclick=()=>{const f=r.files[Number(btn.dataset.id)];download(new Blob([Uint8Array.from(atob(f.bytes),c=>c.charCodeAt(0))]),f.name)})
  form.onsubmit=async e=>{
  e.preventDefault();e.stopPropagation()
  if(!edit)return
  const data=new FormData(form)
- const v={...r,category,...Object.fromEntries(data),access:category===1?(data.has('together')?'Together':'Private'):data.get('access')||r.access,time:Date.now(),remind:data.has('remind'),files:r.files.concat(data.getAll('files').filter(f=>f.name))}
+ const v={...r,category,...Object.fromEntries([...data].filter(([k])=>!k.startsWith('d.'))),access:category===1?(data.has('together')?'Together':'Private'):data.get('access')||r.access,time:Date.now(),remind:data.has('remind'),files:r.files.concat(data.getAll('files').filter(f=>f.name))}
+ delete v.__new
+ if(sp)v.data={...Object.fromEntries(Object.entries(r.data||{}).filter(([k])=>k.startsWith('_'))),...readData(sp,data)}
  const button=form.querySelector('.gprimary')
  if(saving)return
  saving=true;button.disabled=true;button.textContent='Saving…'
@@ -194,6 +225,42 @@ function record(id,featureIndex=0){
  finally{saving=false}
  }
 }
+function wireChecks(form){
+ form.querySelectorAll('.wcheck').forEach(box=>{
+ const area=box.querySelector('textarea'),list=box.querySelector('.wcitems'),input=box.querySelector('input')
+ let items=steps(area.value)
+ const draw=()=>{
+ area.value=stepsText(items)
+ list.innerHTML=items.map((s,i)=>`<label class="wcrow"><input type="checkbox" data-i="${i}" ${s.done?'checked':''}> <span>${safe(s.text)}</span><button type="button" data-check="del" data-i="${i}" aria-label="Remove item">×</button></label>`).join('')
+ }
+ draw()
+ const add=()=>{const v=input.value.trim();if(!v)return;items.push({done:false,text:v});input.value='';draw();changed=true}
+ box.onclick=e=>{const b=e.target.closest('[data-check]');if(!b)return;e.preventDefault();if(b.dataset.check==='add')add();else{items.splice(Number(b.dataset.i),1);draw();changed=true}}
+ box.onchange=e=>{if(e.target.dataset.i!==undefined&&e.target.type==='checkbox'){items[Number(e.target.dataset.i)].done=e.target.checked;area.value=stepsText(items);changed=true}}
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}
+ })
+}
+const askBox=(label,type,value)=>new Promise(res=>{
+ const dlg=document.createElement('dialog');dlg.className='wask'
+ dlg.innerHTML=`<form method="dialog"><label>${safe(label)}<input name="v" type="${type}" step="any" value="${safe(value??'')}" required></label><div><button class="gprimary" value="ok">Save</button><button value="no" formnovalidate>Cancel</button></div></form>`
+ panel.append(dlg);dlg.showModal()
+ dlg.onclose=()=>{const ok=dlg.returnValue==='ok',v=dlg.querySelector('input').value;dlg.remove();res(ok?v:null)}
+})
+async function commitPatch(id,patch){
+ if(saving)return
+ const h=records[id],r=h.at(-1),v={...r,...patch,data:{...(r.data||{}),...(patch.data||{})},time:Date.now()}
+ saving=true;h.push(v)
+ try{await vault.save()}catch(err){h.pop();alert(err.message)}finally{saving=false}
+ const top=inside('.gscroll').scrollTop;filter();paint();inside('.gscroll').scrollTop=top
+}
+async function quick(id,act){
+ const r={...records[id].at(-1),id},sp=specFor(r.category,r.m)
+ if(!sp)return
+ const def=actionsFor(sp,r,day(0)).find(a=>a.a===act)
+ let arg
+ if(def?.ask){arg=await askBox(def.ask.label,def.ask.type,def.ask.value);if(arg===null)return}
+ await commitPatch(id,applyAction(sp,r,act,arg,day(0)))
+}
 function download(blob,name){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(blob);a.download=name
@@ -202,8 +269,9 @@ function download(blob,name){
 }
 function exportReport(){
  if(category===1&&!confirm('Export private titles, notes and record details as an unencrypted CSV on this device?'))return
- const lines=visibleRecords().filter(r=>section<0||(!category&&section===13)||(category===1&&section===14)||r.m===section).map(r=>[modules[r.m].title,r.feature,r.title,r.status,r.owner,r.date,r.notes,r.questions||'',r.repeat||'',r.rating||'',r.access,r.files.map(f=>f.name).join(', '),new Date(r.time).toISOString()])
- lines.unshift(['Section','Feature','Title','Status','Owner','Date','Notes','Prompts','Repeat','Rating','Access','Attachments','Updated'])
+ const det=r=>{const sp=r.category>=2?specFor(r.category,r.m):null;return sp?sp.fields.filter(f=>r.data?.[f.k]).map(f=>f.l+': '+r.data[f.k]).join('; '):''}
+ const lines=visibleRecords().filter(r=>section<0||(!category&&section===13)||(category===1&&section===14)||r.m===section).map(r=>[modules[r.m].title,r.feature,r.title,r.status,r.owner,r.date,r.notes,r.questions||'',r.repeat||'',r.rating||'',r.access,r.files.map(f=>f.name).join(', '),det(r),new Date(r.time).toISOString()])
+ lines.unshift(['Section','Feature','Title','Status','Owner','Date','Notes','Prompts','Repeat','Rating','Access','Attachments','Details','Updated'])
  const csv=lines.map(row=>row.map(x=>'"'+String(x||'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
  download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'FOLKS-'+areas[category].title+'.csv')
 }
@@ -215,10 +283,11 @@ panel.oninput=e=>{
  if(!q){show(section);return}
  inside(".gscroll").scrollTop=inside(".gbanner").offsetHeight
  const matches=modules.map((m,i)=>[m,i]).filter(([m])=>[m.title,...m.features].some(s=>s.toLowerCase().includes(q)))
- const found=visibleRecords().filter(r=>[r.title,r.notes,r.questions||'',r.owner,r.feature,...r.files.map(f=>f.name)].join(' ').toLowerCase().includes(q))
+ const found=visibleRecords().filter(r=>[r.title,r.notes,r.questions||'',r.owner,r.feature,...Object.values(r.data||{}),...r.files.map(f=>f.name)].join(' ').toLowerCase().includes(q))
  inside('#gcontent').innerHTML=`<h3>Search results</h3><h4>Sections · ${matches.length}</h4><div class="ggrid">${matches.map(([,i])=>card(i)).join('')}</div><h4>Records · ${found.length}</h4>${rows(found)}`
 }
 panel.onchange=e=>{
+ if(['vstatus','vwho','vsort'].includes(e.target.id)){view={...view,[{vstatus:'status',vwho:'who',vsort:'sort'}[e.target.id]]:e.target.value};const top=inside('.gscroll').scrollTop;show(section);inside('.gscroll').scrollTop=top;return}
  if(e.target.id==='demoYear'){
  if(saving||changed&&inside('#gedit')&&!confirm('Discard unsaved changes?')){e.target.value=year;return}
  changed=false;year=e.target.value;paint()
@@ -235,7 +304,13 @@ panel.onclick=e=>{
  case 'module':enterArea(category,id);break
  case 'back':enterArea(category);break
  case 'alerts':inside('#gquery').value='';show(-2);break
- case 'record':enterArea(category,records[id].at(-1).m);record(id);break
+ case 'record':{const c=button.dataset.cat!==undefined?Number(button.dataset.cat):category;if(enterArea(c,records[id].at(-1).m))record(id);break}
+ case 'quick':quick(id,button.dataset.q);break
+ case 'copy':navigator.clipboard?.writeText(button.dataset.text).then(()=>{button.textContent='Copied ✓'});break
+ case 'go':enterArea(id);break
+ case 'wk':weekOffset+=id;{const top=inside('.gscroll').scrollTop;show(section);inside('.gscroll').scrollTop=top};break
+ case 'print':window.print();break
+ case 'noop':break
  case 'together':couple.together(visibleRecords());break
  case 'new':record(-1,id||0);break
  case 'export':exportReport();break

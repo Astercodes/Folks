@@ -2,9 +2,9 @@ body:has(#governance[open]){overflow:hidden}
 .chapter:first-of-type{position:relative}
 .chapter:first-of-type .glaunch:after{content:"";position:absolute;inset:0;z-index:2}
 .glaunch{display:inline-flex;align-items:center;gap:16px;font-weight:600;color:var(--wine);margin-top:22px;padding:8px 0;border-bottom:1px solid}
-.glaunch:hover{color:#c51012}
-#governance{--rule:#ecdeda;--muted:#775c61;position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;background:#fffcf9;color:#341021;width:min(900px,94vw);height:100dvh;max-width:none;max-height:none;overflow:hidden;font:14px/1.5 Inter,sans-serif;box-shadow:-24px 0 90px #2c001339}
-#governance::backdrop{background:#20041380;backdrop-filter:blur(6px)}
+.glaunch:hover{color:#8a1d73}
+#governance{--rule:#e2cfe0;--muted:#6b4a67;position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;background:#fbfff2;color:#2b0726;width:min(900px,94vw);height:100dvh;max-width:none;max-height:none;overflow:hidden;font:14px/1.5 Inter,sans-serif;box-shadow:-24px 0 90px #2c002f4d}
+#governance::backdrop{background:#1c0219b3;backdrop-filter:blur(6px)}
 #governance.slide[open]{animation:panelIn .45s cubic-bezier(.16,1,.3,1)}
 @keyframes panelIn{from{transform:translateX(100%)}}
 #governance :is(h2,h3,h4,p,button,pre){overflow-wrap:anywhere}
@@ -14,58 +14,58 @@ body:has(#governance[open]){overflow:hidden}
 #governance small{font:600 10px Inter;letter-spacing:1.6px;margin:0 0 10px}
 #governance em{display:block;font:12px Inter;color:var(--muted);margin-top:6px}
 #governance button{transition:background .2s,color .2s,transform .2s}
-#governance button:hover{color:#ac0038;background:#fff0e5}
+#governance button:hover{color:#7a1566;background:#f3e1ef}
 .gbar,.gtools,.gtitle,.gcard,.grow,.gsearch{display:flex;align-items:center;gap:12px}
 .gbar,.gtools{padding:12px 5%;background:white;border-bottom:1px solid var(--rule)}
 .gbar{height:70px}
 .gbar button,.gtools button{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--rule);font:22px Arial;flex:none;position:relative}
-.gbar button:last-child{background:#f8efeb;margin-left:auto}
+.gbar button:last-child{background:#f3e8f1;margin-left:auto}
 .gbar span{font-size:12px;font-weight:600;white-space:nowrap}
 #governance select{font:600 14px Inter;background:transparent;color:inherit;border:none;max-width:100%;min-width:0;text-overflow:ellipsis;cursor:pointer}
 .gscroll{overflow:auto;height:calc(100% - 70px);overscroll-behavior:contain}
-.gbanner{background:linear-gradient(115deg,#700027,#ba0035 60%,#fa4911);color:white;padding:5% 32% 5% 5%;position:relative;overflow:hidden}
-#governance .gbanner small{color:#ffda88;display:block}
+.gbanner{background:linear-gradient(115deg,#34042f,#6a1257 60%,#a8e600);color:white;padding:5% 32% 5% 5%;position:relative;overflow:hidden}
+#governance .gbanner small{color:#d4ff3a;display:block}
 .gbanner h2{font-size:clamp(34px,4.2vw,59px);font-weight:700}
 #governance .gbanner p{font-size:16px;opacity:1;margin-bottom:0}
 .gbanner img{position:absolute;width:25%;top:50%;right:3%;transform:translateY(-50%) rotate(10deg);border-radius:50%;box-shadow:0 0 0 9px #ffffff21,0 0 0 24px #ffffff12}
 .gtools{position:sticky;top:0;z-index:1}
-.gtools b{font:600 10px Inter;border-radius:16px;position:absolute;right:-4px;top:-3px;background:#be0033;color:white;padding:2px 5px}
+.gtools b{font:600 10px Inter;border-radius:16px;position:absolute;right:-4px;top:-3px;background:#6a1257;color:white;padding:2px 5px}
 .gsearch{flex:1;min-width:0;color:var(--muted);gap:8px}
 .gsearch svg{flex:none}
-.gsearch input{height:40px;min-width:0;width:100%;border:none;background:none;color:#341021}
+.gsearch input{height:40px;min-width:0;width:100%;border:none;background:none;color:#2b0726}
 .gbody{padding:28px 5% 45px}
 #gcontent{animation:rise .3s}
 .gtitle{justify-content:space-between;margin:24px 0 18px}
 .gtitle:first-child{margin-top:0}
-.gtitle button,.gback,.gnext{font-weight:600;color:#a50038}
+.gtitle button,.gback,.gnext{font-weight:600;color:#7a1566}
 .gtitle h4,#governance .gtitle small{margin:0}
 .gstats,.ggrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .gstats{grid-template-columns:repeat(4,1fr)}
 .gstats button,.gcard,.gvision{background:white;border:1px solid var(--rule);border-radius:18px;padding:18px;text-align:left}
-.gstats strong{display:block;font:600 33px Figtree;letter-spacing:-.05em;color:#b90031}
+.gstats strong{display:block;font:600 33px Figtree;letter-spacing:-.05em;color:#7a1566}
 .gstats button{font-size:13px}
-.gvision{margin:12px 0 28px;display:grid;grid-template-columns:1fr auto;background:linear-gradient(115deg,#fff0dc,#ffdfcf);border:0;padding:24px;gap:0 16px;font:600 20px/1.28 Figtree;overflow-wrap:anywhere}
+.gvision{margin:12px 0 28px;display:grid;grid-template-columns:1fr auto;background:linear-gradient(115deg,#f3e1ef,#e6ffa0);border:0;padding:24px;gap:0 16px;font:600 20px/1.28 Figtree;overflow-wrap:anywhere}
 .gvision>div:first-child{align-self:center;grid-row:span 2}
-.gring{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#cb0535 var(--value),#fff9 0);margin:auto}
-.gring b{display:grid;place-items:center;background:#ffe4d3;width:56px;height:56px;border-radius:50%;font:700 17px Figtree}
+.gring{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#8a1d73 var(--value),#fff9 0);margin:auto}
+.gring b{display:grid;place-items:center;background:#e9ffa0;width:56px;height:56px;border-radius:50%;font:700 17px Figtree}
 .gcard{font:600 17px/1.18 Figtree;min-height:100px}
-.gcard span{padding:10px;border-radius:12px;background:#ffe9df;color:#ab0032;font:600 13px Inter}
-.gcard:nth-child(4n+2) span,.gcard:nth-child(4n+3) span{background:#fff2cb}
-.gcard b{margin-left:auto;color:#ae0037;font-size:18px}
+.gcard span{padding:10px;border-radius:12px;background:#f1def0;color:#ab0032;font:600 13px Inter}
+.gcard:nth-child(4n+2) span,.gcard:nth-child(4n+3) span{background:#eaffa6}
+.gcard b{margin-left:auto;color:#7a1566;font-size:18px}
 .gcard:hover{transform:translateY(-3px)}
 .gback{margin-bottom:24px}
 .gnext{margin-top:28px;text-align:left}
 .grow{justify-content:space-between;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid var(--rule);font-weight:600}
-.grow span{background:#ffe9dd;border-radius:20px;padding:5px 12px;font-size:12px;white-space:nowrap}
+.grow span{background:#f1def0;border-radius:20px;padding:5px 12px;font-size:12px;white-space:nowrap}
 #governance ul{margin:0;padding-left:20px}
 #governance li{break-inside:avoid}
 #governance .gnote{font-size:12px;color:var(--muted);margin:30px 0 0;border-top:1px solid var(--rule);padding-top:18px}
 #governance .gprimary{background:var(--wine);color:white;border-radius:32px;padding:11px 18px}
-#governance .gprimary:hover{background:#71001e}
+#governance .gprimary:hover{background:#220320}
 #gedit{padding:0;margin-top:16px;background:none;box-shadow:none}
 #gedit fieldset{border:0;margin:0;padding:0;min-width:0}
 #gedit label{display:block;border:none;padding:6px 0;font-weight:600}
-#gedit :is(input:not([type=checkbox]),textarea,select){display:block;background:white;width:100%;border:1px solid #ddcac6;border-radius:10px;padding:12px;margin-top:6px;font:14px/1.5 Inter;height:auto;resize:vertical}
+#gedit :is(input:not([type=checkbox]),textarea,select){display:block;background:white;width:100%;border:1px solid #cdb2ca;border-radius:10px;padding:12px;margin-top:6px;font:14px/1.5 Inter;height:auto;resize:vertical}
 #gedit .gtick{display:flex}
 #governance pre{white-space:pre-wrap;font:inherit}
 #governance summary{font-size:14px}
@@ -89,21 +89,21 @@ body:has(#governance[open]){overflow:hidden}
 }
 .gcard span,.gcard b{flex:none;white-space:nowrap}.gcard div{min-width:0}.gcard span{min-width:38px;text-align:center}.gtitle button{font-size:13px}.gbar span{font-variant-numeric:tabular-nums}
 
-#governance .pairBtn{width:auto;font:600 13px Inter;background:#ffecdf;color:#990131;padding:0 14px;border:0;border-radius:24px}
-#governance .couple button{background:linear-gradient(145deg,#fff,#fff3ed)}
-#governance .couple button:hover{background:#ffdfce}
-#governance .together{background:linear-gradient(118deg,#660024,#b3013c 70%,#df3419);color:white}
-#governance .together :is(small,em){color:#ffe6bc}
-.together button{display:block;color:#ffe6bc;font:600 14px Inter;margin-top:12px}
+#governance .pairBtn{width:auto;font:600 13px Inter;background:#f1def0;color:#6a1257;padding:0 14px;border:0;border-radius:24px}
+#governance .couple button{background:linear-gradient(145deg,#fff,#f7ecf5)}
+#governance .couple button:hover{background:#e9ffa0}
+#governance .together{background:linear-gradient(118deg,#2e0429,#6a1257 70%,#b8f000);color:white}
+#governance .together :is(small,em){color:#d4ff3a}
+.together button{display:block;color:#d4ff3a;font:600 14px Inter;margin-top:12px}
 .together .gring b{color:var(--wine)}
 .addFeature{text-align:left}
-#governance .reflection,.privacyBox{padding:16px;border-radius:18px;background:#fff0e5;margin:12px 0}
+#governance .reflection,.privacyBox{padding:16px;border-radius:18px;background:#f3e1ef;margin:12px 0}
 .privacyBox input,.reflection input,.togetherView input{flex:none}
-.scores button{width:100%;display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #eddbd6;text-align:left}
+.scores button{width:100%;display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #e6d5e4;text-align:left}
 .scores button span{flex:1}
 .scores meter{width:25%}
 .togetherView{border:0;border-radius:26px;width:min(92vw,680px);padding:clamp(22px,5vw,48px);background:var(--paper);color:var(--wine);max-height:90dvh;overflow-wrap:anywhere}
-.togetherView::backdrop{background:#420d20}
+.togetherView::backdrop{background:#2e0429}
 .togetherView h2{font-size:38px;margin:22px 0}
 .togetherView h3{font-size:25px}
 .togetherView p{white-space:pre-wrap}
@@ -114,3 +114,17 @@ body:has(#governance[open]){overflow:hidden}
 #governance .together em{font-size:10px;max-width:82px;text-align:center}
 .together .gring{margin:auto}
 }
+#governance .gbanner{background:radial-gradient(circle at 92% 12%,#b8f00055 0,transparent 36%),linear-gradient(115deg,#2e0429,#5a0e4b 58%,#7b1b66)}
+#governance .gbanner small{color:var(--lime,#b8f000)}
+.gbanner img{background:#b8f000;box-shadow:0 0 0 9px #b8f00033,0 0 0 24px #b8f00018!important}
+.gstats strong{color:#6a1257}
+.gcard span{background:#f3e1ef;color:#4a0b40}
+.gcard:nth-child(4n+2) span,.gcard:nth-child(4n+3) span{background:#d4ff3a;color:#2e0429}
+.gcard:hover{border-color:#b8f000;box-shadow:0 8px 24px #4a0b4022}
+#governance .gprimary{background:#4a0b40}
+#governance .gprimary:hover{background:#b8f000;color:#2e0429}
+#governance button:hover{color:#4a0b40;background:#eaffa6}
+.gring{background:conic-gradient(#8fd000 var(--value),#4a0b4020 0)}
+.gring b{background:#fbfff2}
+.gtools b{background:#b8f000;color:#2e0429}
+.grow span{background:#f3e1ef}
