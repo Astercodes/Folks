@@ -31,7 +31,7 @@ let category=0, section=-1, role='Admin'
 let view={status:'',who:'',sort:'auto'},weekOffset=0,reviewYear=''
 const everything=()=>records.map((h,id)=>({...h.at(-1),id,date:recDate(h)})).filter(allowed)
 const memberNames=()=>{if(PC(category))return [...pset(),...(FAM(category)?[]:['Both'])];const n=new Set(people().map(p=>p.name));records.forEach(h=>{const r=h.at(-1);if(r.owner&&r.owner!=='Unassigned')n.add(r.owner);const s=specOf({...r,id:0});s?.fields.forEach(f=>{if(f.t==='member'&&r.data?.[f.k])n.add(r.data[f.k])})});return [...n].slice(0,16)}
-const DEFAULT_PEOPLE=[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]
+const DEFAULT_PEOPLE=[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true},{name:'Grandpa Femi',role:'Elder',vote:true},{name:'Kunle',role:'Child',vote:false},{name:'Ife',role:'Child',vote:false}]
 const pset=()=>FAM(category)?familyPeople().map(p=>p.name):partners()
 const partners=()=>vault.data.partners?.length===2?vault.data.partners:demo?['Kemi','Dami']:['Me','My spouse']
 const familyPeople=()=>vault.data.members?.length?vault.data.members:demo?DEFAULT_PEOPLE:[{name:'Me',role:'Head of household',vote:true}]
