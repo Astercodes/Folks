@@ -1,4 +1,5 @@
 import {seedStructured} from './seed.js'
+import {seedGovernance} from './govseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
 const stories=`Every voice at Sunday council|Even the youngest can put an item on the agenda. We added a quiet vote after Tobi asked to write his ideas down.
 A home with room at the table|We want the children to know their cousins and feel comfortable asking for help. Leave one Sunday free each month.
@@ -463,6 +464,7 @@ export function demoHousehold(catalog){
  })
  schedule.forEach(([c,m,title,note,offset,owner],i)=>add(c,m,title,note,relative(offset),owner,{status:i%4===0?'In review':'Active',remind:true,time:+today-(i+1)*3600000}))
  seedStructured(records,catalog,{today,stamp,offset:n=>relative(n)})
- return {demo:true,years,highlights,base,data:{household:'The Adeyemis',records},save:async()=>{}}
+ seedGovernance(records,{today,stamp,offset:n=>relative(n)})
+ return {demo:true,years,highlights,base,data:{household:'The Adeyemis',records,members:[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]},save:async()=>{}}
 }
 

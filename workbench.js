@@ -1,5 +1,6 @@
 // FOLKS workbench: typed records, per-feature summaries, dashboards and quick actions.
 import {specFor,KINDS} from './specs.js'
+import {govFeatureSpec} from './govdefs.js'
 export {specFor}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export const num=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(x)?x:0}
@@ -68,6 +69,7 @@ const stepPct=r=>{const s=steps(d(r,'steps')||d(r,'items')||d(r,'list')||d(r,'ta
 
 // ---------- row display ----------
 const status=(spec,r,t)=>{
+ if(spec.kind==='gov'&&hooks.status){const x=hooks.status(spec,r,t);if(x)return x}
  if(r.status==='Complete')return ['Complete','ok']
  const k=spec.kind,x=r.date
  if(k==='document'&&x){const n=diff(x,t);return n<0?['Expired','bad']:n<=90?['Expires in '+n+'d','warn']:['Valid','ok']}
@@ -81,6 +83,7 @@ const status=(spec,r,t)=>{
 }
 export const badgeFor=(spec,r,t)=>{const [x,tone]=status(spec,r,t);return badge(x,tone)}
 export function metaLine(spec,r,t){
+ if(spec.kind==='gov'&&hooks.meta){const x=hooks.meta(spec,r,t);if(x)return x}
  const k=spec.kind,x=r.date,dt=f=>d(r,f)
  const j=a=>a.filter(Boolean).join(' · ')
  if(!spec||!r.data)return j([r.owner||'Unassigned',x?fd(x):'No date'])
@@ -111,7 +114,8 @@ export function metaLine(spec,r,t){
 }
 
 // ---------- quick actions ----------
-export function actionsFor(spec,r,t){
+export function actionsFor(spec,r,t,c){
+ if(spec.kind==='gov')return hooks.actions?hooks.actions(spec,r,t,c):[]
  const k=spec.kind,o=!r.data?[]:[]
  const a=[]
  const isOpen=open(r)
@@ -128,7 +132,8 @@ export function actionsFor(spec,r,t){
  if(k==='entry'&&spec.o.act){const f=field(spec,spec.o.act);if(f?.o)f.o.forEach((x,i)=>{if(x!==d(r,f.k)&&!(i===0&&f.k!=='rsvp'))a.push({a:'set:'+f.k+':'+x,label:x,tone:i>0&&['Approved','Paid','Yes','Done','Agreed'].includes(x)?'go':''})})}
  return a
 }
-export function applyAction(spec,r,act,arg,t){
+export function applyAction(spec,r,act,arg,t,c){
+ if(spec.kind==='gov'&&hooks.apply){const x=hooks.apply(spec,r,act,arg,t,c);if(x)return x}
  const data={...(r.data||{})},patch={}
  const q=n=>num(d(r,n))
  switch(act.split(':')[0]){
@@ -342,7 +347,7 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-const specOf=r=>r.category>=2?specFor(r.category,r.m):null
+export const specOf=r=>r.category>=2?specFor(r.category,r.m):r.category===0?govFeatureSpec(r.m,r.feature):null
 const ofKind=(all,kind)=>all.filter(r=>specOf(r)?.kind===kind)
 export function netWorth(all){
  const accounts=sum(ofKind(all,'account'),r=>num(d(r,'balance'))),inv=sum(ofKind(all,'holding'),r=>num(d(r,'value')))
@@ -449,6 +454,7 @@ const VIEWS={
 }
 export function moduleView(spec,rs,c){
  if(!spec)return ''
+ if(spec.gov)return hooks.module?hooks.module(spec,rs,c):''
  if(spec.v?.startsWith('i-'))return INTEL(spec.v,c)
  const view=VIEWS[spec.v]
  if(view&&!(spec.kind==='account'||spec.kind==='project'||spec.kind==='document'||spec.kind==='kin'))return view(spec,rs,c)
@@ -567,3 +573,7 @@ function INTEL(v,c){
  }
  return ''
 }
+
+// ---------- extension points for Family Governance ----------
+export const hooks={}
+export {esc,tiles,card,bars,meter,ring,empty,badge,fd,rel,addDays,pct,cols,spark,groupBy,uniq,sum,open,monthKey,wd,monthsBack}
