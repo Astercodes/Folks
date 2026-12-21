@@ -250,3 +250,14 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .wemcard{display:grid;gap:3px;text-align:left;padding:14px;border:0;border-top:5px solid #d4ff3a;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(74,11,64,.12);cursor:pointer;font-size:13px}
 .wemcard b{font-size:17px;color:#4a0b40}.wemcard span{color:#6a1257;font-weight:700}.wemcard i{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#3f8f12;margin-top:4px}
+
+/* Family Calendar: month grid */
+.wmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wmon>b{font-size:.7rem;text-align:center;color:#6a1257;text-transform:uppercase;letter-spacing:.04em;padding:2px 0}
+.wmon>div{min-height:68px;background:#fff;border:1px solid #f3e1ef;border-radius:8px;padding:4px;overflow:hidden;min-width:0}
+.wmon>div.today{border-color:#b8f000;box-shadow:0 0 0 2px #b8f000}
+.wmon u{text-decoration:none;font-weight:700;font-size:.75rem;display:block;color:#2e0429}
+.wmon em{display:block;font-style:normal;font-size:.62rem;background:#eaffa6;color:#2e0429;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmon small{font-size:.62rem;color:#6a1257;font-weight:700}
+@media(max-width:640px){.wmon{gap:2px}.wmon>div{min-height:46px;padding:2px}.wmon em{font-size:.55rem;padding:0 2px}}
+@media print{.wb .wagenda button,.wb .wreports{break-inside:avoid}}
