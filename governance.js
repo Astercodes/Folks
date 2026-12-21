@@ -8,13 +8,14 @@ import './hviews.js'
 import './nviews.js'
 import './cviews.js'
 import './hrviews.js'
-import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS} from './govdefs.js'
-const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS]
+import './dviews.js'
+import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS} from './govdefs.js'
+const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
-const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
+const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
 if(demoHousehold)vault=demoHousehold(catalog)
 const demo=vault.demo===true
 let year=''
@@ -41,7 +42,7 @@ const familyPeople=()=>vault.data.members?.length?vault.data.members:demo?DEFAUL
 const people=()=>FAM(category)?familyPeople():PC(category)?partners().map(name=>({name,role:'Spouse',vote:true})):familyPeople()
 let viewer=''
 const who=()=>viewer&&pset().includes(viewer)?viewer:pset()[0]
-const FAM=n=>n===5||n===6||n===7||n===8||n===9
+const FAM=n=>n===5||n===6||n===7||n===8||n===9||n===10||n===10
 const GC=n=>n<4||FAM(n)
 const PC=n=>n===1||n===2||FAM(n)
 const WB=n=>n>3&&!FAM(n)
@@ -51,7 +52,7 @@ const ctx=()=>{const p=people();hooks.setPeople(p);return {people:p,viewer:who()
 const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 const mineR=r=>!r.owner||['Both','Unassigned'].includes(r.owner)||sameN(r.owner,who())
-const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
+const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8&&r.category!==10)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
 const calHidden=r=>{if(r.category!==8)return false;const v=r.data?.visible;if(!v||v==='Whole family'||mineR(r))return false;const P=familyPeople(),me=P.find(p=>sameN(p.name,who())),par=me&&/parent|head/i.test(me.role);if(v==='Parents only')return !par;const raw=[r.data.who,r.data.with,r.data.child,r.data.driver].join(',');return !(par||new RegExp('\\b'+who().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
 const hrParent=()=>{const me=familyPeople().find(p=>sameN(p.name,who()));return me?/parent|head/i.test(me.role):role==='Admin'}
 const hrConf=r=>r.category===9&&govFeatureSpec(r.m,r.feature,9)?.o?.conf==='1'

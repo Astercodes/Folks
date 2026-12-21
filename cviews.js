@@ -86,7 +86,7 @@ const SAFE='Suggestions and conflict checks help you plan. Nothing is cancelled,
 
 // calendar items: events from this module plus events surfaced from other modules, with repeats expanded
 const peopleOf=(r,c)=>{const raw=[d(r,'who'),d(r,'with'),d(r,'child'),d(r,'driver'),d(r,'transport')].join(',');if(/everyone|whole family|family/i.test(d(r,'with')||''))return names(c);return names(c).filter(n=>new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
-const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))||(r.category===9&&isEvent(specOf(r)))))
+const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))||((r.category===9||r.category===10)&&isEvent(specOf(r)))))
 const canSee=(r,c,ps)=>{const v=d(r,'visible');if(v==='Parents only')return isParent(c)||sameN(r.owner,c.viewer);if(v==='Selected people')return ps.some(n=>sameN(n,c.viewer))||sameN(r.owner,c.viewer)||isParent(c);return true}
 export const allItems=(c,from,to)=>{
  const all=A(c),susp=X(all,'rc_susp').filter(r=>d(r,'stage')!=='Resumed'),exc=X(all,'rc_occ'),out=[]
