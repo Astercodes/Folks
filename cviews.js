@@ -86,7 +86,7 @@ const SAFE='Suggestions and conflict checks help you plan. Nothing is cancelled,
 
 // calendar items: events from this module plus events surfaced from other modules, with repeats expanded
 const peopleOf=(r,c)=>{const raw=[d(r,'who'),d(r,'with'),d(r,'child'),d(r,'driver'),d(r,'transport')].join(',');if(/everyone|whole family|family/i.test(d(r,'with')||''))return names(c);return names(c).filter(n=>new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
-const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))))
+const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))||(r.category===9&&isEvent(specOf(r)))))
 const canSee=(r,c,ps)=>{const v=d(r,'visible');if(v==='Parents only')return isParent(c)||sameN(r.owner,c.viewer);if(v==='Selected people')return ps.some(n=>sameN(n,c.viewer))||sameN(r.owner,c.viewer)||isParent(c);return true}
 export const allItems=(c,from,to)=>{
  const all=A(c),susp=X(all,'rc_susp').filter(r=>d(r,'stage')!=='Resumed'),exc=X(all,'rc_occ'),out=[]
@@ -104,7 +104,7 @@ export const allItems=(c,from,to)=>{
    if(e&&d(e,'change')==='Skip')return
    const date=e&&d(e,'change')==='Move'&&d(e,'newdate')?d(e,'newdate'):x
    if(date<from||date>to)return
-   out.push({r,x:date,s:mn(d(r,'time')),e:mn(d(r,'end'))??(num(d(r,'mins'))&&mn(d(r,'time'))!==null?mn(d(r,'time'))+num(d(r,'mins')):null),title:med?'Medical appointment':r.title,who:d(r,'who')||d(r,'child')||'',people:ps.length?ps:(d(r,'who')?[d(r,'who')]:[]),kind:med?'Medical':d(r,'etype')||(r.category===5?'Spiritual':r.category===0?'Meeting':r.category===7?'Family':'Family'),prio:d(r,'prio')||(med?'Important':'Ordinary'),fixed:med?'Fixed':d(r,'fixed')||(/^c_rc/.test(FM(r))?'Flexible':'Fixed'),show:med?'Busy only':d(r,'show')||'Details',surf:!own,moved:!!e,bg:own&&/^c_(sc_cal|wk|wk_shift|sp|sp_ind|rc_study)$/.test(FM(r))})
+   out.push({r,x:date,s:mn(d(r,'time')),e:mn(d(r,'end'))??(num(d(r,'mins'))&&mn(d(r,'time'))!==null?mn(d(r,'time'))+num(d(r,'mins')):null),title:med?'Medical appointment':r.category===9&&specOf(r).o.conf==='1'?'Staff interview':r.title,who:d(r,'who')||d(r,'child')||d(r,'staff')||'',people:ps.length?ps:(d(r,'who')?[d(r,'who')]:[]),kind:med?'Medical':r.category===9?'Staff':d(r,'etype')||(r.category===5?'Spiritual':r.category===0?'Meeting':r.category===7?'Family':'Family'),prio:d(r,'prio')||(med?'Important':'Ordinary'),fixed:med?'Fixed':d(r,'fixed')||(/^c_rc/.test(FM(r))?'Flexible':'Fixed'),show:med?'Busy only':d(r,'show')||'Details',surf:!own,moved:!!e,bg:(own&&/^c_(sc_cal|wk|wk_shift|sp|sp_ind|rc_study)$/.test(FM(r)))||(r.category===9&&/^r_(at_shift|du_sched)$/.test(FM(r)))})
   })
  }
  all.filter(r=>isEvent(specOf(r))&&!/^(tb|pe_rtn|md_med|sc_tt)/.test(fm(r))).forEach(r=>add(r,true))
@@ -113,7 +113,7 @@ export const allItems=(c,from,to)=>{
 }
 export const items=(c,f,t)=>allItems(c,f,t).filter(i=>!i.bg)
 const label=(it,c)=>it.show==='Busy only'&&!it.people.some(n=>sameN(n,c.viewer))&&!sameN(it.r.owner,c.viewer)&&!isParent(c)?'Busy':it.title
-const row=(it,c,cls)=>btn(it.r,`<time>${fd(it.x)}</time>${esc(label(it,c))}<em>${esc([it.s!==null?hm(it.s)+(it.e!==null?'–'+hm(it.e):''):'All day',it.who,it.kind,it.surf?'from '+['','','','','','Spiritual','Health','Food'][it.r.category]||'':'',it.prio!=='Ordinary'?it.prio:''].filter(Boolean).join(' · '))}</em>`,cls||(LV[it.prio]>=2?'warn':''))
+const row=(it,c,cls)=>btn(it.r,`<time>${fd(it.x)}</time>${esc(label(it,c))}<em>${esc([it.s!==null?hm(it.s)+(it.e!==null?'–'+hm(it.e):''):'All day',it.who,it.kind,it.surf?'from '+['','','','','','Spiritual','Health','Food','','Household staff'][it.r.category]||'':'',it.prio!=='Ordinary'?it.prio:''].filter(Boolean).join(' · '))}</em>`,cls||(LV[it.prio]>=2?'warn':''))
 const evList=(its,c,n=8)=>its.length?`<div class="wagenda">${its.slice(0,n).map(i=>row(i,c)).join('')}</div>`:''
 const MEMBERCOL=['#6a1257','#7fb800','#3f8f12','#c0407f','#2a7fc0','#d98a00','#7a4cc0','#00897b']
 const colourOf=(c,n)=>MEMBERCOL[Math.max(0,names(c).findIndex(x=>sameN(x,n)))%MEMBERCOL.length]

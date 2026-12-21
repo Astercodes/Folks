@@ -261,3 +261,11 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wmon small{font-size:.62rem;color:#6a1257;font-weight:700}
 @media(max-width:640px){.wmon{gap:2px}.wmon>div{min-height:46px;padding:2px}.wmon em{font-size:.55rem;padding:0 2px}}
 @media print{.wb .wagenda button,.wb .wreports{break-inside:avoid}}
+
+/* Family HR: payroll table */
+.whrt{overflow-x:auto}
+.whrt table{width:100%;border-collapse:collapse;font:13px Inter}
+.whrt th{font:700 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#6a1257;text-align:right;padding:8px 10px;border-bottom:2px solid #f3e1ef}
+.whrt th:first-child,.whrt td:first-child{text-align:left}
+.whrt td{padding:9px 10px;border-bottom:1px solid #f3e1ef;text-align:right;white-space:nowrap}
+.whrt small{color:#6a1257}
