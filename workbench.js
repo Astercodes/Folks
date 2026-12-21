@@ -347,7 +347,7 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-export const specOf=r=>r.category>=2?specFor(r.category,r.m):r.category===0?govFeatureSpec(r.m,r.feature):null
+export const specOf=r=>r.category>=2?specFor(r.category,r.m):(r.category??0)<2?govFeatureSpec(r.m,r.feature,r.category??0):null
 const ofKind=(all,kind)=>all.filter(r=>specOf(r)?.kind===kind)
 export function netWorth(all){
  const accounts=sum(ofKind(all,'account'),r=>num(d(r,'balance'))),inv=sum(ofKind(all,'holding'),r=>num(d(r,'value')))
@@ -534,7 +534,7 @@ function insights(m){
  a.push(`Net worth stands at ${money(m.nw.net)}: ${money(m.nw.assets)} in assets less ${money(m.nw.debt)} in debts.`)
  if(m.expired.length+m.soon.length)a.push(`${m.expired.length} document${m.expired.length===1?' has':'s have'} expired and ${m.soon.length} more expire within 60 days.`)
  if(m.done)a.push(`${m.done} household tasks have been marked done.`)
- const j=m.all.filter(r=>r.category===1&&r.rating);if(j.length){const recent=j.slice().sort((x,y)=>x.date.localeCompare(y.date)).slice(-4);a.push(`Recent marriage check-ins average ${(sum(recent,r=>num(r.rating))/recent.length).toFixed(1)} out of 5.`)}
+ const j=m.all.filter(r=>r.category===1&&r.feature==='Daily, weekly and monthly check-ins'&&num(r.data?.sat));if(j.length){const recent=j.slice().sort((x,y)=>x.date.localeCompare(y.date)).slice(-4);a.push(`Recent marriage check-ins rate satisfaction at ${(sum(recent,r=>num(r.data.sat))/recent.length).toFixed(1)} out of 5.`)}
  const pr=ofKind(m.all,'prayer');if(pr.length)a.push(`${pr.filter(r=>d(r,'answered')||r.status==='Complete').length} of ${pr.length} prayer requests are marked answered.`)
  return a
 }

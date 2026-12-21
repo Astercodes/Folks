@@ -186,3 +186,31 @@
 .wmrow select{height:42px;border:1px solid #cdb2ca;border-radius:10px;padding:0 8px}.wmrow>button{font-size:22px;color:#6b4a67;padding:0 8px}.wask select{height:46px;border-radius:12px;border:1px solid #cdb2ca;padding:0 10px;font:16px Inter;width:100%;background:white}
 .wask h4{margin:0 0 4px!important}
 @media(max-width:760px){.wasp,.wvision,.wnext{grid-template-columns:1fr}.wboard.wb4{grid-template-columns:1fr 1fr}.wtable>div,.wtable>button,.wload>div,.wres>div,.wres>button{grid-template-columns:1.5fr 1fr 1fr}.wladder>div{grid-template-columns:1fr}.wmrow{grid-template-columns:1fr 1fr}}
+
+/* Marriage and relationship */
+.wprivacy{display:flex;gap:.7rem;align-items:center;margin:.4rem 0 1rem;padding:.7rem 1rem;border-radius:12px;background:linear-gradient(90deg,#4a0b40,#6a1257);color:#f3e1ef;font-size:.9rem}
+.wprivacy b{background:#b8f000;color:#2e0429;padding:.15rem .6rem;border-radius:999px;font-size:.78rem;white-space:nowrap}
+.wlock{font-style:normal;font-size:.7rem;background:#f3e1ef;color:#4a0b40;border-radius:999px;padding:.05rem .5rem;margin-left:.4rem;white-space:nowrap}
+.gviewer{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:#4a0b40;font-weight:600}
+.gviewer select{border:1px solid #6a1257;border-radius:8px;padding:.35rem .5rem;background:#fff;color:#4a0b40}
+.wassess{display:grid;gap:.5rem}
+.wassr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 3rem minmax(0,1fr) auto;gap:.7rem;align-items:center;text-align:left;background:#fff;border:1px solid #eadff0;border-radius:10px;padding:.55rem .8rem;cursor:pointer}
+.wassr:hover{border-color:#b8f000}
+.wassr small{color:#6a1257}
+.wrank{margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.wrank li button{text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.wthread{border:1px solid #eadff0;border-radius:12px;padding:.8rem 1rem;margin:.6rem 0;background:#fff}
+.wthread h5{margin:0 0 .5rem}
+.wmemories,.wwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+.wmemories button,.wwall button{text-align:left;background:#fff;border:1px solid #eadff0;border-left:4px solid #b8f000;border-radius:10px;padding:.7rem .9rem;cursor:pointer;font:inherit;color:inherit}
+.wwall blockquote{margin:0 0 .4rem;font-style:italic;color:#2e0429}
+.wwall footer{display:flex;justify-content:space-between;font-size:.8rem;color:#6a1257}
+.wsuggest{background:#eaffa6;border-radius:10px;padding:.7rem 1rem;margin:.4rem 0}
+.wsuggest h6{margin:0 0 .3rem;color:#2e0429}
+.wsuggest ul{margin:0;padding-left:1.1rem}
+.wprofile{background:#fff;border:1px solid #eadff0;border-radius:12px;padding:.8rem 1rem}
+.wprofile h5{margin:0 0 .5rem;color:#4a0b40}
+.wsurprise{border-left:4px solid #b8f000}
+.wwarn{color:#b3261e;font-weight:700}
+.wladder .wdone b{background:#b8f000;color:#2e0429}
+@media(max-width:700px){.wassr{grid-template-columns:1fr 1fr;}}

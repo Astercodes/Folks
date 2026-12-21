@@ -1,5 +1,6 @@
 // Family Governance: every feature has its own form. Field syntax matches specs.js.
 import {parseFields} from './specs.js'
+import {MFORMS,MAR} from './mardefs.js'
 const FORMS={
  template:'f=tname:Template:Faith-centred/Secular/Concise,scope:Applies to; dl=Adopted on; sg=1',
  article:'f=ref:Number,atype:Type:Article/Clause/Provision/Preamble,heading:Heading; dl=Effective from; ap=1',
@@ -69,7 +70,7 @@ const FORMS={
 }
 const parse=line=>{const o={};line.split(';').map(s=>s.trim()).forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});return o}
 const cache={}
-export const formSpec=key=>cache[key]||(cache[key]=(()=>{const o=parse(FORMS[key]);return {kind:'gov',form:key,o,fields:parseFields(o.f),def:{},dl:o.dl||'Due or review date',dated:o.dated==='1'?1:0,ap:o.ap==='1',sg:o.sg==='1',vote:o.vote==='1',mt:o.mt==='1',act:o.act||'',v:''}})())
+export const formSpec=key=>cache[key]||(cache[key]=(()=>{const o=parse(FORMS[key]||MFORMS[key]);return {kind:'gov',form:key,o,fields:parseFields(o.f),def:{},dl:o.dl||'Due or review date',dated:o.dated==='1'?1:0,ap:o.ap==='1',sg:o.sg==='1',vote:o.vote==='1',mt:o.mt==='1',act:o.act||'',v:'',cat:FORMS[key]?0:1}})())
 // [module title, prompt, view, [feature, form]...]
 export const GOV=[
 ['Family Constitution','Article 1 · Our purpose','constitution',[['Constitution creation and customisable templates','template'],['Articles, clauses and provisions','article'],['Family rights and obligations','right'],['Member review and approval','review'],['Digital acknowledgement and signatures','signature'],['Amendments and version history','amendment']]],
@@ -87,5 +88,8 @@ export const GOV=[
 ['Family Strategic Planning','A five-year plan for our home','strategy',[['Generational vision','strategy'],['Lifetime family plan','strategy'],['10-year strategic plan','strategy'],['5-year strategic plan','strategy'],['Annual family plan','strategy'],['Quarterly objectives','strategy'],['Strategic priorities','strategy'],['Goals across all dimensions of family life','strategy'],['Key performance indicators','kpi'],['Resource and budget allocation','budget'],['Milestones and timelines','milestone'],['Risk and opportunity assessment','risk'],['Implementation tracking','track'],['Strategic plan review and adjustment','stratreview']]],
 ['Family Governance Dashboard','Quarterly governance summary','dashboard',[['Family vision and mission overview','report'],['Active strategic goals','report'],['Upcoming family meetings','report'],['Pending decisions and approvals','report'],['Outstanding resolutions','report'],['Assigned responsibilities','report'],['Policies due for review','report'],['Strategic plan progress','report'],['Family achievements','report'],['Governance reports','report'],['Recent governance activities','report'],['Reminders and notifications','report']]]
 ]
-export const govCatalog=()=>GOV.map(([title,prompt,view,feats])=>({title,prompt,features:feats.map(f=>f[0]),spec:{kind:'gov',gov:true,view,v:'gov-'+view,forms:feats.map(f=>f[1]),fields:[],def:{},o:{},dl:'Date',dated:0}}))
-export const govFeatureSpec=(m,feature)=>{const mod=GOV[m];if(!mod)return null;const i=Math.max(0,mod[3].findIndex(f=>f[0]===feature));return formSpec(mod[3][i][1])}
+export const MARS=MAR.map(([t,p,v,a,f])=>[t,p,v,f])
+export const MAR_ACCESS=MAR.map(m=>m[3])
+export const MODS=[GOV,MARS]
+export const govCatalog=(c=0)=>MODS[c].map(([title,prompt,view,feats])=>({title,prompt,features:feats.map(f=>f[0]),spec:{kind:'gov',gov:true,cat:c,view,v:'gov-'+view,forms:feats.map(f=>f[1]),fields:[],def:{},o:{},dl:'Date',dated:0}}))
+export const govFeatureSpec=(m,feature,c=0)=>{const mod=MODS[c]?.[m];if(!mod)return null;const i=Math.max(0,mod[3].findIndex(f=>f[0]===feature));return formSpec(mod[3][i][1])}

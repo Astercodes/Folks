@@ -307,7 +307,7 @@ export function relationshipTools({safe,rows,day,vault}){
  function visibility(r){
  return `<label>Repeat<select name="repeat">${['Once','Daily','Weekly','Monthly','Yearly'].map(s=>`<option ${r.repeat===s?'selected':''}>${s}</option>`).join('')}</select></label>`
  }
- function together(all){
+ function together(all,titles){
  const ready=all.filter(r=>r.access==='Together')
  const modal=document.createElement('dialog')
  modal.className='togetherView'
@@ -320,11 +320,12 @@ export function relationshipTools({safe,rows,day,vault}){
  modal.querySelector('.dismiss').onclick=()=>modal.close()
  modal.onchange=()=>{modal.querySelector('.btn').disabled=!ready.length||modal.querySelectorAll(':checked').length!==2}
  modal.querySelector('.btn').onclick=()=>{
- modal.innerHTML=`<button class="btn">End shared view</button><h2>Our shared space</h2>${ready.map(r=>`<article><small>${marriage[r.m].title}</small><h3>${safe(r.title)}</h3><p>${safe(r.notes)}</p></article>`).join('')}`
+ modal.innerHTML=`<button class="btn">End shared view</button><h2>Our shared space</h2>${ready.map(r=>`<article><small>${esc2(titles?.[r.m]||marriage[r.m].title)}</small><h3>${safe(r.title)}</h3><p>${safe(r.notes)}</p></article>`).join('')}`
  modal.querySelector('.btn').onclick=()=>modal.close()
  }
  modal.showModal()
  }
+ const esc2=x=>safe(x)
  return {overview,comparison,prompts,visibility,together}
 }
 

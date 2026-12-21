@@ -1,4 +1,5 @@
 import {seedStructured} from './seed.js'
+import {seedMarriage} from './marseed.js'
 import {seedGovernance} from './govseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
 const stories=`Every voice at Sunday council|Even the youngest can put an item on the agenda. We added a quiet vote after Tobi asked to write his ideas down.
@@ -412,8 +413,7 @@ export function demoHousehold(catalog){
  function add(category,m,title,notes,d,owner,extra={}){
  const spec=catalog[category][m],time=Math.min(+d,+today)
  const r={category,m,title,notes,feature:spec.features[(m+d.getDate())%spec.features.length],time,date:stamp(d),files:[],owner:names[owner],access:category===1?'Private':'Can view',remind:false,status:'Complete',...extra}
- if(category===1)Object.assign(r,{questions:spec.questions.split('|').join('\n'),repeat:'Once'})
- const history=[]
+  const history=[]
  if(category===0&&m===8||category===13&&m===0){
  history.push({...r,time:time-7*86400000,status:'Draft',notes:'Prepare for '+title.toLowerCase()+'. Bring the calendar, costs and any questions for the family.'})
  }
@@ -463,8 +463,10 @@ export function demoHousehold(catalog){
  add(0,10,'Family review · '+(base+i),summary,d,1)
  })
  schedule.forEach(([c,m,title,note,offset,owner],i)=>add(c,m,title,note,relative(offset),owner,{status:i%4===0?'In review':'Active',remind:true,time:+today-(i+1)*3600000}))
+ for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===1)records.splice(i,1)
  seedStructured(records,catalog,{today,stamp,offset:n=>relative(n)})
+ seedMarriage(records,{today,stamp,offset:n=>relative(n)})
  seedGovernance(records,{today,stamp,offset:n=>relative(n)})
- return {demo:true,years,highlights,base,data:{household:'The Adeyemis',records,members:[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]},save:async()=>{}}
+ return {demo:true,years,highlights,base,data:{household:'The Adeyemis',partners:['Kemi','Dami'],records,members:[{name:'Kemi',role:'Parent',vote:true},{name:'Dami',role:'Parent',vote:true},{name:'Amara',role:'Teen',vote:true},{name:'Tobi',role:'Child',vote:false},{name:'Grandma Sade',role:'Elder',vote:true}]},save:async()=>{}}
 }
 
