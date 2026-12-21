@@ -11,7 +11,7 @@ export const F=(rs,n)=>rs.filter(r=>r.feature===n)
 export const byTime=(a,b)=>b.time-a.time
 export const byDate=(a,b)=>(a.date||'9').localeCompare(b.date||'9')
 export const list=(items,fn,limit=8)=>items.length?`<div class="wagenda">${items.slice(0,limit).map(fn).join('')}</div>`:''
-export const btn=(r,inner,cls='')=>`<button data-act="record" data-id="${r.id}" data-cat="${r.category??2}" class="${cls}">${inner}</button>`
+export const btn=(r,inner,cls='')=>`<button data-act="record" data-id="${r.id}" data-cat="${r.realCat??r.category??2}" class="${cls}">${inner}</button>`
 export const lock=r=>r.access==='Together'?'':'<i class="wlock">Private</i>'
 export const dateBtn=(r,sub,cls='')=>btn(r,`<time>${r.date?fd(r.date):'—'}</time>${esc(r.title)}<em>${esc(sub||'')}</em>${lock(r)}`,cls)
 export const avg=a=>a.length?sum(a,x=>x)/a.length:0
@@ -46,4 +46,11 @@ export const monthlyIncome=(all,t)=>{const m=incomeMonths(all,t,4).slice(0,3).fi
 export const V={}
 // Household Operations expenses count in Family Finance as shadow records, so nothing is entered twice.
 const OPCAT={Groceries:'Food',Utilities:'Utilities',Transport:'Transport'}
-export const finRecs=c=>c.everything.filter(r=>r.category===2||(r.category===3&&/^o_ex/.test(FM(r))&&d(r,'link')!=='Operations only')).map(r=>r.category===3?{...r,data:{...r.data,category:OPCAT[d(r,'ecat')]||'Other',space:'Shared',need:'Essential',flow:'Expense'}}:r)
+const spiFin=r=>{
+ const o=specOf(r)?.o||{},x=r.data||{}
+ if(!o.fin||x.link==='Spiritual only'||!num(x.amount))return null
+ if(o.finwhen){const [k,v]=o.finwhen.split(':');if(x[k]!==v)return null}
+ if(o.fin==='give')return {...r,category:2,realCat:5,m:16,feature:'Tithes and offerings',data:{giver:x.giver,gtype:x.gtype,org:x.org,amount:x.amount,freq:x.freq,receipt:x.receipt,deduct:x.deduct}}
+ return {...r,category:2,realCat:5,m:2,feature:'Individual and shared expenses',data:{payer:x.payer||r.owner,space:'Shared',category:/^s_kfund/.test(specOf(r).form)?'Giving':'Other',amount:x.amount,flow:'Expense',need:'Discretionary',recur:'One-time',vendor:r.title,entry:'Imported',reimb:'None',method:'Bank transfer'}}
+}
+export const finRecs=c=>c.everything.flatMap(r=>r.category===2?[r]:r.category===3?(/^o_ex/.test(FM(r))&&d(r,'link')!=='Operations only'?[{...r,data:{...r.data,category:OPCAT[d(r,'ecat')]||'Other',space:'Shared',need:'Essential',flow:'Expense'}}]:[]):r.category===5?[spiFin(r)].filter(Boolean):[])

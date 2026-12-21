@@ -232,3 +232,16 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wcalday{border-top:1px solid #f3e1ef;padding:8px 0}.wcalday h6{margin:0 0 6px;font:700 13px Inter;color:#4a0b40;text-transform:uppercase;letter-spacing:.06em}
 .wcalday button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px;border-radius:10px;font:500 14px Inter}.wcalday button:hover{background:#f3e1ef}
 .wcalday time{min-width:96px;font:700 12px Inter;text-transform:capitalize}.wcalday em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7}
+/* Family Spiritual Administration */
+.wquote{margin:0 0 .6rem;padding:.7rem 1rem;border-left:4px solid #b8f000;background:#f3e1ef;border-radius:0 12px 12px 0;color:#2e0429;font-style:italic;line-height:1.5}
+.wquote cite{display:block;margin-top:.35rem;font-style:normal;font-weight:700;font-size:.8rem;color:#3f8f12}
+.wquoteb{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.wquoteb em{display:block;font-size:.8rem;color:#6a1257}
+.wlink{display:inline-block;padding:.5rem 1rem;border-radius:999px;background:#4a0b40;color:#d4ff3a;font-weight:700;text-decoration:none}
+.wrow{display:flex;gap:.6rem;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid #eaffa6}
+.wrow span{color:#6a1257;font-size:.88rem}
+.wtimeline{display:grid;gap:.4rem}
+.wtimeline button{display:grid;grid-template-columns:7rem 1fr;gap:.1rem .8rem;text-align:left;padding:.5rem .8rem;border:0;border-left:4px solid #b8f000;background:#fff;border-radius:0 12px 12px 0;cursor:pointer}
+.wtimeline em{grid-column:2;font-size:.8rem;color:#6a1257}
+.wb3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){.wb3{grid-template-columns:1fr}.wtimeline button{grid-template-columns:1fr}.wtimeline em{grid-column:1}}
