@@ -120,3 +120,22 @@ header .logo{color:var(--plum-m)}
 .subrail a[aria-current]{background:var(--lime-t);color:var(--plum-d)}
 .subrail a[aria-current]:before{background:var(--lime);box-shadow:0 0 0 3px var(--plum)}
 .railTitle span{background:var(--lime);color:var(--plum-d)}
+
+/* Family directory */
+.dirLink{display:flex;align-items:center;gap:10px;margin:14px 6px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(110deg,#4a0b40,#6a1257);color:#fff;text-decoration:none}
+.dirLink b{flex:1;font-size:14px}.dirLink em{font-style:normal;font-size:11px;background:#b8f000;color:#2e0429;border-radius:999px;padding:3px 9px;font-weight:700}
+.dirLink:hover{outline:2px solid #b8f000}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.dcard{background:#fff;border:1px solid #eaffa6;border-top:4px solid #b8f000;border-radius:20px;padding:20px;display:grid;gap:12px;box-shadow:0 6px 20px rgba(74,11,64,.08)}
+.dpic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;object-fit:cover;color:#fff;font-weight:700;font-size:14px;flex:none}
+.dpic.big{width:84px;height:84px;font-size:28px;border:3px solid #d4ff3a}
+.dtop h3{margin:0;font-size:20px;color:#2e0429}.dtop em{display:block;font-style:normal;color:#6a1257;font-size:13px;margin-top:2px}
+.dtag{display:inline-block;margin:4px 6px 0 0;padding:3px 10px;border-radius:999px;background:#f3e1ef;color:#4a0b40;font-size:12px;font-weight:700}.dtag.ok{background:#eaffa6;color:#2f6f0d}
+.dcard dl{margin:0;display:grid;gap:6px}.dcard dl div{display:grid;grid-template-columns:120px 1fr;gap:8px;font-size:13px;border-top:1px solid #f3e1ef;padding-top:6px}
+.dcard dt{color:#6a1257;font-weight:600}.dcard dd{margin:0;overflow-wrap:anywhere}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dbday{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;padding:12px 16px;background:linear-gradient(110deg,#f3e1ef,#e6ffa0);border-radius:16px}
+.dbday span{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 14px 4px 4px;font-size:13px}
+.dedit{max-width:640px}.dform{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dform label{display:grid;gap:4px;font-size:13px}.dphoto{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+@media(max-width:700px){.dform{grid-template-columns:1fr}.dcard dl div{grid-template-columns:100px 1fr}}
+.dcard{grid-template-columns:84px 1fr;align-items:center;column-gap:16px}.dcard dl,.dfoot{grid-column:1/-1}

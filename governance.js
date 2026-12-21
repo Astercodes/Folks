@@ -80,6 +80,7 @@ function enterArea(n,i=-1,mode='push'){
  return true
 }
 function followLocation(mode){
+ if(location.hash==='#directory'){showDirectory();return}
  const match=location.hash.match(/^#area-(\d+)(?:\/feature-(\d+))?$/)
  const n=Number(match?.[1])-1,i=Number(match?.[2])-1
  if(mode!=='initial'&&!catalog[n]){lock();return}
@@ -274,6 +275,60 @@ async function manageMembers(){
  draw();panel.append(dlg);dlg.showModal()
  dlg.onclose=async()=>{const ok=dlg.returnValue==='ok';dlg.remove();if(!ok)return;vault.data.members=list.filter(p=>p.name.trim()).map(p=>({...p,name:p.name.trim()}));try{await vault.save()}catch(e){alert(e.message)}paint()}
 }
+const AGE=dob=>{if(!dob)return null;const b=new Date(dob+'T12:00:00'),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+const nextBday=dob=>{if(!dob)return null;const b=new Date(dob+'T12:00:00'),t=new Date(),T=new Date(t.getFullYear(),t.getMonth(),t.getDate(),12),n=new Date(t.getFullYear(),b.getMonth(),b.getDate(),12);if(n<T)n.setFullYear(t.getFullYear()+1);return Math.round((n-T)/864e5)}
+const HUES=[300,85,140,330,200,45]
+const initials=n=>String(n||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()
+const avatar=(p,i,big)=>p.photo?`<img class="dpic ${big?'big':''}" src="${safe(p.photo)}" alt="${safe(p.name)}">`:`<span class="dpic ${big?'big':''}" style="background:linear-gradient(135deg,hsl(${HUES[i%HUES.length]},60%,30%),hsl(${HUES[(i+2)%HUES.length]},70%,45%))" aria-hidden="true">${safe(initials(p.name))}</span>`
+const fmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''
+function showDirectory(){
+ category=-1;section=-1
+ document.title='Family directory · FOLKS'
+ rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
+ if(drawer.open)drawer.close()
+ const list=familyPeople(),q=(panel.querySelector('#dq')?.value||'').toLowerCase()
+ const shown=list.map((p,i)=>({p,i})).filter(({p})=>!q||JSON.stringify({...p,photo:''}).toLowerCase().includes(q))
+ const soon=list.map((p,i)=>({p,i,n:nextBday(p.dob)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n).slice(0,3)
+ const row=(l,v)=>v?`<div><dt>${l}</dt><dd>${safe(v)}</dd></div>`:''
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal · ${list.length} members</small><h2>Family directory</h2><p>Everyone in ${safe(vault.data.household||'the household')}, with the details the family needs close at hand.</p></div></div>
+ <div class="gtools"><div class="gsearch">${searchIcon}<input type="search" placeholder="Search the directory" aria-label="Search the directory" id="dq" value="${safe(q)}"></div><button class="pairBtn" id="dadd">＋ Add member</button></div>
+ <div class="gbody">${soon.length?`<div class="dbday"><b>Coming up</b>${soon.map(x=>`<span>${avatar(x.p,x.i)}${safe(x.p.name.split(' ')[0])} · ${x.n===0?'birthday today':x.n===1?'tomorrow':'in '+x.n+' days'} (turns ${AGE(x.p.dob)+(x.n===0?0:1)})</span>`).join('')}</div>`:''}
+ <div class="dgrid">${shown.map(({p,i})=>{const a=AGE(p.dob);return `<article class="dcard">${avatar(p,i,1)}<div class="dtop"><h3>${safe(p.full||p.name)}</h3><span class="dtag">${safe(p.role||'Member')}</span>${p.relation?`<em>${safe(p.relation)}</em>`:''}</div>
+ <dl>${row('Born',p.dob?fmtDate(p.dob)+(a!==null?' · age '+a:''):'')}${row('Phone',p.phone)}${row('Email',p.email)}${row('Address',p.address)}${row('School or work',p.work)}${row('Blood group',p.blood)}${row('Allergies and health',p.health)}${row('Emergency contact',p.emergency)}${row('Notes',p.notes)}</dl>
+ <div class="dfoot">${p.vote?'<span class="dtag ok">Votes in family decisions</span>':'<span class="dtag">Does not vote</span>'}<button class="gq" data-edit="${i}">Edit</button></div></article>`}).join('')||'<p>No one matches that search.</p>'}</div>
+ <p class="gnote">${demo?'Fictional household · Changes reset on refresh.':'Saved encrypted on this device. Photos are shrunk before saving.'}</p></div></div>`
+ const dq=panel.querySelector('#dq')
+ dq.oninput=()=>{const v=dq.value;showDirectory();const e=panel.querySelector('#dq');e.focus();e.setSelectionRange(v.length,v.length)}
+ panel.querySelector('#dadd').onclick=()=>editMember(-1)
+ panel.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editMember(Number(b.dataset.edit)))
+ if(location.hash!=='#directory')history.pushState(null,'','#directory')
+}
+function editMember(i){
+ const list=familyPeople().map(p=>({...p})),p=i>=0?list[i]:{name:'',role:'Child',vote:false}
+ const dlg=document.createElement('dialog');dlg.className='wask wmembers dedit'
+ const f=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${safe(p[k]||'')}"></label>`
+ dlg.innerHTML=`<form method="dialog"><h4>${i>=0?'Edit '+safe(p.name):'Add a family member'}</h4>
+ <div class="dphoto">${avatar(p,Math.max(i,0),1)}<label>Photo<input type="file" name="photo" accept="image/*"></label></div>
+ <div class="dform">${f('name','Name used in the portal')}${f('full','Full name')}<label>Role<select name="role">${['Head of household','Parent','Teen','Child','Elder','Adviser'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select></label>${f('relation','Relationship (for example Mother)')}${f('dob','Date of birth','date')}${f('phone','Phone','tel')}${f('email','Email','email')}${f('address','Address')}${f('work','School or work')}${f('blood','Blood group')}${f('health','Allergies and health notes')}${f('emergency','Emergency contact')}<label>Notes<textarea name="notes" rows="2">${safe(p.notes||'')}</textarea></label><label class="gtick"><input type="checkbox" name="vote" ${p.vote?'checked':''}> Votes in family decisions</label></div>
+ <div><button class="gprimary" value="ok">Save</button>${i>=0?'<button value="rm" formnovalidate class="gq">Remove</button>':''}<button value="no" formnovalidate>Cancel</button></div></form>`
+ panel.append(dlg);dlg.showModal()
+ dlg.onclose=async()=>{
+  const act=dlg.returnValue,fd=new FormData(dlg.querySelector('form'));dlg.remove()
+  if(act!=='ok'&&act!=='rm')return
+  let next=list
+  if(act==='rm'){if(!confirm('Remove '+p.name+' from the directory?'))return;next=list.filter((_,j)=>j!==i)}
+  else{
+   const name=String(fd.get('name')||'').trim();if(!name)return
+   const m={...p,vote:fd.has('vote')};['name','full','role','relation','dob','phone','email','address','work','blood','health','emergency','notes'].forEach(k=>m[k]=String(fd.get(k)||'').trim())
+   const file=fd.get('photo');if(file&&file.size){const ph=await shrink(file);if(ph)m.photo=ph}
+   if(i>=0)next[i]=m;else next.push(m)
+  }
+  vault.data.members=next;try{await vault.save()}catch(e){alert(e.message)}
+  dirCount();showDirectory()
+ }
+}
+const shrink=file=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res('');img.src=u})
+const dirCount=()=>{const e=sidebar.querySelector('#dirCount');if(e)e.textContent=familyPeople().length+' members'}
 function csvTable(button){
  const box=button.closest('details'),rows=[...box.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(','))
  const name=(button.dataset.title||'report').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv'
@@ -397,9 +452,10 @@ const sidebar=document.createElement('aside')
 sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
 <label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
-${demo?'<div class="demoBio">Kemi &amp; Dami · Parents<br>Amara &amp; Tobi · Children<br>Grandma Sade · Grandmother<br><strong>Sample data resets on refresh.</strong></div>':''}
+<a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
 <div class="railTitle">Categories <span>20</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>`
+dirCount()
 const search=sidebar.querySelector('input')
 const rail=sidebar.querySelector('.rail')
 const drawer=main.querySelector('#drawer')
