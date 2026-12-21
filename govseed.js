@@ -1,7 +1,7 @@
 // Demo only: authored governance records for the fictional Adeyemi household.
 import {GOV,govFeatureSpec} from './govdefs.js'
 import {TEMPLATES} from './govviews.js'
-const PEOPLE=['Kemi','Dami','Amara','Tobi','Grandma Sade']
+const PEOPLE=['Kemi','Dami','Amara','Tobi','Grandma Sade','Grandpa Femi','Kunle','Ife']
 const STORY_FEATURE=[1,0,0,4,0,1,2,0,6,0,12,0,3,9]
 export function seedGovernance(records,{today,stamp,offset}){
  const rel=n=>stamp(offset(n)),Y=today.getFullYear()
@@ -68,7 +68,7 @@ export function seedGovernance(records,{today,stamp,offset}){
  G(3,4,'Thursday walk','',rel(3),'Active','season=Weekly;origin=Started after the move','Kemi')
  G(3,5,'Naming ceremony customs','',rel(200),'Active','season=Annual;origin=Yoruba custom','Grandma Sade')
  G(3,6,'The move to Maple Street','The family’s first major move together.',-1100,'Complete','year=2022;people=All;place=Maple Street;source=Family photos')
- G(3,6,'Grandpa Samuel’s early years','',-4000,'Complete','year=1962;people=Samuel Adeyemi;place=Ibadan;source=Recorded interview')
+ G(3,6,'Grandpa Femi’s early years','',-4000,'Complete','year=1962;people=Samuel Adeyemi;place=Ibadan;source=Recorded interview')
  G(3,6,'How Kemi and Dami met','',-4800,'Complete','year=2009;people=Kemi, Dami;place=Manchester;source=Told at the anniversary dinner')
  G(3,7,'Christmas Eve readings','',rel(4),'Active','occasion=Christmas Eve;season=Annual;budget=120;steps=[x] Choose readers\n[ ] Bake the bread\n[ ] Light the candles','Kemi',{remind:true})
  // Policies

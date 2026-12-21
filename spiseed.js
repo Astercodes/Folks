@@ -58,7 +58,7 @@ export function seedSpiritual(records,{today,stamp,offset}){
  M(2,'pchain','Family prayer chain','',-90,'purpose=Urgent needs;links=Kemi, Dami, Amara, Grandma Sade;order=Kemi to Dami to Amara to Grandma;every=Daily;current=Kemi',K)
  M(2,'ppart','Amara and Grandma Sade','',-120,'a=Amara;b=Grandma Sade;focus=School and wisdom;meets=Weekly',A)
  M(2,'ptheme','This month: thanksgiving','',-5,'theme=Thanksgiving;period=This month;scripture=Psalm 100:4;points=Name three gifts each night.',K)
- M(2,'pext','Uncle Femi','',-30,'person=Uncle Femi;relation=Dami’s brother;need=Job search;rhythm=Weekly;pray=Dami;scripture=Philippians 4:19',D)
+ M(2,'pext','Uncle Bode','',-30,'person=Uncle Bode;relation=Dami’s brother;need=Job search;rhythm=Weekly;pray=Dami;scripture=Philippians 4:19',D)
  M(2,'pext','Aunt Bola','',-30,'person=Aunt Bola;relation=Kemi’s sister;need=Safe travel;rhythm=Monthly;pray=Kemi;scripture=Psalm 121',K)
  M(2,'remind','Prayer reminder','',0,'item=Morning prayer;lead=Same day;repeat=Weekly',K)
  for(let i=0;i<5;i++)M(2,'plog','Prayer time · '+['Morning','Evening'][i%2],'',-(i+1),`session=${['Morning','Evening'][i%2]} prayer;led=${[K,D,A][i%3]};who=Kemi, Dami, Amara;minutes=${10+i*2};note=`,K,'Complete')
@@ -255,7 +255,7 @@ export function seedSpiritual(records,{today,stamp,offset}){
  M(16,'jr_com','Commitment','',-10,'jtype=Commitment;theme=Prayer;body=I will pray before opening my phone.',A,'Active',P)
  M(16,'jr_rev','Revelation on rest','',-20,'jtype=Revelation;theme=Rest;body=Rest is an act of trust.',D,'Active',P)
  M(16,'jr_enc','Encounter at the retreat','',-250,'jtype=Encounter;theme=Presence;body=A sense of being held.',K,'Active',P)
- M(16,'jr_ins','An instruction','',-12,'jtype=Instruction;theme=Obedience;body=Call Uncle Femi.',D,'Active',P)
+ M(16,'jr_ins','An instruction','',-12,'jtype=Instruction;theme=Obedience;body=Call Uncle Bode.',D,'Active',P)
  // ---------- 18 calendar
  M(17,'ev_ch','Church harvest supper','',18,'ecolor=Church;time=17:00;end=19:00;who=Family;place=Grace Chapel;scripture=Psalm 65',K)
  M(17,'ev_out','Neighbourhood prayer walk','',9,'ecolor=Outreach;time=10:00;end=11:30;who=Kemi, Dami;place=Our street;scripture=Jeremiah 29:7',D)

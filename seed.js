@@ -1,6 +1,6 @@
 // Demo only: gives the fictional household structured records for every typed feature.
 import {specFor} from './specs.js'
-const NAMES=['Kemi','Dami','Amara','Tobi','Grandma Sade','Auntie Bisi']
+const NAMES=['Kemi','Dami','Amara','Tobi','Grandma Sade','Auntie Bisi','Grandpa Femi','Kunle','Ife']
 const POOL={provider:['Dr Okafor','Smile Dental','ClearView Optics'],store:['Mile End Market','Fairprice','Harvest Bakery'],party:['Mile End Market','Bright Energy','Greenleaf Pharmacy','Hassan Plumbing','Northgate Bank'],institution:['Cobalt Credit Union','Northgate Bank'],lender:['Northgate Bank','Cobalt Credit Union','Lakeside Finance'],payee:['Bright Energy','Hassan Plumbing','Northgate Bank','Streamly'],place:['Kitchen','Garage','Upstairs','Hallway'],org:['Maple Surgery','Hassan Plumbing','Northgate Bank'],role:['Specialist','Contact','Neighbour'],issuer:['City Registry','Home Office','Northgate Bank'],keep:['Fireproof box','Family drive','Filing cabinet'],platform:['Cobalt Invest','Northgate Wealth'],venue:['Lakehouse retreat centre','Maple Hall'],where:['Coast','Lagos','Lake District'],city:['Lagos','Ibadan','Manchester','Maple Street'],counterparty:['Local dealer','Neighbour'],tenant:['Mr Bello'],grp:['Family'],crit:['Family']}
 const CAT={'2.2':['Groceries','Transport','Home','Children','Leisure'],'2.0':['Salary','Freelance','Rental','Benefits']}
 const CHECK={steps:['Confirm the details','Gather paperwork','Assign an owner','Review and sign off'],items:['Rice','Tomatoes','Chicken','Plantain','Milk'],list:['Passports','Chargers','Rain jackets','Snacks','First aid kit'],tasks:['Collect documents','Speak to adviser','Pay fees'],ingredients:['Rice','Tomatoes','Peppers','Chicken','Onions']}
@@ -51,13 +51,13 @@ export function seedStructured(records,catalog,{today,stamp,offset}){
    case 'project':{const p=between(r,[10,90]);data.progress=String(p);data.start=rel(-between(r,[40,140]));date=rel(between(r,[30,200]));data.spent=String(Math.round(n('budget')*p/100*(0.8+r()*.4)));data.budget=String(between(r,[1500,22000]));data.spent=String(Math.round(n('budget')*p/100*(0.8+r()*.4)));break}
    case 'mealplan':{const mon=new Date(today);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+(j+cat)%7);date=stamp(mon);data.meal=['Dinner','Lunch','Dinner','Breakfast','Dinner'][j%5];data.ingredients=['rice, tomatoes, chicken','yam, spinach, fish','pasta, peppers, onions','flour, eggs, milk','plantain, beans, oil'][j%5];break}
    case 'trip':date=rel(between(r,[30,220]));data.back=rel(between(r,[37,230]));data.spent=String(Math.round(n('budget')*r()*.5));data.booked=['Planning','Booked','Confirmed'][j%3];break
-   case 'kin':{const tree={'Grandpa Samuel':'','Grandma Sade':'','Kemi':'Grandma Sade','Dami':'Grandpa Samuel','Amara':'Kemi','Tobi':'Kemi'}[title];if(tree!==undefined)data.parent=tree;else delete data.parent;data.born=rel(-between(r,[3000,25000]));data.support=r()>.7?String(between(r,[50,200])):'';date='';break}
+   case 'kin':{const tree={'Grandpa Femi':'','Grandma Sade':'','Kemi':'Grandma Sade','Dami':'Grandpa Femi','Amara':'Kemi','Tobi':'Kemi','Kunle':'Kemi','Ife':'Kemi',}[title];if(tree!==undefined)data.parent=tree;else delete data.parent;data.born=rel(-between(r,[3000,25000]));data.support=r()>.7?String(between(r,[50,200])):'';date='';break}
    case 'entry':{if(spec.v==='risk'&&j===0){data.likelihood='High';data.impact='High'}if(spec.v==='letters')date=rel(between(r,[400,2500]));else if(spec.dated){const base=between(r,[-3,90]);date=rel(spec.o.dl==='Start date'?-between(r,[3,60]):base)}else date=rel(-between(r,[10,400]));if(spec.v==='meds'&&j===0)data.supply='4';break}
   }
   return {data,date,status}
  }
  const byMod=new Map()
- records.forEach(h=>{const r=h.at(-1);if(r.category>=4&&r.category!==5&&r.category!==6)(byMod.get(r.category+'.'+r.m)||byMod.set(r.category+'.'+r.m,[]).get(r.category+'.'+r.m)).push(h)})
+ records.forEach(h=>{const r=h.at(-1);if(r.category>=4&&r.category!==5&&r.category!==6&&r.category!==7)(byMod.get(r.category+'.'+r.m)||byMod.set(r.category+'.'+r.m,[]).get(r.category+'.'+r.m)).push(h)})
  // 1. Enrich the existing story records with data.
  byMod.forEach((hs,key)=>{
   const [c,m]=key.split('.').map(Number),spec=specFor(c,m);if(!spec)return
@@ -75,7 +75,7 @@ export function seedStructured(records,catalog,{today,stamp,offset}){
   })
  })
  // 2. Add purpose-built records for every feature.
- catalog.forEach((mods,c)=>{if(c<4||c===5||c===6)return;mods.forEach((mod,m)=>{
+ catalog.forEach((mods,c)=>{if(c<4||c===5||c===6||c===7)return;mods.forEach((mod,m)=>{
   const spec=mod.spec;if(!spec||spec.kind==='report')return
   const reps=spec.kind==='money'?9:spec.seeds.length
   for(let j=0;j<reps;j++){
@@ -83,7 +83,7 @@ export function seedStructured(records,catalog,{today,stamp,offset}){
    const suffix=reps>spec.seeds.length&&j>=spec.seeds.length?' · '+['April','May','June','July','August','September'][j%6]:''
    const f=fill(spec,2,j,title,tokens,c,m,'')
    const when=f.date?new Date(f.date+'T12:00:00'):today
-   const rec={category:c,m,title:title+suffix,notes:'',feature:mod.features[0],time:Math.min(+when,+today)-j*3600000,date:f.date,files:[],owner:NAMES[(j+c)%4],access:'Can view',remind:!!(spec.dated&&j===0&&f.date&&f.date>=stamp(today)),status:f.status,data:f.data}
+   const rec={category:c,m,title:title+suffix,notes:'',feature:mod.features[0],time:Math.min(+when,+today)-j*3600000,date:f.date,files:[],owner:NAMES[(j+c)%4===3?(j+c)%9:(j+c)%4],access:'Can view',remind:!!(spec.dated&&j===0&&f.date&&f.date>=stamp(today)),status:f.status,data:f.data}
    if(spec.kind==='entry'&&spec.v==='finreport')continue
    records.push([rec])
   }

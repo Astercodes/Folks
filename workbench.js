@@ -347,7 +347,7 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-export const specOf=r=>(r.category??0)>=4&&r.category!==5&&r.category!==6?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
+export const specOf=r=>(r.category??0)>=4&&r.category!==5&&r.category!==6&&r.category!==7?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
 const ofKind=(all,kind)=>all.filter(r=>{const s=specOf(r);return s?.kind===kind||s?.xkind===kind})
 const isInc=r=>d(r,'flow')==='Income'||specOf(r)?.o?.inc==='1'
 export function netWorth(all){

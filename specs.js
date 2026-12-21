@@ -48,7 +48,7 @@ const raw=[
 'document; doc=Policy; f=premium:Annual premium:money,cover:Cover amount:money; s=Home and contents policy|Family life insurance|Car insurance|Travel insurance (annual)',
 'account; v=networth; atype=Other; s=Cash on hand|Pension pot (Dami)|Pension pot (Kemi)',
 'goal; unit=$; dl=Retire by; s=Retirement pot (Dami)|Retirement pot (Kemi)|Joint retirement income target',
-'entry; dl=Next payment; sum=amount; grp=recipient; f='+SUPPORT+'; s=Support for Grandma Sade|School fees for cousin Tolu|Uncle Femi medical help',
+'entry; dl=Next payment; sum=amount; grp=recipient; f='+SUPPORT+'; s=Support for Grandma Sade|School fees for cousin Tolu|Uncle Bode medical help',
 'entry; dl=Needed by; sum=amount; grp=decision; act=decision; f=amount:Amount:money,requester:Requested by:member,decision:Decision:Pending/Approved/Declined,approver:Approver:member,reason:Reason; s=Second car repair|New laptop for Amara|Reunion catering deposit|Kitchen appliance upgrade',
 'money; flow=Expense; dl=Given; cat=Giving; party=Recipient; s=Monthly tithe|Pantry food drive|School fundraiser|Church building fund',
 'entry; v=finreport; dl=Month; sum=saved; f=income:Take-home pay:money,bills:Bills and regular costs:money,food:Food:money,other:Other spending:money,saved:Available to save:money; s=Monthly cash flow report'
@@ -116,7 +116,7 @@ const raw=[
 'entry; dl=Next dose due; grp=member; f=member:Member:member,vaccine:Vaccine,dose:Dose,given:Date given:date,provider:Clinic; s=Tobi MMR booster|Amara HPV|Grandma flu jab|Family COVID booster',
 'document; doc=Policy; f=premium:Annual premium:money,cover:Cover amount:money; s=Family health plan|Dental cover|Grandma’s supplementary plan',
 'entry; dl=Next due; grp=member; f=member:Member:member,test:Screening,last:Last done:date,result:Result:Normal/Follow-up/Pending; s=Dami blood pressure|Kemi eye screening|Grandma bone density',
-'entry; dl=Date; grp=relative; f=relative:Relative,condition:Condition,age:Age at onset:number; s=Grandpa: heart condition|Auntie Bisi: diabetes|Uncle Femi: high blood pressure',
+'entry; dl=Date; grp=relative; f=relative:Relative,condition:Condition,age:Age at onset:number; s=Grandpa: heart condition|Auntie Bisi: diabetes|Uncle Bode: high blood pressure',
 'journal; rl=Mood; s=Weekly mood check|After the busy week|Quiet Sunday reflection|Before school returns',
 'goal; unit=km; s=Family 5K in spring|Dami 10,000 steps|Amara swim 40 lengths',
 'contact; s=Dr Okafor (GP)::Maple Surgery|Dr Lim (dentist)::Smile Dental|Optician::ClearView|Pharmacy::Greenleaf',
@@ -145,8 +145,8 @@ const raw=[
 // 9 Calendar
 [
 'event; v=calendar; s=Family meeting|Parent-teacher evening|Grandma visit|Garden day',
-'event; v=people; s=Kemi: client call|Dami: late shift|Amara: choir rehearsal|Tobi: swim practice',
-'event; type=Birthday; repeat=Yearly; s=Amara’s birthday|Tobi’s birthday|Grandma Sade’s birthday|Dami’s birthday',
+'event; v=people; s=Kemi: client call|Dami: late shift|Amara: choir rehearsal|Tobi: swim practice|Kunle: chess club|Ife: dance class|Grandpa Femi: garden club',
+'event; type=Birthday; repeat=Yearly; s=Amara’s birthday|Tobi’s birthday|Grandma Sade’s birthday|Dami’s birthday|Grandpa Femi’s birthday|Kunle’s birthday|Ife’s birthday',
 'event; type=School; s=Amara’s concert|Sports day|Parents’ evening|Last day of term',
 'event; type=Work; s=Dami night shift|Kemi site visit|Quarterly review|Client workshop',
 'event; type=Medical; f=provider:Provider; s=Dental check-up|GP review|Eye test|Vaccination clinic',
@@ -181,9 +181,9 @@ const raw=[
 ],
 // 11 Records
 [
-'document; doc=Birth certificate; s=Amara birth certificate|Tobi birth certificate|Kemi birth certificate|Dami birth certificate',
+'document; doc=Birth certificate; s=Amara birth certificate|Tobi birth certificate|Kemi birth certificate|Dami birth certificate|Kunle birth certificate|Ife birth certificate',
 'document; doc=Marriage certificate; s=Kemi and Dami marriage certificate',
-'document; doc=Passport; s=Kemi passport|Dami passport|Amara passport|Tobi passport|Grandma passport',
+'document; doc=Passport; s=Kemi passport|Dami passport|Amara passport|Tobi passport|Grandma passport|Grandpa Femi passport|Kunle passport|Ife passport',
 'document; doc=ID; s=Driving licence (Dami)|National ID (Kemi)|Student cards',
 'document; doc=Immigration; s=Residence permit (Grandma)|Settlement papers|Entry stamps',
 'document; doc=Certificate; s=Degree certificates|Swimming grade certificates|Choir diploma',
@@ -253,9 +253,9 @@ const raw=[
 ],
 // 15 Kinship
 [
-'kin; s=Auntie Bisi::Maternal|Uncle Femi::Paternal|Cousin Tolu::Paternal|Grandma Sade::Maternal|Cousin Funmi::In-law',
-'kin; v=tree; s=Grandpa Samuel|Grandma Sade|Kemi|Dami|Amara|Tobi',
-'entry; dl=Next contact; grp=closeness; f=person:Person,closeness:Closeness:Close/Regular/Distant,last:Last contact:date,next:Next step; s=Auntie Bisi|Uncle Femi|Cousin Tolu',
+'kin; s=Auntie Bisi::Maternal|Uncle Bode::Paternal|Cousin Tolu::Paternal|Grandma Sade::Maternal|Cousin Funmi::In-law',
+'kin; v=tree; s=Grandpa Femi|Grandma Sade|Kemi|Dami|Amara|Tobi|Kunle|Ife',
+'entry; dl=Next contact; grp=closeness; f=person:Person,closeness:Closeness:Close/Regular/Distant,last:Last contact:date,next:Next step; s=Auntie Bisi|Uncle Bode|Cousin Tolu',
 'entry; dl=Due; grp=member; f=member:Member:member,commitment:Commitment,frequency:Frequency:Weekly/Monthly/Quarterly/Yearly; s=Monthly call to Grandma|Quarterly cousins’ call|Annual reunion fund',
 'entry; dl=Next payment; sum=amount; grp=recipient; f='+SUPPORT+'; s=Support for Grandma Sade|School fees for cousin Tolu',
 'entry; dl=Next visit; grp=carer; f=carer:Carer:member,need:Support need:Mobility/Medication/Meals/Company/Transport,frequency:Frequency:Daily/Weekly/Monthly; s=Weekly visit to Grandma|Doctor’s run|Meals on Wednesday',
@@ -322,7 +322,7 @@ const raw=[
 // 19 Legacy
 [
 'entry; dl=Year; grp=era; f=era:Era,people:People,source:Source; s=The move to Maple Street|Grandpa’s early years|How Kemi and Dami met',
-'entry; dl=Born; grp=generation; f=name:Name,born:Born,died:Died,place:Place,source:Source,generation:Generation; s=Grandpa Samuel Adeyemi|Grandma Sade Adeyemi|Great-grandmother Folake',
+'entry; dl=Born; grp=generation; f=name:Name,born:Born,died:Died,place:Place,source:Source,generation:Generation; s=Grandpa Femi Adeyemi|Grandma Sade Adeyemi|Great-grandmother Folake',
 'entry; dl=Date; grp=type; f=item:Item,type:Type:Recipe/Song/Place/Proverb/Object,story:Story:textarea; s=Grandma’s jollof recipe|Yoruba lullaby|The family farm',
 'entry; f=meaning:Meaning,origin:Origin,motto:Motto; s=Adeyemi: the crown suits the child|Our family motto',
 'entry; f=symbol:Symbol,meaning:Meaning; s=The oak and the palm|Our family colours|The crest sketch',

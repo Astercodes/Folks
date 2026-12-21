@@ -5,6 +5,8 @@ import {seedFinance} from './finseed.js'
 import {seedOps} from './opsseed.js'
 import {seedSpiritual} from './spiseed.js'
 import {seedHealth} from './hseed.js'
+import {seedFood} from './nseed.js'
+import {seedNewMembers} from './famseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
 const stories=`Every voice at Sunday council|Even the youngest can put an item on the agenda. We added a quiet vote after Tobi asked to write his ideas down.
 A home with room at the table|We want the children to know their cousins and feel comfortable asking for help. Leave one Sunday free each month.
@@ -217,7 +219,7 @@ Cabinet installation terms|The fitter agreed to return for adjustments within th
 Grandpa’s keepsakes|The family recorded who received the camera and the handwritten notebooks.
 
 Our three priorities|Kitchen first, then the reading corner and finally the family recipe book.
-Raised garden beds|Built two cedar frames with Uncle Femi and let the children choose herbs.
+Raised garden beds|Built two cedar frames with Uncle Bode and let the children choose herbs.
 Kitchen update complete|Cabinets $4,900, counters $1,850 and fitting $1,400. Total $8,150.
 Moving weekend|Bisi took the children to the library while we unpacked beds and kitchen boxes.
 Kemi’s print stall|The first batch of greeting cards sold at the school fair.
@@ -234,7 +236,7 @@ Before and after album|Saved the cabinet drawings and photos in the home project
 
 The cousins’ contact list|Bisi collected preferred names and checked who wanted reunion updates.
 Three branches on one page|Grandma helped Amara connect her siblings to their children.
-Who is Uncle Femi?|Tobi labelled the cousins by household on the family chart.
+Who is Uncle Bode?|Tobi labelled the cousins by household on the family chart.
 School holiday hosting rota|The cousins will stay with us for the first weekend.
 Monthly transport contributions|Dami and Bisi each set aside $60 for Grandma’s rides.
 Grandma’s Tuesday visits|Dami drives to the appointment and Bisi joins for lunch.
@@ -393,7 +395,7 @@ Train rides and school runs|The family tracks everyday pickups alongside bigger 
 A family of storytellers|Dominoes, Yoruba songs and Grandpa’s camera bring the generations together.
 Grandma’s voice, in her own words|Amara takes the pictures, Tobi interviews Grandma and Kemi matches the recordings to each recipe.
 Five years in review|The family moved house, renovated the kitchen, helped build a pantry and brought twenty-four relatives together. Their next milestone is a cookbook.`.split('\n').map(row=>row.split('|'))
-const names=['Kemi','Dami','Amara','Tobi','Grandma Sade','Auntie Bisi','Uncle Femi']
+const names=['Kemi','Dami','Amara','Tobi','Grandma Sade','Auntie Bisi','Uncle Bode']
 const recurring=[
  ['Library day','Renew the books before choir and let Tobi choose the next story.'],
  ['Half-term plans','Leave one afternoon unplanned and invite the cousins for a walk.'],
@@ -427,7 +429,7 @@ export function demoHousehold(catalog){
  const anchors=[/moving|move|maple|closing|deed|sofa|new house|conveyancer/i,/kitchen|cabinet|counter|appliance|oven|fitter|renovation/i,/pantry|books|library|bursary|shelf|education fund/i,/reunion|venue|guest|picnic|garden lunch/i,/recipe|cookbook|recording|jollof/i]
  const owners=[0,1,0,1,1,0,0,0,1,0,1,1,0,0,5,0,1,2,4,0]
  stories.forEach((group,c)=>{
- if(c>3&&c!==5&&c!==6&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
+ if(c>3&&c!==5&&c!==6&&c!==7&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
  group.slice(0,catalog[c].length).forEach(([title,notes],m)=>{
  const anchor=anchors.findIndex(rx=>rx.test(title))
  const y=anchor<0?(c+m*3)%5:anchor
@@ -479,6 +481,9 @@ export function demoHousehold(catalog){
  seedSpiritual(records,{today,stamp,offset:n=>relative(n)})
  for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===6)records.splice(i,1)
  seedHealth(records,{today,stamp,offset:n=>relative(n)})
+ for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===7)records.splice(i,1)
+ seedFood(records,{today,stamp,offset:n=>relative(n)})
+ seedNewMembers(records,{today,stamp,offset:n=>relative(n)})
  return {demo:true,years,highlights,base,data:{household:'The Adeyemis',partners:['Kemi','Dami'],records,members:[{name:'Kemi',full:'Kemi Adeyemi',role:'Parent',vote:true,relation:'Mother',dob:'1985-03-14',phone:'555-0101',email:'kemi@adeyemi.example',address:'14 Maple Close',work:'Product designer',blood:'O+',health:'Penicillin allergy',emergency:'Dami · 555-0102'},{name:'Dami',full:'Dami Adeyemi',role:'Parent',vote:true,relation:'Father',dob:'1982-09-02',phone:'555-0102',email:'dami@adeyemi.example',address:'14 Maple Close',work:'Civil engineer',blood:'A+',health:'None',emergency:'Kemi · 555-0101'},{name:'Amara',full:'Amara Adeyemi',role:'Teen',vote:true,relation:'Daughter',dob:'2009-06-21',phone:'555-0103',address:'14 Maple Close',work:'Year 11, Hillcrest School',blood:'O+',health:'Mild hay fever',emergency:'Kemi · 555-0101',notes:'Plays violin and sings in the youth choir.'},{name:'Tobi',full:'Tobi Adeyemi',role:'Child',vote:false,relation:'Son',dob:'2016-11-05',address:'14 Maple Close',work:'Year 3, Maple Primary',blood:'A+',health:'Peanut allergy',emergency:'Dami · 555-0102',notes:'Loves football and drawing.'},{name:'Grandma Sade',full:'Sade Adeyemi',role:'Elder',vote:true,relation:'Grandmother',dob:'1952-01-28',phone:'555-0110',address:'Flat 2, Ibadan Court',work:'Retired teacher',blood:'B+',health:'Blood pressure medication',emergency:'Dami · 555-0102',notes:'Visits Sundays. Keeps the family stories.'},{name:'Grandpa Femi',full:'Femi Adeyemi',role:'Elder',vote:true,relation:'Grandfather',dob:'1949-07-19',phone:'555-0111',address:'Flat 2, Ibadan Court',work:'Retired civil servant',blood:'O+',health:'Mild arthritis',emergency:'Dami · 555-0102',notes:'Tends the garden and tells the best stories at the dinner table.'},{name:'Kunle',full:'Kunle Adeyemi',role:'Child',vote:false,relation:'Son',dob:'2013-02-09',address:'14 Maple Close',work:'Year 6, Maple Primary',blood:'O+',health:'None',emergency:'Kemi · 555-0101',notes:'Loves science and chess.'},{name:'Ife',full:'Ife Adeyemi',role:'Child',vote:false,relation:'Daughter',dob:'2019-04-12',address:'14 Maple Close',work:'Reception, Maple Primary',blood:'A+',health:'None',emergency:'Dami · 555-0102',notes:'Dances everywhere and collects stickers.'}]},save:async()=>{}}
 }
 
