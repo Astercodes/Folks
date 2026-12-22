@@ -23,6 +23,7 @@ import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_AC
 const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,PROP_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS,CULT_ACCESS,PCW_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
+import {rateTable} from './currency.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
 const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15||index===16||index===17||index===18||index===4?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
@@ -367,7 +368,7 @@ function editMember(i){
 const CUR={USD:'$',NGN:'₦',GBP:'£',EUR:'€',CAD:'CA$'}
 function applySettings(){
  const st=vault.data.settings||{}
- window.cklanCurrency=CUR[st.currency]||'$'
+ window.cklanCurrency=CUR[st.currency]||'$';window.cklanBase=st.currency||'USD';window.cklanRates=st.rates||{}
  document.documentElement.classList.toggle('bigtext',!!st.bigText)
  document.documentElement.classList.toggle('calm',!!st.calm)
 }
@@ -383,7 +384,10 @@ function showSettings(){
  panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal</small><h2>Settings</h2><p>How ${safe(vault.data.household||'the household')} uses Cklan. Changes save as you make them.</p></div></div>
  <div class="gbody"><form id="sform" class="sgrid">
  <section class="scard"><h3>Household</h3><label>Household name<input name="household" maxlength="60" placeholder="Household name" value="${safe(vault.data.household||'')}"></label>
- <label>Currency shown on amounts${sel('currency',Object.keys(CUR).map(k=>[k,k+' · '+CUR[k]]),st.currency||'USD')}</label><p class="gnote">This changes the symbol only. Amounts are not converted between currencies.</p></section>
+ <label>Household currency${sel('currency',Object.keys(CUR).map(k=>[k,k+' · '+CUR[k]]),st.currency||'USD')}</label><p class="gnote">Amounts show in this currency. Changing it relabels amounts already saved; it does not convert them.</p>
+ <h4 class="srate">Exchange rates</h4><p class="gnote">Value of one unit in US dollars. When you enter an amount in another currency, it is converted into the household currency at these rates, and the original is kept on the record.</p>
+ <div class="srates">${Object.keys(CUR).filter(k=>k!=='USD').map(k=>`<label>1 ${k}<input name="rate_${k}" type="number" step="any" min="0" value="${rateTable()[k]}"> USD</label>`).join('')}</div>
+ </section>
  <section class="scard"><h3>Reminders</h3><label>Remind me before a due date${sel('lead',[[3,'3 days before'],[7,'7 days before'],[14,'14 days before'],[30,'30 days before']],st.lead||7)}</label><p class="gnote">Sets the notification bell window and the default wording on every dated record.</p></section>
  <section class="scard"><h3>Privacy</h3><label class="stick"><input type="checkbox" name="privateFirst" ${st.privateFirst?'checked':''}> Start every new personal record as Private</label><p class="gnote">Overrides category defaults, so nothing is shared until you choose to share it. Records you already saved keep their visibility.</p>
  <p class="gnote">${n} family member${n===1?'':'s'} · <a href="#directory">Manage members and roles</a></p></section>
@@ -394,7 +398,7 @@ function showSettings(){
  </form></div></div>`
  const f=panel.querySelector('#sform')
  f.onchange=async()=>{const d=new FormData(f);vault.data.household=String(d.get('household')||'').trim()||vault.data.household
-  vault.data.settings={currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),bigText:d.has('bigText'),calm:d.has('calm')}
+  vault.data.settings={rates:Object.fromEntries(Object.keys(CUR).filter(k=>k!=='USD').map(k=>[k,Number(d.get('rate_'+k))||rateTable()[k]])),currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),bigText:d.has('bigText'),calm:d.has('calm')}
   applySettings();drawHouse();const hs=sidebar.querySelector('.house strong');if(hs)hs.textContent=vault.data.household||'';try{await vault.save()}catch(e){alert(e.message)}}
  f.onsubmit=e=>e.preventDefault()
  panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Cklan-backup.json')

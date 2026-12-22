@@ -28,6 +28,12 @@ const left=(r,t)=>r.date?diff(r.date,t):null
 const pill=(r,t)=>{const n=left(r,t);if(n===null)return '';const cls=n<0?'bad':n<=30?'warn':'ok';return `<span class="pc-pill ${cls}">${n<0?(-n)+' days past':n===0?'today':n+' days left'}</span>`}
 const bars=(items)=>`<div class="wbvr">${items.map(([a,p,b,k])=>`<div><span>${esc(a)}</span>${meter(Math.max(0,Math.min(100,p)),k||'')}<b>${b}</b></div>`).join('')||empty('Nothing recorded yet.')}</div>`
 const HOME='Maple Street house'
+// Read-through from Family Financial Management: nothing here is typed in twice.
+const FIN=c=>c.everything.filter(r=>r.category===2)
+const loans=c=>FIN(c).filter(r=>d(r,'dtype')==='Mortgage'&&d(r,'balance')!=='')
+const polOf=(c,name)=>FIN(c).find(r=>d(r,'ptype')&&d(r,'premium')!==''&&String(r.title).toLowerCase()===String(name||'').toLowerCase())
+const loanOf=(c,name)=>loans(c).find(r=>String(r.title).toLowerCase()===String(name||'').toLowerCase())||loans(c)[0]
+const fromFin='<small class="pa-src">Live from Family Finance</small>'
 const PRIV='Values, ownership papers, mortgage, tax and insurance records are visible to parents only.'
 const reg=(all,keys,fields)=>`<div class="pa-grid">${X(all,...keys).map(r=>`<article>${btn(r,`<strong>${esc(r.title)}</strong>`)}<div class="chips">${fields.map(([k,l])=>d(r,k)?`<span>${esc(l?l+': ':'')}${esc(d(r,k))}</span>`:'').join('')}</div></article>`).join('')||empty('Nothing recorded yet.')}</div>`
 const val=r=>N(r,'value')||N(r,'amount')||N(r,'price')
@@ -134,13 +140,13 @@ V['z-transactions']=(s,rs,c)=>mod(11,c,(all,t)=>[[String(X(all,'zd_wish').filter
  +linksCard([link('Procurement',3,16),link('Ownership papers',4,5),link('Finance approvals',2,16),link('Projects',13)])},PRIV)
 
 // 13 mortgage
-V['z-mortgage']=(s,rs,c)=>mod(12,c,(all,t)=>{const e=X(all,'zg_equity')[0];return e?[[money(N(e,'owed')),'Still owed'],[pct(N(e,'value')-N(e,'owed'),N(e,'value')||1)+'%','Owned outright']]:[]},(all,t)=>{
- const e=X(all,'zg_equity')[0],loan=X(all,'zg_loan')[0],ow=e?pct(N(e,'value')-N(e,'owed'),N(e,'value')||1):0
- return (e?card('Equity position',`<div class="cu-chal">${ring(ow,ow+'%')}<span><strong>${money(N(e,'value')-N(e,'owed'))} owned</strong><em>${money(N(e,'owed'))} still owed on ${money(N(e,'value'))}</em></span></div>`):'')
- +(loan?card('The loan',`<div class="chips"><span>${esc(d(loan,'lender'))}</span><span>${esc(d(loan,'type'))}</span><span>${N(loan,'rate')}%</span><span>${Math.round(N(loan,'term')/12)} years</span></div>`):'')
+V['z-mortgage']=(s,rs,c)=>mod(12,c,(all,t)=>{const l=loans(c)[0],e=X(all,'zg_equity')[0];if(!l)return [];const v=e?N(e,'value'):0;return [[money(N(l,'balance')),'Still owed (from Finance)'],[v?pct(v-N(l,'balance'),v)+'%':'—','Owned outright']]},(all,t)=>{
+ const e=X(all,'zg_equity')[0],link0=X(all,'zg_loan')[0],loan=loanOf(c,link0&&d(link0,'debt')),val=e?N(e,'value'):0,owed=loan?N(loan,'balance'):0,ow=val?pct(val-owed,val):0
+ return (loan&&val?card('Equity position',`<div class="cu-chal">${ring(ow,ow+'%')}<span><strong>${money(val-owed)} owned</strong><em>${money(owed)} still owed on ${money(val)}</em>${fromFin}</span></div>`):card('Equity position',empty(loan?'Add a property value to see equity.':'No mortgage found in Debt Management.')))
+ +(loan?card('The loan',`${btn(loan,`<strong>${esc(loan.title)}</strong>`)}<div class="chips"><span>${esc(d(loan,'lender'))}</span><span>${N(loan,'rate')}%</span><span>${money(N(loan,'payment'))} a month</span><span>${Math.round(N(loan,'term')/12)} years</span><span>${money(N(loan,'principal'))} borrowed</span></div>${fromFin}${link0?`<p class="gnote">Property side: ${esc(d(link0,'type'))}. ${esc(d(link0,'purpose'))}</p>`:''}`):'')
  +card('Stress test',bars(X(all,'zg_stress').map(r=>[`At ${N(r,'rate')}%`,pct(N(r,'payment'),2400),`${money(N(r,'payment'))} a month · ${esc(d(r,'verdict'))}`,d(r,'verdict')==='Comfortably'?'good':'warn'])))
  +sec('Rate changes, fixed term and refinancing',X(all,'zg_rate','zg_fixed','zg_refi'),t,6)+sec('Overpayments and payoff plan',X(all,'zg_extra','zg_payoff'),t,4)+sec('Cover, lender and documents',X(all,'zg_cover','zg_lender','zg_doc'),t,5)
- +note('The monthly payments themselves, and the loan balance, sit in Debt Management and Bills in Family Financial Management. This page follows the property side of the loan.')
+ +note('Balance, rate, payment and term are read from Debt Management in Family Financial Management, so they are never typed in twice. Change them there.')
  +linksCard([link('Debt management',2,6),link('Recurring bills',2,9),link('Property register',4,0),link('Insurance',2,11)])},PRIV)
 
 // 14 rentals
@@ -153,12 +159,12 @@ V['z-rentals']=(s,rs,c)=>mod(13,c,(all,t)=>{const u=X(all,'zn_unit');return [[mo
  +linksCard([link('Finance income',2,0),link('Maintenance',4,7),link('Legal',12),link('Property taxes',4,10)])},'Tenant details, deposits and arrears are visible to parents only.')
 
 // 15 insurance
-V['z-insurance']=(s,rs,c)=>mod(14,c,(all,t)=>[[String(X(all,'zi_gap').filter(open).length),'Coverage gaps'],[String(X(all,'zi_claim').filter(open).length),'Claims open']],(all,t)=>{
+V['z-insurance']=(s,rs,c)=>mod(14,c,(all,t)=>{const m=X(all,'zi_map');const prem=sum(m,r=>{const p=polOf(c,d(r,'policy'));return p?N(p,'premium')*(d(p,'cad')==='Annual'?1/12:d(p,'cad')==='Quarterly'?1/3:1):0});return [[String(X(all,'zi_gap').filter(open).length),'Coverage gaps'],[money(prem),'Premiums a month (from Finance)']]},(all,t)=>{
  const map=X(all,'zi_map'),sum2=X(all,'zi_sum')
- return card('Coverage map',`<div class="pa-grid">${map.map(r=>`<article>${btn(r,`<strong>${esc(r.title)}</strong>`,d(r,'covered')==='No'?'bad':d(r,'covered')==='Partly'?'warn':'')}<div class="chips"><span>${esc(d(r,'policy'))}</span><span>${esc(d(r,'insurer'))}</span><span>Covered: ${esc(d(r,'covered'))}</span><span>${money(N(r,'sum'))}</span></div></article>`).join('')||empty('Nothing mapped yet.')}</div>`)
- +card('Sum insured against replacement',bars(sum2.map(r=>[r.title,pct(N(r,'sum'),N(r,'replacement')||1),`${money(N(r,'sum'))} insured · ${money(N(r,'replacement'))} to replace`,N(r,'sum')>=N(r,'replacement')?'good':'bad'])))
- +sec('Gaps and renewals',X(all,'zi_gap','zi_renew'),t,5)+sec('Claims and incidents',X(all,'zi_claim','zi_inc','zi_proof'),t,6)+sec('Premiums, excess and conditions',X(all,'zi_alloc','zi_excess','zi_terms'),t,5)+sec('Brokers and annual review',X(all,'zi_broker','zi_review'),t,3)
- +note('The policies themselves, and their premiums, are in Insurance Management in Family Financial Management. This page maps them onto what is owned.')
+ return card('Coverage map',`<div class="pa-grid">${map.map(r=>{const p=polOf(c,d(r,'policy'));return `<article>${btn(r,`<strong>${esc(r.title)}</strong>`,d(r,'covered')==='No'?'bad':d(r,'covered')==='Partly'?'warn':'')}<div class="chips"><span>${esc(d(r,'policy'))}</span>${p?`<span>${esc(d(p,'insurer'))}</span><span>${money(N(p,'premium'))} ${esc(String(d(p,'cad')).toLowerCase())}</span><span>Cover ${money(N(p,'cover'))}</span><span>Renews ${p.date?fd(p.date):'—'}</span><span>Excess ${money(N(p,'excess'))}</span>`:'<span>Policy not found in Finance</span>'}<span>Covered: ${esc(d(r,'covered'))}</span></div>${p?fromFin:''}</article>`}).join('')||empty('Nothing mapped yet.')}</div>`)
+ +card('Sum insured against replacement',bars(sum2.map(r=>{const p=polOf(c,d(r,'policy')),cv=p?N(p,'cover'):0;return [r.title,pct(cv,N(r,'replacement')||1),`${money(cv)} insured · ${money(N(r,'replacement'))} to replace`,cv>=N(r,'replacement')?'good':'bad']})))
+ +sec('Gaps and renewals',X(all,'zi_gap','zi_renew'),t,5)+sec('Claims and incidents',X(all,'zi_claim','zi_inc','zi_proof'),t,6)+sec('Premium shares, excess and conditions',X(all,'zi_alloc','zi_excess','zi_terms'),t,5)+sec('Brokers and annual review',X(all,'zi_broker','zi_review'),t,3)
+ +note('Insurer, premium, cover, excess and renewal date are read from Insurance Management in Family Financial Management. Edit the policy there and this page follows.')
  +linksCard([link('Insurance management',2,11),link('Valuations',4,6),link('Valuables',4,4),link('Insurance documents',10)])},PRIV)
 
 // 16 dashboard
@@ -166,7 +172,7 @@ V['z-dashboard']=(s,rs,c)=>{const all=A(c),t=c.today,isP=isParent(c)
  const props=X(all,'zr_dir'),plots=X(all,'zl_dir'),hist=X(all,'zq_hist'),inv=X(all,'zl_inv'),veh=X(all,'zv_val'),e=X(all,'zg_equity')[0]
  const total=sum(hist,r=>N(r,'value'))+sum(inv,r=>N(r,'value'))+sum(veh,r=>N(r,'value'))
  return tiles([[String(props.length),'Properties'],[String(plots.length),'Plots of land'],[String(veh.length),'Vehicles'],[String(X(all,'zw_reg').filter(r=>left(r,t)!==null&&left(r,t)>=0&&left(r,t)<=90).length),'Warranties expiring']])
- +(isP?tiles([[money(total),'Recorded asset value'],[e?money(N(e,'owed')):'—','Mortgage owed'],[money(sum(X(all,'zn_unit').filter(r=>d(r,'status')==='Let'),r=>N(r,'rent'))),'Rent a month']]):'')
+ +(isP?tiles([[money(total),'Recorded asset value'],[loans(c)[0]?money(N(loans(c)[0],'balance')):'—','Mortgage owed (from Finance)'],[money(sum(X(all,'zn_unit').filter(r=>d(r,'status')==='Let'),r=>N(r,'rent'))),'Rent a month']]):'')
  +sec('Upcoming maintenance',upcoming(X(all,'zm_plan'),t,60),t,5,'Nothing due soon.')+sec('Open repairs and renovations',X(all,'zx_req','zx_reno','zx_work').filter(open),t,5,'Nothing open.')
  +sec('Warranties expiring',X(all,'zw_reg').filter(r=>left(r,t)!==null&&left(r,t)>=0&&left(r,t)<=120).sort(byDate),t,4,'None soon.')+sec('Property tax due',X(all,'zt_due','zt_levy','zt_other').filter(open).sort(byDate),t,4,'Nothing due.')
  +(isP?sec('Rent and tenancies',[...X(all,'zn_rent').filter(open),...X(all,'zn_vacancy').filter(open)],t,4,'All settled.')+sec('Insurance gaps and renewals',X(all,'zi_gap','zi_renew').filter(open),t,4,'Covered.')+sec('Pending acquisitions and disposals',X(all,'zd_wish','zd_sell','zd_offer').filter(open),t,5,'None pending.')+sec('Documents missing or expiring',X(all,'zo_miss','zo_exp').filter(open),t,4,'All papers in order.')+sec('Recent valuations',hist.sort((a,b)=>b.time-a.time),t,3):'')

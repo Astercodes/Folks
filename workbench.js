@@ -1,6 +1,7 @@
 // Cklan workbench: typed records, per-feature summaries, dashboards and quick actions.
 import {specFor,KINDS} from './specs.js'
 import {govFeatureSpec} from './govdefs.js'
+import {CODES,baseCode,rateTo} from './currency.js'
 export {specFor}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export const num=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(x)?x:0}
@@ -55,12 +56,14 @@ export function fieldInputs(spec,r,members){
  if(f.t==='select')return `<label>${esc(f.l)}<select name="${n}">${f.o.map(o=>`<option ${o===v||(!v&&o===spec.def[f.k])?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`
  if(f.t==='member')return `<label>${esc(f.l)}<input name="${n}" list="wbmembers" value="${esc(v)}" autocomplete="off"></label>`
  const type=f.t==='money'||f.t==='number'?'number':f.t==='date'?'date':f.t==='time'?'time':'text'
- return `<label>${esc(f.l)}<input name="${n}" type="${type}" ${type==='number'?'step="any" inputmode="decimal"':''} value="${esc(v)}" ${f.t==='money'?'placeholder="$"':''}></label>`
+ if(f.t==='money'){const orig=data['_orig_'+f.k];return `<label class="mcur">${esc(f.l)}<span><input name="${n}" type="number" step="any" inputmode="decimal" value="${esc(v)}" placeholder="${esc(globalThis.cklanCurrency||'$')}"><select name="c.${f.k}" aria-label="${esc(f.l)} currency">${CODES.map(c=>`<option ${c===baseCode()?'selected':''}>${c}</option>`).join('')}</select></span>${orig?`<small>Entered as ${esc(orig)}</small>`:'<small>Pick another currency to convert it automatically</small>'}</label>`}
+ return `<label>${esc(f.l)}<input name="${n}" type="${type}" ${type==='number'?'step="any" inputmode="decimal"':''} value="${esc(v)}"></label>`
  }).join('')+`<datalist id="wbmembers">${members.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`
 }
 export function readData(spec,fd){
  const out={}
- fieldList(spec).forEach(f=>{const v=fd.get('d.'+f.k);if(v!==null&&v!=='')out[f.k]=String(v).trim()})
+ fieldList(spec).forEach(f=>{const v=fd.get('d.'+f.k);if(v!==null&&v!=='')out[f.k]=String(v).trim()
+  if(f.t==='money'){out['_orig_'+f.k]='';const cur=fd.get('c.'+f.k);if(cur&&cur!==baseCode()&&out[f.k]!==undefined&&Number.isFinite(Number(out[f.k]))){const r=rateTo(cur),a=Number(out[f.k]);out['_orig_'+f.k]=`${a.toLocaleString('en-US')} ${cur} at ${Math.round(r*1e6)/1e6} ${baseCode()}`;out[f.k]=String(Math.round(a*r*100)/100)}}})
  return out
 }
 export const steps=v=>String(v||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>({done:/^\[x\]/i.test(l),text:l.replace(/^\[( |x)\]\s*/i,'')}))

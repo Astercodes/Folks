@@ -15,6 +15,7 @@ export function seedFood(records,{today,stamp,offset}){
   if(fi<0)throw Error('No feature for '+form+' in '+m)
   const sp=formSpec('n_'+form),time=Math.min(+when,+today)-(n++)*60000
   const rec={category:7,m,title,notes:'',feature:FOOD[m][4][fi][0],time,date,files:[],owner,access:access||sp.o.access||FOOD[m][3],remind:typeof off==='number'&&off>=-1&&off<=3&&status!=='Complete',status:status||'Active',data:{...sp.def,...kv(data)}}
+  for(const f of sp.fields||[]){if(f.t!=='money')continue;const v=Number(rec.data[f.k]);if(Number.isFinite(v)&&v>=500){rec.data['_orig_'+f.k]=`${v.toLocaleString('en-US')} NGN at 0.00065 USD`;rec.data[f.k]=String(Math.round(v*0.00065*100)/100)}}
   records.push([rec]);return rec
  }
  const C='Complete',P='Private'
