@@ -76,7 +76,8 @@ const REC=['k_sched','d_sched','ms_anniv','ms_remind','p_remind','cm_remind']
 const recDate=h=>{const r=h.at(-1);if(r.category!==1||r.status==='Complete'||!r.data?.freq)return r.date;const f=specOf({...r,id:0})?.form;return REC.includes(f)?nextDate(r.date,({Annual:'Yearly',Yearly:'Yearly',Monthly:'Monthly',Weekly:'Weekly',Daily:'Daily'})[r.data.freq]||'Once',day(0)):r.date}
 const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id,date:recDate(h)})).filter(r=>(r.category??0)===category&&allowed(r)&&(!year||r.date?.startsWith(year))).sort((a,b)=>b.time-a.time)
 const openRecords=()=>visibleRecords().filter(r=>r.status!=='Complete')
-const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(7)).sort((a,b)=>a.date.localeCompare(b.date))
+const lead=()=>[3,7,14,30].includes(Number(vault.data.settings?.lead))?Number(vault.data.settings.lead):7
+const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(lead())).sort((a,b)=>a.date.localeCompare(b.date))
 function route(n,i){
  return '#area-'+(n+1)+(i>=0?'/feature-'+(i+1):'')
 }
@@ -106,6 +107,7 @@ function enterArea(n,i=-1,mode='push'){
 }
 function followLocation(mode){
  if(location.hash==='#directory'){showDirectory();return}
+ if(location.hash==='#settings'){showSettings();return}
  const match=location.hash.match(/^#area-(\d+)(?:\/feature-(\d+))?$/)
  const n=Number(match?.[1])-1,i=Number(match?.[2])-1
  if(mode!=='initial'&&!catalog[n]){lock();return}
@@ -197,7 +199,7 @@ function back(){return '<button class="gback" data-act="back">← Back to the mo
 function record(id,featureIndex=0){
  const h=records[id]||[]
  const sp0=WB(category)?modules[section]?.spec:GC(category)?govFeatureSpec(section,modules[section]?.features[featureIndex],category):null
- const r=h.at(-1)||{m:section,title:'',notes:'',owner:PC(category)?who():'',access:category===0||category===3?'Can view':PC(category)?(sp0?.o?.access||ACCESS[category][section]||'Private'):'Private',status:sp0&&WB(category)?(sp0.o.ans?'Complete':'Active'):'Draft',remind:sp0?!!sp0.dated:true,files:[],data:{},__new:true,date:'',feature:GC(category)?modules[section]?.features[featureIndex]:undefined}
+ const r=h.at(-1)||{m:section,title:'',notes:'',owner:PC(category)?who():'',access:category===0||category===3?'Can view':PC(category)?(vault.data.settings?.privateFirst?'Private':(sp0?.o?.access||ACCESS[category][section]||'Private')):'Private',status:sp0&&WB(category)?(sp0.o.ans?'Complete':'Active'):'Draft',remind:sp0?!!sp0.dated:true,files:[],data:{},__new:true,date:'',feature:GC(category)?modules[section]?.features[featureIndex]:undefined}
  if(r.__new&&window.cklanPrefill&&window.cklanPrefill.m===section){const p=window.cklanPrefill;window.cklanPrefill=null;r.title=p.title||'';r.data={...(r.data||{}),...p.data}}
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
  const m=modules[r.m],edit=editable(r)
@@ -212,7 +214,7 @@ function record(id,featureIndex=0){
  <label>Status<select name="status">${options(['Draft','In review','Active','Complete'],r.status)}</select></label>
 ${PC(category)?`<label>Visibility<select name="access">${[['Private','Private · only me'],['Together',FAM(category)?'Shared with the family':'Shared with my spouse']].map(([v,l])=>`<option value="${v}" ${r.access===v?'selected':''}>${l}</option>`).join('')}</select></label>`:` <label>Member access<select name="access" ${role==='Admin'?'':'disabled'}>${options(['Private','Can view','Can edit'],r.access)}</select></label>`}</div>
  ${PC(category)?`<div class="privacyBox"><strong>${r.access==='Together'?'Shared with '+(FAM(category)?'the family':'your spouse')+'':'Private by default'}</strong><p>${r.access==='Together'?(FAM(category)?'The family can read this entry.':'Your spouse can read this entry.')+' Change visibility to Private and save to withdraw it.':'Only you can see this entry. Choose '+(FAM(category)?'Shared with the family':'Shared with my spouse')+' when you want them to read it. Attachments and revision history stay with you.'}</p></div>`:''}
- ${!sp||sp.dated?`<label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me 7 days before the date</label>`:''}
+ ${!sp||sp.dated?`<label class="gtick"><input type="checkbox" name="remind" ${r.remind?'checked':''}> Remind me ${lead()} days before the date</label>`:''}
  ${edit?'<label>Attach documents · 5 MB per save<input type="file" name="files" multiple></label>':''}
  </fieldset>${r.files.map((f,j)=>`<button type="button" data-act="download" data-id="${j}">↓ ${safe(f.name)}</button>`).join('')}
  <div class="gtitle">${edit?'<button class="gprimary">Save record</button>':''}<button type="button" data-act="module" data-id="${r.m}">Return to section</button></div></form>
@@ -356,6 +358,43 @@ function editMember(i){
   dirCount();showDirectory()
  }
 }
+
+const CUR={USD:'$',NGN:'₦',GBP:'£',EUR:'€',CAD:'CA$'}
+function applySettings(){
+ const st=vault.data.settings||{}
+ window.cklanCurrency=CUR[st.currency]||'$'
+ document.documentElement.classList.toggle('bigtext',!!st.bigText)
+ document.documentElement.classList.toggle('calm',!!st.calm)
+}
+function showSettings(){
+ category=-1;section=-1
+ document.title='Settings · Cklan'
+ rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
+ if(drawer.open)drawer.close()
+ const st=vault.data.settings||{},n=familyPeople().length,rc=records.length
+ const sel=(k,opts,cur)=>`<select name="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal</small><h2>Settings</h2><p>How ${safe(vault.data.household||'the household')} uses Cklan. Changes save as you make them.</p></div></div>
+ <div class="gbody"><form id="sform" class="sgrid">
+ <section class="scard"><h3>Household</h3><label>Household name<input name="household" maxlength="60" placeholder="Household name" value="${safe(vault.data.household||'')}"></label>
+ <label>Currency shown on amounts${sel('currency',Object.keys(CUR).map(k=>[k,k+' · '+CUR[k]]),st.currency||'USD')}</label><p class="gnote">This changes the symbol only. Amounts are not converted between currencies.</p></section>
+ <section class="scard"><h3>Reminders</h3><label>Remind me before a due date${sel('lead',[[3,'3 days before'],[7,'7 days before'],[14,'14 days before'],[30,'30 days before']],st.lead||7)}</label><p class="gnote">Sets the notification bell window and the default wording on every dated record.</p></section>
+ <section class="scard"><h3>Privacy</h3><label class="stick"><input type="checkbox" name="privateFirst" ${st.privateFirst?'checked':''}> Start every new personal record as Private</label><p class="gnote">Overrides category defaults, so nothing is shared until you choose to share it. Records you already saved keep their visibility.</p>
+ <p class="gnote">${n} family member${n===1?'':'s'} · <a href="#directory">Manage members and roles</a></p></section>
+ <section class="scard"><h3>Display</h3><label class="stick"><input type="checkbox" name="bigText" ${st.bigText?'checked':''}> Larger text</label><label class="stick"><input type="checkbox" name="calm" ${st.calm?'checked':''}> Reduce motion and animation</label></section>
+ <section class="scard"><h3>Your data</h3><p class="gnote">${rc} record${rc===1?'':'s'} · ${demo?'Fictional household. Everything resets when you refresh.':'Saved encrypted on this device only.'}</p>
+ <div class="srow"><button type="button" class="gq" id="sexp">Download everything (JSON)</button><button type="button" class="gq" id="sprint">Print this page</button>${demo?'':'<button type="button" class="gq sdanger" id="swipe">Delete all records…</button>'}</div></section>
+ <section class="scard"><h3>About</h3><p class="gnote">Cklan · ${areas.length} categories · profiles are encrypted in your browser with your password. Nothing is sent to a server.</p></section>
+ </form></div></div>`
+ const f=panel.querySelector('#sform')
+ f.onchange=async()=>{const d=new FormData(f);vault.data.household=String(d.get('household')||'').trim()||vault.data.household
+  vault.data.settings={currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),bigText:d.has('bigText'),calm:d.has('calm')}
+  applySettings();try{await vault.save()}catch(e){alert(e.message)}}
+ f.onsubmit=e=>e.preventDefault()
+ panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Cklan-backup.json')
+ panel.querySelector('#sprint').onclick=()=>window.print()
+ const w=panel.querySelector('#swipe');if(w)w.onclick=async()=>{if(prompt('This deletes every record on this device but keeps family members. Type DELETE to confirm.')!=='DELETE')return;records.length=0;try{await vault.save()}catch(e){alert(e.message)};showSettings()}
+ if(location.hash!=='#settings')history.pushState(null,'','#settings')
+}
 const shrink=file=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res('');img.src=u})
 const dirCount=()=>{const e=sidebar.querySelector('#dirCount');if(e)e.textContent=familyPeople().length+' members'}
 function csvTable(button){
@@ -482,6 +521,7 @@ sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
 <label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
 <a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
+<a class="dirLink setLink" href="#settings" id="setLink"><span aria-hidden="true">⚙</span><b>Settings</b></a>
 <div class="railTitle">Categories <span>${areas.length}</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>`
 dirCount()
@@ -539,6 +579,7 @@ rail.onclick=e=>{
  current.focus({preventScroll:true})
  current.scrollIntoView({block:open?'nearest':'start'})
 }
+applySettings()
 followLocation('initial')
 }
 

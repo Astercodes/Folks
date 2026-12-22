@@ -4,7 +4,7 @@ import {lines} from './govviews.js'
 export {esc,tiles,card,bars,meter,ring,empty,badge,fd,rel,addDays,pct,cols,spark,groupBy,uniq,sum,open,diff,num,monthKey,monthsBack,specOf,hooks,lines}
 export const d=(r,k)=>String(r.data?.[k]??'')
 export const FM=r=>specOf(r)?.form||''
-export const money=n=>(num(n)<0?'−':'')+'$'+Math.round(Math.abs(num(n))).toLocaleString('en-US')
+export const money=n=>(num(n)<0?'−':'')+(globalThis.cklanCurrency||'$')+Math.round(Math.abs(num(n))).toLocaleString('en-US')
 export const ofForm=(all,...f)=>all.filter(r=>f.includes(FM(r)))
 export const reForm=(all,rx)=>all.filter(r=>rx.test(FM(r)))
 export const F=(rs,n)=>rs.filter(r=>r.feature===n)
