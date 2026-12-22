@@ -413,3 +413,9 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .mcur>span{display:grid;grid-template-columns:1fr auto;gap:6px}
 .mcur small{display:block;color:#6b5a70;font-weight:400;font-size:.8em;margin-top:2px}
 .pa-src{display:block;color:#5a8a00;font-size:.78em;font-weight:600;margin-top:4px}
+.pa-sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #0003;margin-right:4px;vertical-align:middle}
+.pa-pal{display:flex;align-items:center;gap:2px;font-size:.85em;color:#6b5a70}.pa-pal span{margin-left:6px}
+.pa-pic{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block}
+.pa-moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pa-moods article{display:grid;gap:6px;border:1px solid var(--line,#e3d6e6);border-radius:14px;padding:8px;background:#fff}
+.pa-moods em{display:block;font-style:normal;color:#6b5a70;font-size:.85em}

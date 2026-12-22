@@ -90,6 +90,7 @@ const areas = [
       "Land and real estate portfolio",
       "Vehicle management",
       "Furniture and appliances register",
+      "Home interiors and beautification",
       "Valuable possessions inventory",
       "Ownership documentation",
       "Asset valuations",
