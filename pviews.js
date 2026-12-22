@@ -4,13 +4,13 @@ import {steps} from './workbench.js'
 import './lviews.js'
 
 const prevStatus=hooks.status,prevMeta=hooks.meta,prevApply=hooks.apply
-const FINAL=new Set(['Completed','Done','Paid','Approved','Resolved','Closed','Delivered','Handed over','Held','Passed','Met','Received','Accepted','Decided','Signed','Final','Achieved','Complete','Checked','Dropped','Rejected','Declined','Cancelled','Graduated','Secured','Selected','Superseded','Ended','Acknowledged','Reviewed','Not needed','Removed','Replaced','Recovered','Changed','Escalated','Renewed','Booked','Postponed','Marked','Attended','Settled','Placed','Applied','Arranged','Sent','Shared','Kept','Bought','Given','Unable','Set aside','Withdrawn','Missed','Fulfilled'].filter(x=>!['Booked','Postponed','Changed','Escalated','Factored'].includes(x)))
-const GOOD=new Set(['Fulfilled','Marked','Attended','Settled','Placed','Applied','Kept','Given','Confirmed','Shared','Completed','Done','Paid','Approved','Resolved','Closed','Delivered','Handed over','Held','Passed','Met','Received','Accepted','Decided','Signed','Final','Achieved','On track','Secured','Selected','Graduated','Active','Checked','Complete'])
+const FINAL=new Set(['Completed','Done','Paid','Approved','Resolved','Closed','Delivered','Handed over','Held','Passed','Met','Received','Accepted','Decided','Signed','Final','Achieved','Complete','Checked','Dropped','Rejected','Declined','Cancelled','Graduated','Secured','Selected','Superseded','Ended','Acknowledged','Reviewed','Not needed','Removed','Replaced','Recovered','Changed','Escalated','Renewed','Booked','Postponed','Marked','Attended','Settled','Placed','Applied','Arranged','Sent','Shared','Kept','Bought','Given','Unable','Set aside','Withdrawn','Missed','Fulfilled','Restocked','Departed','Checked out','Sorted','Signed up','Awaiting','Ready'].filter(x=>!['Booked','Postponed','Changed','Escalated','Factored'].includes(x)))
+const GOOD=new Set(['Departed','Restocked','Arrived','Accepted','Sorted','Fulfilled','Marked','Attended','Settled','Placed','Applied','Kept','Given','Confirmed','Shared','Completed','Done','Paid','Approved','Resolved','Closed','Delivered','Handed over','Held','Passed','Met','Received','Accepted','Decided','Signed','Final','Achieved','On track','Secured','Selected','Graduated','Active','Checked','Complete'])
 const BAD=new Set(['Missed','Unable','Overdue','Rejected','Off track','Occurred','Refused','Late','Delayed','Needs rework','Blocked','Short','Declined'])
-const WARN=new Set(['Considering','Received','Responding','Needed','Paused','Urgent','Suspended','On hold','At risk','Needs rework','Open','Requested','Pending','Proposed','Under review','Invoiced','Shortlisted','Escalated','Raised','Mitigating','Deferred','Draft','Submitted','Alert','Identified'])
+const WARN=new Set(['Maybe','Expected','Queued','Due','Seen','Awaiting','Reserved','Considering','Received','Responding','Needed','Paused','Urgent','Suspended','On hold','At risk','Needs rework','Open','Requested','Pending','Proposed','Under review','Invoiced','Shortlisted','Escalated','Raised','Mitigating','Deferred','Draft','Submitted','Alert','Identified'])
 const stageF=spec=>spec.fields.find(f=>f.k==='stage')
 hooks.status=(spec,r,t)=>{
- if(r.category!==13&&r.category!==14)return prevStatus(spec,r,t)
+ if(!(r.category>=13&&r.category<=15))return prevStatus(spec,r,t)
  if(spec.act==='task')return prevStatus(spec,r,t)
  const v=d(r,'stage')||(stageF(spec)?.o?.[0]||'')
  if(!stageF(spec))return prevStatus(spec,r,t)
@@ -19,7 +19,7 @@ hooks.status=(spec,r,t)=>{
  return [v,GOOD.has(v)?'ok':BAD.has(v)?'bad':WARN.has(v)?'warn':'']
 }
 hooks.meta=(spec,r,t)=>{
- if(r.category!==13&&r.category!==14)return prevMeta(spec,r,t)
+ if(!(r.category>=13&&r.category<=15))return prevMeta(spec,r,t)
  const skip=new Set(['notes','stage','who','steps','project','description','summary','minutes','tasks','update','message','comment','lessons','details','findings'])
  const out=[];if(d(r,'project'))out.push(d(r,'project'));else if(d(r,'person'))out.push(d(r,'person'));if(d(r,'who'))out.push(d(r,'who'))
  for(const f of spec.fields){
@@ -31,7 +31,7 @@ hooks.meta=(spec,r,t)=>{
  return out.join(' · ')
 }
 hooks.apply=(spec,r,act,arg,t,c)=>{
- if(r.category!==13&&r.category!==14)return prevApply(spec,r,act,arg,t,c)
+ if(!(r.category>=13&&r.category<=15))return prevApply(spec,r,act,arg,t,c)
  const out=prevApply(spec,r,act,arg,t,c)
  if(out&&!out.error&&/^set:stage:/.test(act)){const v=act.split(':').slice(2).join(':');out.status=FINAL.has(v)?'Complete':'Active'
   if(FM(r)==='j_tk_task'&&v==='Done')out.data={...(out.data||{}),completed:t}

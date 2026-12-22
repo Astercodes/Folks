@@ -86,7 +86,7 @@ const SAFE='Suggestions and conflict checks help you plan. Nothing is cancelled,
 
 // calendar items: events from this module plus events surfaced from other modules, with repeats expanded
 const peopleOf=(r,c)=>{const raw=[d(r,'who'),d(r,'with'),d(r,'child'),d(r,'driver'),d(r,'transport')].join(',');if(/everyone|whole family|family/i.test(d(r,'with')||''))return names(c);return names(c).filter(n=>new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
-const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))||((r.category===9||r.category===10||r.category===11||r.category===12||r.category===13||r.category===14)&&isEvent(specOf(r)))))
+const surfaced=c=>c.everything.filter(r=>r.date&&r.status!=='Complete'&&((r.category===6&&/^h_(ap|pg_appt|el_appt)/.test(FM(r)))||(r.category===0&&FM(r)==='meeting')||(r.category===5&&isEvent(specOf(r)))||(r.category===7&&/^n_dn(_(b|l|d|wk|occ|res))?$/.test(FM(r)))||((r.category===9||r.category===10||r.category===11||r.category===12||r.category===13||r.category===14||r.category===15)&&isEvent(specOf(r)))))
 const canSee=(r,c,ps)=>{const v=d(r,'visible');if(v==='Parents only')return isParent(c)||sameN(r.owner,c.viewer);if(v==='Selected people')return ps.some(n=>sameN(n,c.viewer))||sameN(r.owner,c.viewer)||isParent(c);return true}
 export const allItems=(c,from,to)=>{
  const all=A(c),susp=X(all,'rc_susp').filter(r=>d(r,'stage')!=='Resumed'),exc=X(all,'rc_occ'),out=[]
@@ -113,7 +113,7 @@ export const allItems=(c,from,to)=>{
 }
 export const items=(c,f,t)=>allItems(c,f,t).filter(i=>!i.bg)
 const label=(it,c)=>it.show==='Busy only'&&!it.people.some(n=>sameN(n,c.viewer))&&!sameN(it.r.owner,c.viewer)&&!isParent(c)?'Busy':it.title
-const row=(it,c,cls)=>btn(it.r,`<time>${fd(it.x)}</time>${esc(label(it,c))}<em>${esc([it.s!==null?hm(it.s)+(it.e!==null?'–'+hm(it.e):''):'All day',it.who,it.kind,it.surf?'from '+['','','','','','Spiritual','Health','Food','','Household staff','Family Records','Safety and Security','Legal and Compliance','Family Projects','Extended Family'][it.r.category]||'':'',it.prio!=='Ordinary'?it.prio:''].filter(Boolean).join(' · '))}</em>`,cls||(LV[it.prio]>=2?'warn':''))
+const row=(it,c,cls)=>btn(it.r,`<time>${fd(it.x)}</time>${esc(label(it,c))}<em>${esc([it.s!==null?hm(it.s)+(it.e!==null?'–'+hm(it.e):''):'All day',it.who,it.kind,it.surf?'from '+['','','','','','Spiritual','Health','Food','','Household staff','Family Records','Safety and Security','Legal and Compliance','Family Projects','Extended Family','Hospitality'][it.r.category]||'':'',it.prio!=='Ordinary'?it.prio:''].filter(Boolean).join(' · '))}</em>`,cls||(LV[it.prio]>=2?'warn':''))
 const evList=(its,c,n=8)=>its.length?`<div class="wagenda">${its.slice(0,n).map(i=>row(i,c)).join('')}</div>`:''
 const MEMBERCOL=['#6a1257','#7fb800','#3f8f12','#c0407f','#2a7fc0','#d98a00','#7a4cc0','#00897b']
 const colourOf=(c,n)=>MEMBERCOL[Math.max(0,names(c).findIndex(x=>sameN(x,n)))%MEMBERCOL.length]
