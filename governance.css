@@ -9,8 +9,8 @@ body:has(#governance[open]){overflow:hidden}
 @keyframes panelIn{from{transform:translateX(100%)}}
 #governance :is(h2,h3,h4,p,button,pre){overflow-wrap:anywhere}
 #governance p{font-size:14px;margin:9px 0 18px}
-#governance h3{font:700 clamp(23px,3vw,32px)/1.12 Figtree;letter-spacing:-.04em}
-#governance h4{font:600 19px Figtree;margin:23px 0 12px}
+#governance h3{font:700 clamp(23px,3vw,32px)/1.12 Inter;letter-spacing:-.04em}
+#governance h4{font:600 19px Inter;margin:23px 0 12px}
 #governance small{font:600 10px Inter;letter-spacing:1.6px;margin:0 0 10px}
 #governance em{display:block;font:12px Inter;color:var(--muted);margin-top:6px}
 #governance button{transition:background .2s,color .2s,transform .2s}
@@ -42,13 +42,13 @@ body:has(#governance[open]){overflow:hidden}
 .gstats,.ggrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .gstats{grid-template-columns:repeat(4,1fr)}
 .gstats button,.gcard,.gvision{background:white;border:1px solid var(--rule);border-radius:18px;padding:18px;text-align:left}
-.gstats strong{display:block;font:600 33px Figtree;letter-spacing:-.05em;color:#7a1566}
+.gstats strong{display:block;font:600 33px Inter;letter-spacing:-.05em;color:#7a1566}
 .gstats button{font-size:13px}
-.gvision{margin:12px 0 28px;display:grid;grid-template-columns:1fr auto;background:linear-gradient(115deg,#f3e1ef,#e6ffa0);border:0;padding:24px;gap:0 16px;font:600 20px/1.28 Figtree;overflow-wrap:anywhere}
+.gvision{margin:12px 0 28px;display:grid;grid-template-columns:1fr auto;background:linear-gradient(115deg,#f3e1ef,#e6ffa0);border:0;padding:24px;gap:0 16px;font:600 20px/1.28 Inter;overflow-wrap:anywhere}
 .gvision>div:first-child{align-self:center;grid-row:span 2}
 .gring{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#8a1d73 var(--value),#fff9 0);margin:auto}
-.gring b{display:grid;place-items:center;background:#e9ffa0;width:56px;height:56px;border-radius:50%;font:700 17px Figtree}
-.gcard{font:600 17px/1.18 Figtree;min-height:100px}
+.gring b{display:grid;place-items:center;background:#e9ffa0;width:56px;height:56px;border-radius:50%;font:700 17px Inter}
+.gcard{font:600 17px/1.18 Inter;min-height:100px}
 .gcard span{padding:10px;border-radius:12px;background:#f1def0;color:#ab0032;font:600 13px Inter}
 .gcard:nth-child(4n+2) span,.gcard:nth-child(4n+3) span{background:#eaffa6}
 .gcard b{margin-left:auto;color:#7a1566;font-size:18px}
