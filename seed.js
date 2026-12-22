@@ -57,7 +57,7 @@ export function seedStructured(records,catalog,{today,stamp,offset}){
   return {data,date,status}
  }
  const byMod=new Map()
- records.forEach(h=>{const r=h.at(-1);if(r.category>=4&&r.category!==5&&r.category!==6&&r.category!==7&&r.category!==8&&r.category!==9&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13)(byMod.get(r.category+'.'+r.m)||byMod.set(r.category+'.'+r.m,[]).get(r.category+'.'+r.m)).push(h)})
+ records.forEach(h=>{const r=h.at(-1);if(r.category>=4&&r.category!==5&&r.category!==6&&r.category!==7&&r.category!==8&&r.category!==9&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14)(byMod.get(r.category+'.'+r.m)||byMod.set(r.category+'.'+r.m,[]).get(r.category+'.'+r.m)).push(h)})
  // 1. Enrich the existing story records with data.
  byMod.forEach((hs,key)=>{
   const [c,m]=key.split('.').map(Number),spec=specFor(c,m);if(!spec)return
@@ -75,7 +75,7 @@ export function seedStructured(records,catalog,{today,stamp,offset}){
   })
  })
  // 2. Add purpose-built records for every feature.
- catalog.forEach((mods,c)=>{if(c<4||c===5||c===6||c===7||c===8||c===9||c===10||c===11||c===12||c===13)return;mods.forEach((mod,m)=>{
+ catalog.forEach((mods,c)=>{if(c<4||c===5||c===6||c===7||c===8||c===9||c===10||c===11||c===12||c===13||c===14)return;mods.forEach((mod,m)=>{
   const spec=mod.spec;if(!spec||spec.kind==='report')return
   const reps=spec.kind==='money'?9:spec.seeds.length
   for(let j=0;j<reps;j++){
