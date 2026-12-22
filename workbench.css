@@ -545,3 +545,6 @@ html.dark .wtile.bad strong{-webkit-text-fill-color:#a30060}
 /* Every progress bar: one red-to-orange fill */
 .wbar u,.wbar.bad u,.wmeter u,.wmeter.warn u,.wmeter.bad u,.lx-meter i,.lx-track i{background:linear-gradient(90deg,#d90b0d,#fe5100)!important}
 html.dark .wbar u,html.dark .wmeter u,html.dark .lx-meter i,html.dark .lx-track i{filter:hue-rotate(180deg) invert(1)}
+.famPortrait{position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(2deg);height:84%;max-height:300px;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:22px;border:4px solid #ffd88a;box-shadow:0 22px 44px -14px #000a}
+.workspace .gbanner:has(.famPortrait){min-height:230px}
+@media(max-width:700px){.famPortrait{display:none}}

@@ -92,7 +92,7 @@ export function seedFood(records,{today,stamp,offset}){
  M(3,'al_rec','Suya recipe check',-3,'dish=Suya with yaji spice;allergens=Peanuts;checker=Kemi;stage=Checked',K)
  M(3,'al_alert','Suya on Thursday',2,'dish=Suya with yaji spice;who2=Tobi;allergen=Peanuts;stage=Open',K)
  M(3,'al_sub','Tobi: peanut swap',-150,'who=Tobi;allergen=Peanuts;swap=Pumpkin seeds;use=Suya spice',K)
- M(3,'al_plan','Tobi’s emergency plan',-120,'who=Tobi;plan=Give antihistamine for mild signs. If lips swell, breathing is hard or he is floppy use the adrenaline pen and call the emergency number.;approver=Dr Lim;approved='+rel(-120)+';review='+rel(240),D)
+ M(3,'al_plan','Tobi’s emergency plan',-120,'who=Tobi;plan=Give antihistamine for mild signs. If lips swell, breathing is hard or she is floppy use the adrenaline pen and call the emergency number.;approver=Dr Lim;approved='+rel(-120)+';review='+rel(240),D)
  M(3,'al_med','Tobi’s adrenaline pen',-120,'who=Tobi;medicine=Adrenaline auto-injector;dose=0.15 mg;where=Kitchen shelf and school bag;expiry='+rel(40)+';approver=Dr Lim',D)
  M(3,'al_coll','Nut-free favourites',-90,'collection=Nut-free favourites;allergen=Peanuts and tree nuts;dishes=Jollof rice~Moi moi~Pepper soup~Fried rice',K)
  M(3,'al_guide','Cooking for Tobi',-90,'guideline=Cooking for Tobi;steps=[x] Read labels~[x] Use clean utensils~[ ] Keep the pen nearby',K)

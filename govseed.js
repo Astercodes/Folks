@@ -121,7 +121,7 @@ export function seedGovernance(records,{today,stamp,offset}){
  const areas=['Vision and goals','Spiritual life','Financial','Marriage and relationship','Household','Health and wellbeing','Family projects']
  const fIdx=[1,2,3,4,5,6,7]
  ;[Y,Y-1].forEach((yr,k)=>areas.forEach((a,i)=>G(10,fIdx[i],a+' · '+yr,'',`${yr}-12-10`,'Complete',`area=${a};year=${yr};score=${Math.max(2,Math.min(5,(k?3:4)+((i+k)%3)-1))};wins=${k?'Steady progress':'Kitchen finished and pantry built'};challenges=${k?'The move':'Overbooked Saturdays'}`)))
- ;[['Kitchen finished under budget','Dami'],['Pantry volunteering every month','Amara'],['Tobi swam his first 400m','Tobi'],['Reunion for twenty-four relatives','Kemi']].forEach(([t,m])=>G(10,8,t,'',`${Y}-09-01`,'Complete',`year=${Y};member=${m};kind=Achievement`,m))
+ ;[['Kitchen finished under budget','Dami'],['Pantry volunteering every month','Amara'],['Tobi swam her first 400m','Tobi'],['Reunion for twenty-four relatives','Kemi']].forEach(([t,m])=>G(10,8,t,'',`${Y}-09-01`,'Complete',`year=${Y};member=${m};kind=Achievement`,m))
  ;[['Overbooked Saturdays','Challenge','Limit weekend commitments to two'],['Late bill payments','Lesson','Set reminders three days early'],['Council ran long','Improvement','Timebox each agenda item']].forEach(([t,k,a],i)=>G(10,9+i%2,t,'',`${Y}-10-15`,'Complete',`year=${Y};kind=${k};owner=Kemi;action=${a}`))
  ;[['Finish the education fund',1],['Hold four family retreats',2],['Complete the cookbook',3]].forEach(([t,r])=>G(10,11,t,'',`${Y+1}-03-31`,'Active',`year=${Y+1};rank=${r};owner=Kemi;dimension=Family`))
  // Conduct
