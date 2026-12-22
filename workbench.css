@@ -534,3 +534,12 @@ html.dark .wnet,html.dark .wstatement,html.dark .wvision>div,html.dark .widentit
 .lx-col .lx-card{min-width:0}
 #gcontent small,#gcontent em,#gcontent strong{overflow-wrap:break-word;word-break:normal}
 .wtile{min-width:0}.wtiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+/* dark mode touch-ups */
+html.dark .gbanner img{filter:drop-shadow(0 18px 30px #0007)}
+html.dark .wtile:after{opacity:.12}
+html.dark .wline i,html.dark .wbar i,html.dark .wbars i,html.dark .wtally i,html.dark .wchart i{filter:invert(1) hue-rotate(180deg)}
+html.dark .wcard>h4:before{filter:invert(1) hue-rotate(180deg)}
+.wline i,.wbar i,.wbars i{background:linear-gradient(90deg,#c5051c,#e8330a 60%,#ff7a1a)!important}
+html.dark #gcontent>h3{background:none;-webkit-text-fill-color:#2a0610;color:#2a0610}
+html.dark .wtile strong{background:none;-webkit-text-fill-color:#2a0610}
+html.dark .wtile.bad strong{-webkit-text-fill-color:#a30060}
