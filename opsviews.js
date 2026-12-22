@@ -323,7 +323,7 @@ V['o-automation']=(spec,rs,c)=>{
 }
 
 // ---------- 15 calendar ----------
-const COLORS={chores:'#b8f000',cleaning:'#6fcf97',laundry:'#56b4e9',groceries:'#f2a900',staff:'#9b5de5',waste:'#8a8f98',utilities:'#e8590c',appointments:'#d6007a',maintenance:'#b5651d',deliveries:'#0aa89e',other:'#4a0b40'}
+const COLORS={chores:'#ffb020',cleaning:'#6fcf97',laundry:'#56b4e9',groceries:'#f2a900',staff:'#9b5de5',waste:'#8a8f98',utilities:'#e8590c',appointments:'#d6007a',maintenance:'#b5651d',deliveries:'#0aa89e',other:'#71001e'}
 const calKind=r=>{const f=FM(r),e=d(r,'ecolor').toLowerCase();if(e&&COLORS[e])return e;if(/^o_(chore|rot|rt)/.test(f))return 'chores';if(/^o_(clean|cdone)/.test(f))return 'cleaning';if(/^o_(ld|linen|iron|dry|lcol)/.test(f))return 'laundry';if(/^o_(gtrip|gorder|gdel|gr)/.test(f))return 'groceries';if(/^o_(ssched|sf|sonb|soff|sren)/.test(f))return 'staff';if(/^o_ws/.test(f))return 'waste';if(/^o_(ua|urenew)/.test(f))return 'utilities';if(/^o_(book)/.test(f))return 'appointments';if(/^o_mt/.test(f))return 'maintenance';return 'other'}
 V['o-calendar']=(spec,rs,c)=>{
  const all=A(c),t=c.today,end=addDays(t,14),items=all.filter(r=>open(r)&&r.date&&r.date>=t&&r.date<=end&&/^o_(chore|rot|rt|clean|ld|linen|iron|dry|lcol|gtrip|gorder|gdel|ws|ua|urenew|book|mt|ev|sleave|soff|sren)/.test(FM(r))).sort((a,b)=>a.date.localeCompare(b.date)||(d(a,'time')||'').localeCompare(d(b,'time')||''))

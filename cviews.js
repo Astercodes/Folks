@@ -115,7 +115,7 @@ export const items=(c,f,t)=>allItems(c,f,t).filter(i=>!i.bg)
 const label=(it,c)=>it.show==='Busy only'&&!it.people.some(n=>sameN(n,c.viewer))&&!sameN(it.r.owner,c.viewer)&&!isParent(c)?'Busy':it.title
 const row=(it,c,cls)=>btn(it.r,`<time>${fd(it.x)}</time>${esc(label(it,c))}<em>${esc([it.s!==null?hm(it.s)+(it.e!==null?'–'+hm(it.e):''):'All day',it.who,it.kind,it.surf?'from '+['','','','','Property and Assets','Spiritual','Health','Food','','Household staff','Family Records','Safety and Security','Legal and Compliance','Family Projects','Extended Family','Hospitality','Travel and Mobility','Family Culture','Personal Care'][it.r.category]||'':'',it.prio!=='Ordinary'?it.prio:''].filter(Boolean).join(' · '))}</em>`,cls||(LV[it.prio]>=2?'warn':''))
 const evList=(its,c,n=8)=>its.length?`<div class="wagenda">${its.slice(0,n).map(i=>row(i,c)).join('')}</div>`:''
-const MEMBERCOL=['#6a1257','#7fb800','#3f8f12','#c0407f','#2a7fc0','#d98a00','#7a4cc0','#00897b']
+const MEMBERCOL=['#95083d','#7fb800','#3f8f12','#c0407f','#2a7fc0','#d98a00','#7a4cc0','#00897b']
 const colourOf=(c,n)=>MEMBERCOL[Math.max(0,names(c).findIndex(x=>sameN(x,n)))%MEMBERCOL.length]
 const dot=(c,n)=>`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colourOf(c,n)};margin-right:5px"></i>`
 const weekBoard=(its,c,t,days=7)=>`<div class="wboard">${Array.from({length:days},(_,i)=>addDays(t,i)).map(day=>`<div class="wcol"><h6>${fd(day)} <b>${its.filter(i=>i.x===day).length}</b></h6>${its.filter(i=>i.x===day).map(i=>btn(i.r,`${i.who?dot(c,i.who):''}${esc((i.s!==null?hm(i.s)+' ':'')+label(i,c))}`)).join('')||'<span class="wnote">Free</span>'}</div>`).join('')}</div>`

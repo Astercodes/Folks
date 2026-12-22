@@ -39,7 +39,7 @@ V['x-directory']=(s,rs,c)=>mod(0,c,(all,t)=>{const p=X(all,'dr_profile');return 
  +linksCard([link('Family tree',14,1),link('Family Records',10),link('Safety contacts',11)])},'Contact details are shared only within the household.')
 
 // ---------- 2 tree ----------
-const BR={Maternal:'#6a1257',Paternal:'#2f9e44',Household:'#b8f000','In-law':'#d6007a'}
+const BR={Maternal:'#95083d',Paternal:'#2f9e44',Household:'#ffb020','In-law':'#d6007a'}
 V['x-tree']=(s,rs,c)=>mod(1,c,(all,t)=>{const n=X(all,'tr_multi');return [[String(n.length),'People in the tree'],[String(n.filter(r=>d(r,'status')==='Deceased').length),'Remembered']]},(all,t)=>{
  const nodes=X(all,'tr_multi').map(r=>({r,name:r.title,parents:(d(r,'parents')||'').split(/\s*(?:&|,| and )\s*/).filter(Boolean),spouse:d(r,'spouse'),br:d(r,'branch')||'Household'}))
  c.people.forEach(p=>{if(!nodes.some(n=>same(n.name,p.name)))nodes.push({r:null,name:p.name,parents:[],spouse:'',br:'Household'})})
@@ -47,7 +47,7 @@ V['x-tree']=(s,rs,c)=>mod(1,c,(all,t)=>{const n=X(all,'tr_multi');return [[Strin
  for(let i=0;i<8;i++){nodes.forEach(n=>{if(n.parents.length){const ps=n.parents.map(p=>byName.get(p.toLowerCase())).filter(Boolean).map(p=>gen.get(p));if(ps.length&&ps.every(x=>x!==null))gen.set(n,Math.max(...ps)+1);else if(!ps.length)gen.set(n,0)}});nodes.forEach(n=>{const sp=byName.get((n.spouse||'').toLowerCase());if(sp&&gen.get(n)===0&&gen.get(sp)>0)gen.set(n,gen.get(sp))})}
  nodes.forEach(n=>{if(gen.get(n)===null)gen.set(n,0)})
  const maxg=Math.max(0,...gen.values()),label=['Founders and great-grandparents','Grandparents’ generation','Parents’ generation','Children and cousins','Next generation']
- const chip=n=>{const born=n.r?d(n.r,'born'):'',died=n.r?d(n.r,'died'):'',cls=`style="border-left:6px solid ${BR[n.br]||'#6a1257'}"`,inner=`<b>${esc(n.name)}</b>${n.spouse?`<span> · m. ${esc(n.spouse)}</span>`:''}<p>${esc([born?born.slice(0,4)+(died?'–'+died.slice(0,4):''):'',n.parents.length?'child of '+n.parents.join(' & '):''].filter(Boolean).join(' · '))}${n.r&&d(n.r,'status')==='Deceased'?' · remembered':''}</p>`
+ const chip=n=>{const born=n.r?d(n.r,'born'):'',died=n.r?d(n.r,'died'):'',cls=`style="border-left:6px solid ${BR[n.br]||'#95083d'}"`,inner=`<b>${esc(n.name)}</b>${n.spouse?`<span> · m. ${esc(n.spouse)}</span>`:''}<p>${esc([born?born.slice(0,4)+(died?'–'+died.slice(0,4):''):'',n.parents.length?'child of '+n.parents.join(' & '):''].filter(Boolean).join(' · '))}${n.r&&d(n.r,'status')==='Deceased'?' · remembered':''}</p>`
   return n.r?btn(n.r,inner,'').replace('<button','<button '+cls):`<button ${cls} data-act="go" data-id="0">${inner}</button>`}
  const rows=Array.from({length:maxg+1},(_,i)=>{const l=nodes.filter(n=>gen.get(n)===i);return l.length?`<div class="wcol" style="margin-bottom:10px"><h6>${esc(label[i]||'Generation '+(i+1))} <b>${l.length}</b></h6><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">${l.sort((a,b)=>(a.parents.join()+a.name).localeCompare(b.parents.join()+b.name)).map(chip).join('')}</div></div>`:''}).join('')
  const branches=[...new Set(nodes.map(n=>n.br))]
