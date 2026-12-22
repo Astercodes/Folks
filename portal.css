@@ -154,3 +154,9 @@ html.bigtext{font-size:118%}html.calm *,html.calm *:before,html.calm *:after{ani
 #governance .sgrid .scard label{margin:0;padding:0;gap:6px;font:600 12px Inter;color:#5a4458;text-transform:none;letter-spacing:0}
 #governance .sgrid .scard .stick{font:500 14px Inter;color:#2b0726}#governance .sgrid .scard select,#governance .sgrid .scard input:not([type=checkbox]){margin:0;font:14px Inter;color:#2b0726}
 #governance .sgrid .scard .gnote{font:12px/1.5 Inter;color:#7a6076;margin:0;padding:0}.scard .srow button{border-radius:999px}
+
+/* Directory link: quiet by default, highlighted only when it is the page in use */
+.dirLink{background:transparent;color:#2b0726;border:1px solid #eadde7;box-shadow:none;margin:14px 6px 0;padding:11px 14px}
+.dirLink:hover{background:#f4ecf3;outline:0}.dirLink:focus-visible{outline:2px solid #b8f000;outline-offset:2px}
+.dirLink em{background:#f0e4ee;color:#4a0b40}
+.dirLink[aria-current]{background:linear-gradient(110deg,#4a0b40,#6a1257);color:#fff;border-color:transparent}.dirLink[aria-current] em{background:#b8f000;color:#2e0429}

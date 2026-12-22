@@ -94,6 +94,7 @@ function enterArea(n,i=-1,mode='push'){
  expanded=mode==='initial'&&landing?-1:n
  if(drawer.open)drawer.close()
  sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
+ sidebar.querySelector('#dirLink')?.removeAttribute('aria-current')
  search.value=''
  filter()
  paint()
@@ -317,6 +318,7 @@ function showDirectory(){
  category=-1;section=-1
  document.title='Family directory · Cklan'
  sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
+ sidebar.querySelector('#dirLink')?.setAttribute('aria-current','page')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
  if(drawer.open)drawer.close()
  const list=familyPeople(),q=(panel.querySelector('#dq')?.value||'').toLowerCase()
@@ -372,6 +374,7 @@ function showSettings(){
  category=-1;section=-1
  document.title='Settings · Cklan'
  sidebar.querySelector('#setLink')?.setAttribute('aria-current','page')
+ sidebar.querySelector('#dirLink')?.removeAttribute('aria-current')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
  if(drawer.open)drawer.close()
  const st=vault.data.settings||{},n=familyPeople().length,rc=records.length
