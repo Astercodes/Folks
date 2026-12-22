@@ -372,48 +372,5 @@ const areas = [
       "Family memory albums"
     ],
     "description": "Ensuring that the family does not merely function but enjoys life together."
-  },
-  {
-    "title": "Family Legacy and Generational Continuity",
-    "features": [
-      "Family history",
-      "Ancestral records",
-      "Family heritage",
-      "Family name and identity",
-      "Family crest and symbols",
-      "Generational vision",
-      "Family legacy statements",
-      "Generational wealth planning",
-      "Succession planning",
-      "Knowledge transfer",
-      "Family wisdom repository",
-      "Letters to future generations",
-      "Family philanthropic legacy",
-      "Family archives",
-      "Intergenerational mentorship",
-      "Preservation of family testimonies"
-    ],
-    "description": "Building a family that transcends its founding generation."
-  },
-  {
-    "title": "Family Intelligence and Performance",
-    "features": [
-      "Family health dashboard",
-      "Annual family review",
-      "Financial performance indicators",
-      "Family goal achievement",
-      "Household operational efficiency",
-      "Relationship wellness trends",
-      "Spiritual commitments overview",
-      "Family time distribution",
-      "Project performance",
-      "Risk and vulnerability assessments",
-      "Upcoming obligations",
-      "Family resource utilisation",
-      "AI-generated family insights",
-      "Personalised recommendations",
-      "Family annual report"
-    ],
-    "description": "Providing insight into the overall state and progress of the family."
   }
 ]

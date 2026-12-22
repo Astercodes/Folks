@@ -16,9 +16,9 @@ const intro=(label,title,body='')=>`<small>${label}</small><h2>${title}</h2>${bo
 const split=(a,b,cls='')=>`<section class="split ${cls}"><div>${a}</div><div>${b}</div></section>`
 const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
-const routes=['how','intelligence','features','privacy','faq','story','philosophy','suite','cobridey','orchard','resources','faq','contact','feedback','partnerships','policy','terms','cookies']
+const routes=['how','features','privacy','faq','story','philosophy','suite','cobridey','orchard','resources','faq','contact','feedback','partnerships','policy','terms','cookies']
 let routeIndex=0
-$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore FOLKS</strong>${menu}</div>`+brief[14].slice(15,-2).map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
+$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore FOLKS</strong>${menu}</div>`+brief[14].slice(15,-2).filter(l=>l!=='FOLKS Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
  $('#dropdown').hidden=true
  $('nav').classList.remove('open')
@@ -56,7 +56,6 @@ const philosophy=chapter(4,'Our philosophy','dark')
 const focus=chapter(5,'Features & capabilities','sand')
 const seasons=split(artwork(9),intro('Every generation',brief[6][0],brief[6][1])+accordion(6),'seasons')
 const how=split(intro('How it works',brief[7][0],brief[7][3])+accordion(7)+cta('start','Create Your Family Space'),artwork(2),'sand')
-const intelligence=split(intro(brief[8][0],'Thoughtful intelligence for the <em>life you share.</em>',brief[8][3])+cta('intelligence','Discover FOLKS Intelligence'),`<div class="orb" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`,'dark')
 const privacy=`<section class="center">${intro('Privacy & security',brief[9][0],brief[9][3])}${cta('privacy','Learn About Privacy & Security')}</section>`
 const products=brief[10].join('\n').split('### ').slice(1).map(p=>p.split('**Discover')[0].trim().split('\n'))
 const suite=`<section class="sand suite">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([a,b],i)=>`<article>${artwork(10+i)}<h3>${a}</h3><p>${clean(b)}</p>${link(['cobridey','platform','orchard'][i],'Discover '+a+' ↗')}</article>`).join('')}</div>${cta('suite','Explore CLANOR GROUP')}</section>`
@@ -102,7 +101,6 @@ const landing=hero+
  readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
  split(intro('Every generation',brief[6][0],brief[6][1])+artwork(11),entries(pairs(6)),'journal sand')+
  readingGrid(7,'How it works')+
- split(intro(brief[8][0],clean(brief[8][1]),brief[8][3])+`<div class="orb" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`,entries(pairs(8)),'journal dark')+
  readingGrid(9,'Privacy & security')+
  `<section class="suite sand">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([name,title,...copy],i)=>`<article>${artwork(10+i)}<h3>${name}</h3><p><strong>${clean(title)}</strong></p><p>${copy.find(line=>line.startsWith(name))||copy[0]}</p></article>`).join('')}</div></section>
  <section class="reading answers">${intro('FAQs',brief[11][0],'Profiles are local to this browser. Shared accounts and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,i===11?'Select Get Started to create a profile on this device, then open the family portal.':a]))}</div></section>`
@@ -127,7 +125,6 @@ function render(){
  case 'platform':content=directory();break
  case 'topic':content=topic(topics[i]?i:0);break
  case 'how':content=how+faq;break
- case 'intelligence':content=intelligence+list('How it helps',pairs(8))+list('Family insights',[[areas[19].title,'<p>The planned platform will help families review patterns over time. The current portal shows governance progress and upcoming reminders.</p><ul>'+areas[19].features.map(s=>'<li>'+s+'</li>').join('')+'</ul>']]);break
  case 'story':content=split(intro('About FOLKS',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy+suite;break
  case 'suite':content=suite+fullness;break
  case 'privacy':content=privacyPage;break

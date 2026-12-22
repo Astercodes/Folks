@@ -69,7 +69,7 @@ const parents=c=>c.people.filter(p=>/parent|head/i.test(p.role))
 const isParent=c=>parents(c).some(p=>sameN(p.name,c.viewer))
 const NOT='EDEN organises legal affairs. It is not legal advice and does not register anything with an official authority. Check anything important with a qualified professional.'
 const PRIV='Legal records are confidential. Parents see household legal matters. Each person’s own will and similar documents are visible only to them.'
-const tiles3=(all,t,m,extra=[])=>{const mr=all.filter(r=>r.m===m);return tiles([[String(mr.length),'Records'],[String(mr.filter(r=>open(r)&&r.date&&r.date>=t&&diff(r.date,t)<=60).length),'Due in 60 days'],[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'],...extra])}
+const tiles3=(all,t,m,extra=[])=>{const mr=all.filter(r=>r.m===m);return tiles(extra&&extra.length?[[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'],...extra]:[[String(mr.length),'Records'],[String(mr.filter(r=>open(r)&&r.date&&r.date>=t&&diff(r.date,t)<=60).length),'Due in 60 days'],[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good']])}
 const attn=(all,t,m)=>sec('Needs attention',all.filter(r=>r.m===m&&att(r,t)).sort(byDate),t,6,'Nothing needs attention.')
 const docsOf=(all,m)=>all.filter(r=>r.m===m&&has(specOf(r),'lawyer'))
 const OBLF=['ma_oblig','im_report','tx_oblig','tx_income','tx_property','tx_invest','tx_estate','tx_gift','tx_hhemp','pr_stat','de_tax','de_pension','de_filing','es_tax','dl_register','dl_statutory','dl_contract','dl_licence','dl_regulatory','dl_tax','dl_immig']
@@ -89,7 +89,7 @@ V['l-wills']=(s,rs,c)=>mod(1,c,(all,t)=>{const w=X(all,'wt_will');return [[adult
  card('Wills by person',`<div class="wbvr">${adults(c).map(p=>{const w=X(all,'wt_will').find(r=>same(d(r,'who'),p.name));return `<div><span>${esc(p.name)}</span><b>${w?esc(stat(w,t)+(d(w,'executor')?' · executor '+d(w,'executor'):'')):'None visible'}</b></div>`}).join('')}</div>`)
  +sec('Wills and trusts',X(all,'wt_will','wt_trust','wt_deed'),t,6)+sec('Review reminders',upcoming(X(all,'wt_review'),t,365),t,4,'No reviews scheduled.')+sec('Executors and trustees',X(all,'wt_executor','wt_trustee'),t,6)
  +sec('Execution and verification',X(all,'wt_exec'),t,4)+sec('Trust assets and instructions',X(all,'wt_asset','wt_instr'),t,5)+sec('Amendment history',recent(X(all,'wt_amend')),t,4)
- +linksCard([link('Estate planning',12,10),link('Beneficiaries',12,9),link('Family History and Legacy',18),link('Family Finance',2)]))
+ +linksCard([link('Estate planning',12,10),link('Beneficiaries',12,9),link('Family Finance',2)]))
 V['l-poa']=(s,rs,c)=>mod(2,c,(all,t)=>[[String(docsOf(all,2).filter(r=>stat(r,t)!=='Expired'&&d(r,'stage')!=='Revoked').length),'In force'],[String(X(all,'pa_revoke').length),'Revoked']],(all,t)=>
  sec('Powers of attorney',X(all,'pa_gen','pa_fin','pa_health','pa_ltd'),t,8)+sec('Who can act, and for what',X(all,'pa_rep','pa_scope'),t,6)+sec('Effective and expiry dates',X(all,'pa_dates'),t,5)
  +sec('Consents and authorisations',X(all,'pa_consent'),t,4)+sec('Revocations',X(all,'pa_revoke'),t,3,'None revoked.')
@@ -146,7 +146,7 @@ V['l-estate']=(s,rs,c)=>mod(10,c,(all,t)=>{const ov=X(all,'es_overview')[0];retu
  return sec('Estate plans and overview',X(all,'es_plan','es_overview','es_struct'),t,5)+card('Administration progress',pg.length?`<div class="wbvr">${pg.map(r=>`<div><span>${esc(d(r,'estate'))}</span>${meter(num(d(r,'done')))}<b>${num(d(r,'done'))}% · ${esc(d(r,'next'))}</b></div>`).join('')}</div>`:empty('No estate in administration.'))
  +sec('Executors and probate',X(all,'es_admin','es_probate'),t,5)+sec('Inheritance and distribution',X(all,'es_inherit','es_dist','es_transfer'),t,6)+sec('Settlement obligations and tax',X(all,'es_settle','es_tax'),t,5)
  +sec('Outstanding tasks',X(all,'es_tasks'),t,4)+sec('Expenditure',X(all,'es_spend'),t,4)+sec('History',recent(X(all,'es_hist')),t,4)
- +linksCard([link('Family History and Legacy',18),link('Family Finance',2),link('Family Records',10,5)])})
+ +linksCard([link('Family Finance',2),link('Family Records',10,5)])})
 V['l-advisers']=(s,rs,c)=>mod(11,c,(all,t)=>{const fees=X(all,'ad_fee');return [[String(X(all,'ad_family','ad_estate','ad_immig','ad_tax','ad_property','ad_employ','ad_notary','ad_mediator').length),'Professionals'],[money(sum(fees.filter(r=>d(r,'stage')==='Paid'),r=>num(d(r,'amount')))),'Fees paid'],[String(upcoming(X(all,'ad_appt'),t,60).length),'Appointments coming up']]},(all,t)=>
  [['Family lawyers','ad_family'],['Estate planning','ad_estate'],['Immigration','ad_immig'],['Tax','ad_tax'],['Property','ad_property'],['Employment law','ad_employ'],['Notaries','ad_notary'],['Mediators','ad_mediator']].map(([l,k])=>sec(l,X(all,k),t,4,'None added.')).join('')
  +sec('Appointments',upcoming(X(all,'ad_appt'),t,180),t,5,'None scheduled.')+sec('Engagements and consultations',[...X(all,'ad_engage'),...recent(X(all,'ad_consult'))],t,6)+sec('Fees',X(all,'ad_fee'),t,5)+sec('Contact details and specialisations',X(all,'ad_contact','ad_special','ad_juris'),t,6)

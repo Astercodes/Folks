@@ -409,7 +409,7 @@ V['n-culture']=(spec,rs,c)=>{
  +card('Cultural ingredients',ol(X(all,'cu_ing'),r=>sb(r,sub(r,'ingredient','local','use','where')),6))
  +card('Food memories',ol(recent(mem),r=>sb(r,clip(d(r,'story'),80)+' · '+d(r,'people')),4))
  +card('Heritage archive',ol(X(all,'cu_arch'),r=>sb(r,sub(r,'title2','kind','where')),5))
- +linksCard('Connected modules',[link('Heritage and Legacy',18),link('Family Spiritual',5),link('Hospitality',15)])
+ +linksCard('Connected modules',[link('Family Spiritual',5),link('Hospitality',15)])
 }
 
 // ---------- 18 special occasions ----------
@@ -489,7 +489,7 @@ V['n-dashboard']=(spec,rs,c)=>{
  +card('Food waste',`<p>${wm.length} items wasted this month, about ${money(sum(wm,r=>num(d(r,'value'))))}.</p>`)
  +card('Suppliers',ol(X(all,...SPF).filter(r=>d(r,'preferred')==='Yes'),r=>sb(r,sub(r,'name','stype')),4))
  +card('Reports',`<p class="wnote">${all.length} records visible to ${esc(c.viewer)}. ${money(sum(ye,amt))} spent on food this year and ${w.length} waste entries.</p><div class="wreports">${[link('Expenditure reports',7,7),link('Waste reports',7,13),link('Meal plan history',7,0),link('Dashboard reports',7,19)].join('')}</div>`)
- +linksCard('Connected modules',[link('Household Operations',3),link('Family Finance',2),link('Health and Wellness',6),link('Calendar',8),link('Hospitality',15),link('Heritage and Legacy',18),link('Family Spiritual',5)])
+ +linksCard('Connected modules',[link('Household Operations',3),link('Family Finance',2),link('Health and Wellness',6),link('Calendar',8),link('Hospitality',15),link('Family Spiritual',5)])
  +`<div class="wnote"><a class="wlink" href="${ORCHARD}" target="_blank" rel="noopener">ORCHARD ↗</a> holds age-appropriate child nutrition and school meal plans. Children: ${esc(kids(c).join(', ')||'none')}.</div>`
  +note(SAFE)
 }

@@ -425,6 +425,7 @@ export function demoHousehold(catalog){
  const stamp=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const relative=days=>date(today.getFullYear(),today.getMonth(),today.getDate()+days)
  function add(category,m,title,notes,d,owner,extra={}){
+ if(!catalog[category])return
  const spec=catalog[category][m],time=Math.min(+d,+today)
  const r={category,m,title,notes,feature:spec.features[(m+d.getDate())%spec.features.length],time,date:stamp(d),files:[],owner:names[owner],access:category===1?'Private':'Can view',remind:false,status:'Complete',...extra}
   const history=[]
@@ -437,6 +438,7 @@ export function demoHousehold(catalog){
  const anchors=[/moving|move|maple|closing|deed|sofa|new house|conveyancer/i,/kitchen|cabinet|counter|appliance|oven|fitter|renovation/i,/pantry|books|library|bursary|shelf|education fund/i,/reunion|venue|guest|picnic|garden lunch/i,/recipe|cookbook|recording|jollof/i]
  const owners=[0,1,0,1,1,0,0,0,1,0,1,1,0,0,5,0,1,2,4,0]
  stories.forEach((group,c)=>{
+ if(!catalog[c])return
  if(c>3&&c!==5&&c!==6&&c!==7&&c!==8&&c!==9&&c!==10&&c!==11&&c!==12&&c!==13&&c!==14&&c!==15&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
  group.slice(0,catalog[c].length).forEach(([title,notes],m)=>{
  const anchor=anchors.findIndex(rx=>rx.test(title))

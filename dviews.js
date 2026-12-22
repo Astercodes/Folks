@@ -150,7 +150,7 @@ V['d-financial']=(spec,rs,c)=>{
  return docModule(5,spec,c,{extra:tiles([[String(X(all,'taxret').length),'Tax returns on file'],[money(sum(loans,r=>num(d(r,'amount')))),'Loans on record'],[String(ob.length),'Financial obligations'],[money(sum(X(all,'pension'),r=>num(d(r,'value')))),'Pension value on file']])
   +card('Tax records',ol(X(all,'taxret','taxclear').sort((a,b)=>(d(b,'taxyear')||'').localeCompare(d(a,'taxyear')||'')),r=>dr(r,t),5))
   +card('Obligations',ol(ob,r=>rb(r,sub(r,'who','obligation','freq')+' · '+money(d(r,'amount'))),5)),
-  links:[link('Family Finance',2),link('Legacy and Heritage',18)]})
+  links:[link('Family Finance',2)]})
 }
 V['d-insurance']=(spec,rs,c)=>{
  const all=A(c),t=c.today,pols=DOCS(all).filter(r=>r.m===6),prem=X(all,'premium'),clm=X(all,'claim').filter(open),ren=X(all,'insrenew').filter(open)
@@ -168,7 +168,7 @@ V['d-legal']=(spec,rs,c)=>{
  const adults=c.people.filter(p=>kind(p)==='adult'||kind(p)==='elder')
  const rows=adults.map(p=>{const has=k=>docs.some(r=>fm(r)===k&&same(nm(r),p.name));return {p,items:[['Will',has('will')],['Power of attorney',has('poa')],['Beneficiary designations',has('beneficiaryd')]],vis:sees(c,p)}})
  return docModule(7,spec,c,{extra:card('Estate readiness',`<div class="wbvr">${rows.map(x=>`<div><span>${esc(x.p.name)}</span><b>${x.vis?x.items.map(([l,h])=>(h?'✓ ':'✗ ')+l).join(' · '):'Private'}</b></div>`).join('')}</div><p class="wnote">Guardianship for the children: ${docs.some(r=>fm(r)==='guardianship')?'on file':'not yet on file'}.</p>`),
-  links:[link('Family Governance',0,0),link('Legacy and Heritage',18),link('Marriage',1)]})
+  links:[link('Family Governance',0,0),link('Marriage',1)]})
 }
 
 // ---------- 9 vault ----------

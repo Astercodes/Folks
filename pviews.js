@@ -77,7 +77,7 @@ const projects=(all,t)=>X(all,'pf_register').map(r=>{
  const forecast=d(r,'finish')?(delay?new Date(new Date(d(r,'finish')+'T12:00:00').getTime()+delay*864e5).toISOString().slice(0,10):d(r,'finish')):''
  return {r,n,stage:d(r,'stage'),cat:d(r,'category'),obj:d(r,'objective'),start:r.date,end:d(r,'finish'),ms,tk,rk,is,progress:d(r,'stage')==='Completed'?100:progress,approved,spent,committed,addl,lateMs,lateTk,delay,variance,forecast,
   openRk:rk.filter(x=>d(x,'stage')==='Open'||d(x,'stage')==='Mitigating'),openIs:is.filter(x=>d(x,'stage')!=='Resolved'),delayed:stat(r,t)==='Delayed'||lateMs.length>0}})
-const mod=(m,c,extraTiles,body)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);return tiles([[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'],...(extraTiles?extraTiles(all,t):[])])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(PRIV)}
+const mod=(m,c,extraTiles,body)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);const ex=extraTiles?extraTiles(all,t):[],at=[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'];return tiles(ex.length?[at,...ex]:[[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],at])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(PRIV)}
 const g=(all,t,title,forms,n=8,none)=>sec(title,X(all,...forms),t,n,none)
 const projLine=(p,c,money_)=>`<div><span>${esc(p.n)}</span>${meter(p.progress)}<b>${p.progress}%${money_?' · '+money(p.spent)+' of '+money(p.approved):''}${p.delayed?' · delayed':''}</b></div>`
 
@@ -119,7 +119,7 @@ V['j-education']=(s,rs,c)=>mod(5,c,(all,t)=>[[String(X(all,'ed_benef').filter(r=
 V['j-philanthropy']=(s,rs,c)=>mod(6,c,(all,t)=>[[money(sum(X(all,'ph_donate').filter(r=>d(r,'stage')==='Paid'),r=>num(d(r,'amount')))),'Given'],[String(sum(X(all,'ph_impact'),r=>num(d(r,'people')))),'People reached']],(all,t)=>
  catHead(6,'Philanthropy',[],c)+g(all,t,'Initiatives',['ph_charity','ph_community','ph_human','ph_ministry','ph_outreach','ph_health','ph_poverty','ph_foundation'],8)+g(all,t,'Beneficiaries',['ph_benef'],5)+g(all,t,'Donations',['ph_donate'],6)
  +g(all,t,'Volunteers',['ph_volunteer'],4)+g(all,t,'Impact',['ph_impact'],4)+g(all,t,'Continuity',['ph_sustain'],3)
- +linksCard([link('Spiritual Administration',5),link('Family Finance',2),link('Legacy',18)]))
+ +linksCard([link('Spiritual Administration',5),link('Family Finance',2)]))
 
 // ---------- 8 planning ----------
 const PROFILE=[['Name and description','pi_name'],['Category','pi_category'],['Purpose','pi_purpose'],['Objectives','pi_objectives'],['Scope','pi_scope'],['Deliverables','pi_deliver'],['Success criteria','pi_success'],['Sponsor','pi_sponsor'],['Leader','pi_leader'],['Team','pi_team'],['External stakeholders','pi_external'],['Estimated budget','pi_budget'],['Resources','pi_resources'],['Dates','pi_dates'],['Priority','pi_priority'],['Approval','pi_approval']]
@@ -209,7 +209,7 @@ V['j-strategy']=(s,rs,c)=>mod(16,c,(all,t)=>[[String(X(all,'st_objective').lengt
  return g(all,t,'Family vision and mission',['st_vision'],3)+card('Objectives and the projects behind them',ob.length?`<div class="wbvr">${ob.map(o=>{const lp=ps.filter(p=>same(p.obj,d(o,'objective')));const pr=lp.length?avg(lp.map(p=>p.progress)):num(d(o,'progress'));return `<div><span>${esc(d(o,'objective'))}</span>${meter(pr)}<b>${pr}% · ${lp.length} project${lp.length===1?'':'s'} · ${esc(d(o,'stage'))}</b></div>`}).join('')}</div>`:empty('No objectives yet.'))
  +card('Projects not linked to an objective',orphans.length?`<div class="wbvr">${orphans.map(p=>`<div><span>${esc(p.n)}</span><b>Objective: ${esc(p.obj||'none')}</b></div>`).join('')}</div>`:empty('Every project supports an objective.'))
  +g(all,t,'Annual and multi-year initiatives',['st_annual','st_multi'],6)+g(all,t,'Generational, wealth, capacity and legacy',['st_gen','st_wealth','st_capacity','st_legacy'],8)+g(all,t,'Priorities and dependencies',['st_priority','st_depend'],6)+g(all,t,'Progress and reviews',['st_progress','st_review'],6)
- +linksCard([link('Family Governance',0),link('Legacy',18),link('Project portfolio',13,0)])})
+ +linksCard([link('Family Governance',0),link('Project portfolio',13,0)])})
 
 // ---------- 18 dashboard ----------
 V['j-dashboard']=(s,rs,c)=>{const all=A(c),t=c.today,ps=projects(all,t),isP=isParent(c),by=k=>ps.filter(p=>p.stage===k),act=ps.filter(p=>['Active','Proposed'].includes(p.stage))
@@ -227,7 +227,7 @@ V['j-dashboard']=(s,rs,c)=>{const all=A(c),t=c.today,ps=projects(all,t),isP=isPa
  +card('Projected completion dates',`<div class="wbvr">${ps.filter(p=>p.forecast&&p.stage!=='Completed').map(p=>`<div><span>${esc(p.n)}</span><b>${fd(p.forecast)}</b></div>`).join('')}</div>`)
  +card('Strategic initiative achievement',ob.length?`<div class="wbvr">${ob.map(o=>`<div><span>${esc(d(o,'objective'))}</span>${meter(num(d(o,'progress')))}<b>${num(d(o,'progress'))}% · ${esc(d(o,'stage'))}</b></div>`).join('')}</div>`:empty('No objectives.'))
  +card('Completed project outcomes',done.length?`<div class="wbvr">${done.map(p=>`<div><span>${esc(p.n)}</span><b>${esc(X(all,'pm_post').find(r=>same(d(r,'project'),p.n))?d(X(all,'pm_post').find(r=>same(d(r,'project'),p.n)),'what'):'Outcome not yet recorded')}</b></div>`).join('')}</div>`:empty('None completed yet.'))
- +linksCard([link('Family Governance',0),link('Family Finance',2),link('Calendar',8),link('Family Human Resources',9),link('Family Records',10),link('Legal',12),link('Property and Asset Management',4),link('Safety',11),link('Legacy',18),link('Spiritual',5),link('ORCHARD',0)])+privacyNote(PRIV)}
+ +linksCard([link('Family Governance',0),link('Family Finance',2),link('Calendar',8),link('Family Human Resources',9),link('Family Records',10),link('Legal',12),link('Property and Asset Management',4),link('Safety',11),link('Spiritual',5),link('ORCHARD',0)])+privacyNote(PRIV)}
 
 const prevModule=hooks.module
 hooks.module=(spec,rs,c)=>spec.cat===13?`<div class="wb">${(V[spec.view]||(()=>''))(spec,rs,c)}</div>`:prevModule(spec,rs,c)

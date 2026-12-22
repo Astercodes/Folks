@@ -28,7 +28,7 @@ const K2C={'Dining':'Food and beverage','Gift purchase':'Gift','Social expenditu
 const catOf=r=>K2C[specOf(r).o.fkind]||specOf(r).o.fkind
 const paid=(all,mo)=>X(all,...PAYF).filter(r=>d(r,'stage')==='Paid'&&(!mo||monthOf(r)===mo))
 const PRIV='Guest preferences marked sensitive (allergies, diet, accessibility, religion) are kept only with the guest’s agreement and shown to parents only. Spending is visible to parents.'
-const mod=(m,c,extra,body,priv=PRIV)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);return tiles([[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'],...(extra?extra(all,t):[])])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(priv)}
+const mod=(m,c,extra,body,priv=PRIV)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);const ex=extra?extra(all,t):[],at=[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'];return tiles(ex.length?[at,...ex]:[[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],at])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(priv)}
 const progress=(r)=>{const s=steps(d(r,'steps')||'');return s.length?pct(s.filter(x=>x.done).length,s.length):0}
 const VIS=['vs_register','vs_scheduled']
 const CEL=['cb_birthday','cb_anniv','cb_naming','cb_grad','cb_prof','cb_relig','cb_holiday','cb_milestone','cb_cultural','cb_retire']
@@ -120,7 +120,7 @@ V['q-preferences']=(s,rs,c)=>mod(11,c,(all,t)=>{const p=X(all,'gp_food','gp_diet
 V['q-celebrations']=(s,rs,c)=>mod(12,c,(all,t)=>[[String(upcoming(X(all,...CEL),t,90).length),'Celebrations in 90 days']],(all,t)=>
  sec('Coming up',upcoming(X(all,...CEL),t,365),t,10,'Nothing planned.')+card('Planning checklists',(()=>{const l=X(all,'cb_checklist');return l.length?`<div class="wbvr">${l.map(r=>`<div><span>${esc(r.title)}</span>${meter(progress(r))}<b>${progress(r)}%</b></div>`).join('')}</div>`:empty('No checklists.')})())
  +g(all,t,'Traditions',['cb_tradition'],6)+g(all,t,'Gifts and invitations',['cb_giftinv'],5)+(isParent(c)?g(all,t,'Budgets',['cb_budget'],5):'')+g(all,t,'Memories and archives',['cb_memories'],5)+sec('Past celebrations',X(all,...CEL).filter(r=>d(r,'stage')==='Held').sort((a,b)=>b.date.localeCompare(a.date)),t,5)
- +linksCard([link('Calendar',8),link('Extended family events',14,8),link('Family History and Legacy',18),link('Gifts',15,6)]))
+ +linksCard([link('Calendar',8),link('Extended family events',14,8),link('Gifts',15,6)]))
 
 // 14 volunteer
 V['q-volunteer']=(s,rs,c)=>mod(13,c,(all,t)=>[[String(sum(X(all,'vl_hours'),r=>num(d(r,'hours')))),'Hours given'],[String(upcoming(X(all,...VOL),t,60).length),'Sessions in 60 days']],(all,t)=>{const hrs=X(all,'vl_hours'),goals=X(all,'vl_goals')

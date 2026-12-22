@@ -14,6 +14,7 @@ import './lviews.js'
 import './pviews.js'
 import './xviews.js'
 import './qviews.js'
+import {workspace} from './lens.js'
 import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS} from './govdefs.js'
 const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
@@ -182,8 +183,11 @@ function show(i){
 function featureSections(i,m){
  if(['dashboard','m-dashboard','f-dashboard'].includes(m.spec.view))return `<div class="gtitle"><h4>Recent activity</h4></div>${rows(visibleRecords().sort((a,b)=>b.time-a.time).slice(0,12))}`
  const recs=visibleRecords().filter(r=>r.m===i)
+ const t=day(0),cx=ctx()
+ const deps={status:r=>{const sp=specOf(r);return sp?hooks.status(sp,r,t):null},meta:r=>{const sp=specOf(r);return sp?metaLine(sp,r,t):(r.owner||'')},acts:r=>{const sp=specOf(r);const ac=sp?actionsFor(sp,r,t,cx).filter(a=>editable(r)||a.any):[];return ac.length?`<div class="gqs">${ac.map(a=>`<button class="gq ${a.tone||''}" data-act="quick" data-id="${r.id}" data-q="${safe(a.a)}">${safe(a.label)}</button>`).join('')}</div>`:''}}
  return `<div class="gtitle"><h4>Feature workspaces</h4><small>${m.features.length} features</small></div>`+m.features.map((f,k)=>{const a=recs.filter(r=>r.feature===f).sort((x,y)=>y.time-x.time)
-  return `<details class="wfeat" ${a.length?'open':''}><summary><span>${num(k+1)}</span><strong>${f}</strong><small>${a.length} ${a.length===1?'record':'records'}</small>${role==='Admin'||category===1?`<button class="gq go" data-act="new" data-id="${k}">＋ Add</button>`:''}</summary>${a.length?rows(a):'<p class="wnote">Nothing recorded yet.</p>'}</details>`}).join('')
+  const L=workspace({spec:govFeatureSpec(i,f,category),recs:a,t,deps})
+  return `<details class="wfeat lx lx-${L.kind}" ${a.length?'open':''}><summary><i class="lx-ic">${L.svg}</i><span>${num(k+1)}</span><strong>${f}</strong><small>${L.head||''}</small>${role==='Admin'||category===1?`<button class="gq go" data-act="new" data-id="${k}">＋ ${L.add}</button>`:''}</summary><div class="lx-body">${L.body}</div></details>`}).join('')
 }
 function back(){return '<button class="gback" data-act="back">← Category overview</button>'}
 function record(id,featureIndex=0){
@@ -473,7 +477,7 @@ sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
 <label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
 <a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
-<div class="railTitle">Categories <span>20</span></div>
+<div class="railTitle">Categories <span>${areas.length}</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>`
 dirCount()
 const search=sidebar.querySelector('input')

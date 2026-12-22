@@ -24,7 +24,7 @@ const PRIV='Support, welfare and family-concern details are visible to parents o
 const SUP=['fs_regular','fs_allow','fs_edu','fs_med','fs_housing','fs_emerg','fs_biz','fs_contrib','el_allow','wf_contrib','em_fin']
 const monthOf=r=>(r.date||'').slice(0,7)
 const paidIn=(all,t)=>sum(X(all,...SUP).filter(r=>d(r,'stage')==='Paid'&&monthOf(r)===t.slice(0,7)),r=>num(d(r,'amount')))
-const mod=(m,c,extra,body,priv=PRIV)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);return tiles([[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'],...(extra?extra(all,t):[])])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(priv)}
+const mod=(m,c,extra,body,priv=PRIV)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m);const ex=extra?extra(all,t):[],at=[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'];return tiles(ex.length?[at,...ex]:[[String(mr.length),'Records'],[String(upcoming(mr,t,60).length),'Due in 60 days'],at])+sec('Needs attention',mr.filter(r=>att(r,t)).sort(byDate),t,6,'Nothing needs attention.')+body(all,t)+privacyNote(priv)}
 const person=r=>d(r,'person')||r.title
 
 // ---------- 1 directory ----------
@@ -36,7 +36,7 @@ V['x-directory']=(s,rs,c)=>mod(0,c,(all,t)=>{const p=X(all,'dr_profile');return 
  +sec('Birthdays and anniversaries',upcoming(X(all,'dr_dates'),t,90),t,6,'No dates in the next 90 days.')
  +g(all,t,'Emergency contacts',['dr_emerg'],6)+g(all,t,'Grandparents and elders',['dr_grand'],5)+g(all,t,'Uncles, aunts and cousins',['dr_kin'],6)+g(all,t,'In-laws',['dr_inlaw'],5)+g(all,t,'Branches',['dr_branch'],4)+g(all,t,'Occupations',['dr_occ'],6)+g(all,t,'Contact details',['dr_contact'],6)
  +g(all,t,'Custom relationship classifications',['dr_class'],5)+note('Relatives are added with their agreement, and each can ask for their details to be changed or removed.')
- +linksCard([link('Family tree',14,1),link('Family Records',10),link('Safety contacts',11),link('Family History and Legacy',18)])},'Contact details are shared only within the household.')
+ +linksCard([link('Family tree',14,1),link('Family Records',10),link('Safety contacts',11)])},'Contact details are shared only within the household.')
 
 // ---------- 2 tree ----------
 const BR={Maternal:'#6a1257',Paternal:'#2f9e44',Household:'#b8f000','In-law':'#d6007a'}
@@ -55,7 +55,7 @@ V['x-tree']=(s,rs,c)=>mod(1,c,(all,t)=>{const n=X(all,'tr_multi');return [[Strin
  +card('Branches',branches.map(b=>`<details><summary>${esc(b)} branch · ${nodes.filter(n=>n.br===b).length} people</summary><p class="wnote">${esc(nodes.filter(n=>n.br===b).map(n=>n.name).join(', '))}</p></details>`).join(''))
  +sec('Relationships',X(all,'tr_rel','tr_map'),t,8)+g(all,t,'Pending tree updates',['tr_update'],6)+g(all,t,'Deceased family members',['tr_deceased'],6)+g(all,t,'Ancestors and lineage',['tr_ancestor','tr_lineage','tr_branch'],8)
  +g(all,t,'Family history',['tr_history'],4)+g(all,t,'Photographs and documents',['tr_media'],5)+g(all,t,'Sharing and export',['tr_share','tr_tree'],5)
- +linksCard([link('Directory',14,0),link('Family History and Legacy',18),link('Family Records',10)])},'Living relatives appear in the tree only with their agreement. Historical records are shared with Family History and Legacy.')
+ +linksCard([link('Directory',14,0),link('Family Records',10)])},'Living relatives appear in the tree only with their agreement. Historical records are shared with Family History and Legacy.')
 
 // ---------- 3 commitments ----------
 const CMF=['cm_ind','cm_coll','cm_recur','cm_fin','cm_nonfin','cm_parents','cm_sib','cm_edu','cm_health','cm_event','cm_house']
@@ -101,7 +101,7 @@ V['x-reunions']=(s,rs,c)=>mod(6,c,(all,t)=>{const e=X(all,...REVT);return [[Stri
  return sec('Next gatherings',ev,t,6,'Nothing planned.')+card('Attendance',`<div class="wbvr">${['Confirmed','Invited','Declined'].map(k=>`<div><span>${k}</span><b>${sum(inv.filter(r=>d(r,'stage')===k),r=>num(d(r,'guests')))} guests</b></div>`).join('')}</div>`)
  +(isP?card('Event money',`<div class="wbvr"><div><span>Contributions</span><b>${money(sum(X(all,'ru_budget').filter(r=>d(r,'stage')==='Paid'),r=>num(d(r,'amount'))))}</b></div><div><span>Spent</span><b>${money(sum(X(all,'ru_report').filter(r=>d(r,'stage')==='Paid'),r=>num(d(r,'amount'))))}</b></div></div>`):'')
  +g(all,t,'Planning committee',['ru_committee'],6)+g(all,t,'Invitations',['ru_invite'],6)+g(all,t,'Venue and accommodation',['ru_venue'],5)+g(all,t,'Transport',['ru_transport'],5)+g(all,t,'Activity schedule',['ru_activity'],6)+g(all,t,'Who does what',['ru_resp'],6)+g(all,t,'Photographs and memories',['ru_photos'],4)+(isP?g(all,t,'Contributions and expenditure',['ru_budget','ru_report'],8):'')
- +linksCard([link('Calendar',8),link('Hospitality',15),link('Family Finance',2),link('Travel',16),link('Family History and Legacy',18)])},'Contribution amounts are visible to parents.')
+ +linksCard([link('Calendar',8),link('Hospitality',15),link('Family Finance',2),link('Travel',16)])},'Contribution amounts are visible to parents.')
 
 // ---------- 8 meetings ----------
 V['x-meetings']=(s,rs,c)=>mod(7,c,(all,t)=>[[String(upcoming(X(all,'mt_sched'),t,90).length),'Meetings scheduled'],[String(X(all,'mt_action').filter(open).length),'Actions open'],[String(X(all,'mt_outstanding').filter(open).length),'Matters outstanding']],(all,t)=>{const next=upcoming(X(all,'mt_sched'),t,200)[0],ag=next?X(all,'mt_agenda').find(r=>same(d(r,'meeting'),d(next,'topic'))||same(d(r,'meeting'),next.title)):null
@@ -115,7 +115,7 @@ const EVF=['ev_birth','ev_anniv','ev_wedding','ev_naming','ev_grad','ev_prof','e
 V['x-events']=(s,rs,c)=>mod(8,c,(all,t)=>[[String(upcoming(X(all,...EVF,'dr_dates'),t,30).length),'In the next 30 days'],[String(X(all,'ev_gift').filter(r=>d(r,'stage')==='Planned').length),'Gifts to sort']],(all,t)=>{const up=upcoming(X(all,...EVF,'dr_dates'),t,365),months=[...new Set(up.map(r=>r.date.slice(0,7)))].sort()
  return card('Coming up',months.length?months.slice(0,6).map(m=>`<h6>${new Date(m+'-15T12:00:00').toLocaleDateString('en',{month:'long',year:'numeric'})}</h6>${ol(up.filter(r=>r.date.startsWith(m)),t,8)}`).join(''):empty('Nothing coming up.'))
  +g(all,t,'Gifts and contributions',['ev_gift'],6)+g(all,t,'Attendance and travel',['ev_attend'],6)+g(all,t,'Reminders',['ev_remind'],4)+g(all,t,'Funerals and memorials',['ev_funeral'],4)+g(all,t,'Weddings, births and graduations',['ev_wedding','ev_naming','ev_grad'],6)+g(all,t,'Achievements, milestones and ceremonies',['ev_prof','ev_relig','ev_retire','ev_cultural'],6)
- +linksCard([link('Calendar',8),link('Spiritual',5),link('Family History and Legacy',18)])})
+ +linksCard([link('Calendar',8),link('Spiritual',5)])})
 
 // ---------- 10 emergency ----------
 V['x-emergency']=(s,rs,c)=>mod(9,c,(all,t)=>{const o=X(all,'em_request','em_medical','em_bereave').filter(r=>d(r,'stage')!=='Resolved');return [[String(o.length),'Open requests',o.length?'warn':'good'],[String(X(all,'em_network').length),'In the network']]},(all,t)=>{const fr=X(all,'em_fundraise')
@@ -138,7 +138,7 @@ V['x-generations']=(s,rs,c)=>mod(11,c,(all,t)=>[[String(upcoming(X(all,'ig_activ
  +card('Relationship goals',goals.length?`<div class="wbvr">${goals.map(r=>`<div><span>${esc(r.title)}</span>${meter(num(d(r,'progress')))}<b>${num(d(r,'progress'))}%</b></div>`).join('')}</div>`:empty('No goals yet.'))
  +g(all,t,'Knowledge, culture and stories',['ig_share','ig_culture'],6)+g(all,t,'Communication across generations',['ig_comm'],4)
  +card('Children and ORCHARD',`<p class="wnote">A child’s own mentorship and development stays in ORCHARD. Activities here are the family’s shared ones.</p><p><a class="wlink" href="https://orchard-iota-blue.vercel.app" target="_blank" rel="noopener">Open ORCHARD ↗</a></p>`)
- +linksCard([link('Family History and Legacy',18),link('Culture and Heritage',17),link('Spiritual',5)])})
+ +linksCard([link('Culture and Heritage',17),link('Spiritual',5)])})
 
 // ---------- 13 communication ----------
 V['x-communication']=(s,rs,c)=>mod(12,c,(all,t)=>[[String(upcoming(X(all,'co_checkin'),t,30).length),'Check-ins in 30 days'],[String(X(all,'co_announce','co_update').length),'Announcements']],(all,t)=>
@@ -166,7 +166,7 @@ V['x-dashboard']=(s,rs,c)=>{const all=A(c),t=c.today,isP=isParent(c),rel=X(all,'
  +card('Ongoing development initiatives',`<p>${X(all,...DV).filter(r=>d(r,'stage')==='In progress').length} in progress</p>`)
  +card('Assigned responsibilities',`<div class="wbvr">${c.people.map(p=>{const o=[...cm,...X(all,'mt_action','ru_resp','em_resp').filter(open)].filter(r=>same(d(r,'who')||d(r,'owner'),p.name));return o.length?`<div><span>${esc(p.name)}</span><b>${o.length} open</b></div>`:''}).join('')}</div>`)
  +sec('Upcoming intergenerational activities',upcoming(X(all,'ig_activity','ig_story','ig_visit','ig_bond'),t,60),t,5,'None planned.')
- +linksCard([link('Family Governance',0),link('Family Finance',2),link('Spiritual',5),link('Health',6),link('Calendar',8),link('Records',10),link('Safety',11),link('Legal',12),link('Projects',13),link('Legacy',18),link('ORCHARD',0)])+privacyNote(PRIV)}
+ +linksCard([link('Family Governance',0),link('Family Finance',2),link('Spiritual',5),link('Health',6),link('Calendar',8),link('Records',10),link('Safety',11),link('Legal',12),link('Projects',13),link('ORCHARD',0)])+privacyNote(PRIV)}
 
 const prevModule=hooks.module
 hooks.module=(spec,rs,c)=>spec.cat===14?`<div class="wb">${(V[spec.view]||(()=>''))(spec,rs,c)}</div>`:prevModule(spec,rs,c)

@@ -319,43 +319,6 @@ const raw=[
 'entry; dl=Date; sum=budget; f=occasion:Occasion,budget:Budget:money,guests:Guests:number,tasks:Tasks:checklist; s=Amara’s birthday|Anniversary dinner|Cookbook launch',
 'entry; dl=Date; grp=album; sum=photos; f=album:Album,people:People,photos:Photos:number,caption:Caption; s=Reunion 2026|Kitchen build diary|Grandma’s recipes'
 ],
-// 19 Legacy
-[
-'entry; dl=Year; grp=era; f=era:Era,people:People,source:Source; s=The move to Maple Street|Grandpa’s early years|How Kemi and Dami met',
-'entry; dl=Born; grp=generation; f=name:Name,born:Born,died:Died,place:Place,source:Source,generation:Generation; s=Grandpa Femi Adeyemi|Grandma Sade Adeyemi|Great-grandmother Folake',
-'entry; dl=Date; grp=type; f=item:Item,type:Type:Recipe/Song/Place/Proverb/Object,story:Story:textarea; s=Grandma’s jollof recipe|Yoruba lullaby|The family farm',
-'entry; f=meaning:Meaning,origin:Origin,motto:Motto; s=Adeyemi: the crown suits the child|Our family motto',
-'entry; f=symbol:Symbol,meaning:Meaning; s=The oak and the palm|Our family colours|The crest sketch',
-'entry; dl=Review date; grp=horizon; f=horizon:Horizon:10 years/25 years/50 years,vision:Vision:textarea; s=Our 25-year vision|Education for every child|A home that welcomes',
-'entry; dl=Date; f=author:Author:member,audience:Audience,statement:Statement:textarea; s=What we want to be remembered for|Our promise to the next generation',
-'goal; unit=$; s=Education legacy fund|Property for the next generation|Family giving fund',
-'entry; dl=Target date; grp=readiness; f=role:Role,successor:Successor,readiness:Readiness:Not ready/In training/Ready,training:Plan; s=Family treasurer|Keeper of the recipes|Home steward',
-'entry; dl=Planned date; grp=state; f=topic:Topic,from:From:member,to:To:member,format:Format:Recording/Writing/Apprenticeship,state:State:Planned/In progress/Done; s=Grandma’s recipes|Budgeting skills|Gardening know-how',
-'entry; dl=Date; grp=author; f=author:Author,theme:Theme,wisdom:Wisdom:textarea; s=On patience|On generosity|On work',
-'entry; dl=Open on; v=letters; grp=to; f=to:To,occasion:Occasion,sealed:Sealed:Yes/No; s=Letter to Amara at 18|Letter to Tobi at 18|Letter to grandchildren',
-'entry; dl=Date; sum=amount; grp=cause; f=cause:Cause,amount:Amount:money,pledge:Pledge:One-off/Annual/Monthly; s=Pantry endowment|Scholarship fund|Church building',
-'entry; dl=Added; grp=medium; f=item:Item,medium:Format:Photo/Video/Audio/Document/Object,location:Location,digitised:Digitised:Yes/No/Partly; s=Grandma’s recipe cards|Wedding photo album|Grandpa’s camera',
-'entry; dl=Next session; grp=mentor; f=mentor:Mentor:member,mentee:Mentee:member,topic:Topic,frequency:Frequency; s=Grandma and Amara: recipes|Femi and Tobi: music|Dami and Kemi: finances',
-'entry; dl=Recorded; grp=speaker; f=speaker:Speaker,topic:Topic,recorded:Recorded:Yes/No; s=Grandma’s testimony|Auntie Bisi’s testimony|Dami’s testimony'
-],
-// 20 Intelligence
-[
-'report; v=i-health; s=Health overview',
-'report; v=i-review; s=Annual review',
-'report; v=i-finance; s=Financial indicators',
-'report; v=i-goals; s=Goal achievement',
-'report; v=i-ops; s=Operational efficiency',
-'report; v=i-relationship; s=Relationship wellness',
-'report; v=i-spiritual; s=Spiritual overview',
-'report; v=i-time; s=Time distribution',
-'report; v=i-projects; s=Project performance',
-'report; v=i-risk; s=Risk assessment',
-'report; v=i-obligations; s=Upcoming obligations',
-'report; v=i-resources; s=Resource utilisation',
-'report; v=i-insights; s=Insights',
-'report; v=i-recs; s=Recommendations',
-'report; v=i-annual; s=Annual report'
-]
 ]
 const cache=new Map()
 export function specFor(category,m){

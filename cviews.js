@@ -201,7 +201,7 @@ V['c-special']=(spec,rs,c)=>{
  +card('Guests',ol(X(all,'gl'),r=>rb(r,sub(r,'occasion','guest','rsvp')),6))
  +card('Preparation reminders',ol(X(all,'pr').filter(open).sort(byDate),r=>rb(r,sub(r,'occasion','who','task')),5))
  +card('History of celebrations',ol(recent(X(all,'hs')),r=>rb(r,sub(r,'occasion')+' · '+d(r,'guests')+' guests · '+clip(d(r,'highlights'),50)),4))
- +linksCard('Connected modules',[link('Hospitality',15),link('Food and Nutrition',7,17),link('Heritage and Legacy',18)])
+ +linksCard('Connected modules',[link('Hospitality',15),link('Food and Nutrition',7,17)])
 }
 
 // ---------- 4 school ----------
