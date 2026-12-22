@@ -93,6 +93,7 @@ function enterArea(n,i=-1,mode='push'){
  section=i
  expanded=mode==='initial'&&landing?-1:n
  if(drawer.open)drawer.close()
+ sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
  search.value=''
  filter()
  paint()
@@ -315,6 +316,7 @@ const fmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'lo
 function showDirectory(){
  category=-1;section=-1
  document.title='Family directory · Cklan'
+ sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
  if(drawer.open)drawer.close()
  const list=familyPeople(),q=(panel.querySelector('#dq')?.value||'').toLowerCase()
@@ -369,6 +371,7 @@ function applySettings(){
 function showSettings(){
  category=-1;section=-1
  document.title='Settings · Cklan'
+ sidebar.querySelector('#setLink')?.setAttribute('aria-current','page')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
  if(drawer.open)drawer.close()
  const st=vault.data.settings||{},n=familyPeople().length,rc=records.length
@@ -521,9 +524,9 @@ sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
 <label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
 <a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
-<a class="dirLink setLink" href="#settings" id="setLink"><span aria-hidden="true">⚙</span><b>Settings</b></a>
 <div class="railTitle">Categories <span>${areas.length}</span></div>
-<div class="rail" role="navigation" aria-label="Family administration"></div>`
+<div class="rail" role="navigation" aria-label="Family administration"></div>
+<div class="sbFoot"><a href="#settings" id="setLink"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Settings</b><span>Household, reminders, privacy</span></a></div>`
 dirCount()
 const search=sidebar.querySelector('input')
 const rail=sidebar.querySelector('.rail')
