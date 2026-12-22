@@ -25,7 +25,13 @@ const progress=r=>{const s=steps(d(r,'steps')||'');return s.length?pct(s.filter(
 const initials=n=>String(n||'?').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
 const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return h}
 const av=n=>`<i class="lx-av" style="--h:${hue(n)}">${esc(initials(n))}</i>`
-const mod=(m,c,extra,body,priv)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m),ex=extra?extra(all,t):[],at=[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'];return tiles(ex.length?[at,...ex]:[[String(mr.length),'Records'],at])+body(all,t)+(priv?privacyNote(priv):'')}
+const MIME={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'}
+const mimeOf=f=>MIME[(f.name.split('.').pop()||'').toLowerCase()]||''
+const uri=f=>`data:${mimeOf(f)};base64,${f.bytes}`
+const cover=r=>{const f=(r.files||[]).find(x=>mimeOf(x).startsWith('image/'));return f?uri(f):''}
+const players=r=>(r.files||[]).map(f=>{const m=mimeOf(f);return m.startsWith('audio/')?`<audio controls src="${uri(f)}"></audio>`:m.startsWith('video/')?`<video controls src="${uri(f)}"></video>`:''}).join('')
+const printBar='<div class="cu-print"><button data-act="print">Print this page</button></div>'
+const mod=(m,c,extra,body,priv)=>{const all=A(c),t=c.today,mr=all.filter(r=>r.m===m),ex=extra?extra(all,t):[],at=[String(mr.filter(r=>att(r,t)).length),'Need attention',mr.some(r=>att(r,t))?'warn':'good'];return printBar+tiles(ex.length?[at,...ex]:[[String(mr.length),'Records'],at])+body(all,t)+(priv?privacyNote(priv):'')}
 const long=(date,t)=>{const n=diff(date,t);return n===0?'today':n===1?'tomorrow':n>0?`in ${n} days`:`${-n} days ago`}
 const stars=n=>{const k=Math.max(0,Math.min(5,Math.round(num(n))));return '★'.repeat(k)+'☆'.repeat(5-k)}
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -170,12 +176,12 @@ V['u-celebrations']=(s,rs,c)=>mod(13,c,(all,t)=>{const l=upcoming(X(all,...CEL),
 // 15 albums
 V['u-albums']=(s,rs,c)=>mod(14,c,(all,t)=>[[String(X(all,'um_photo','um_vac','um_celeb','um_child','um_multi').length),'Albums'],[String(sum(X(all,'um_photo','um_video','um_vac','um_celeb','um_multi'),r=>num(d(r,'count')))),'Photos and videos'],[String(X(all,'um_letter').length),'Letters waiting']],(all,t)=>{
  const al=X(all,'um_photo','um_video','um_vac','um_celeb','um_child','um_multi')
- return card('Our albums',`<div class="cu-albums">${al.map(r=>`<div style="--h:${hue(r.title)}">${btn(r,`<strong>${esc(d(r,'album')||d(r,'collection')||r.title)}</strong><em>${d(r,'count')?num(d(r,'count'))+' items':esc(d(r,'period')||'')}</em>`)}</div>`).join('')||empty('No albums yet.')}</div>`)
+ return card('Our albums',`<div class="cu-albums">${al.map(r=>`<div style="--h:${hue(r.title)}${cover(r)?`;background-image:url('${cover(r)}');background-size:cover`:''}">${btn(r,`<strong>${esc(d(r,'album')||d(r,'collection')||r.title)}</strong><em>${d(r,'count')?num(d(r,'count'))+' items':esc(d(r,'period')||'')}</em>`)}</div>`).join('')||empty('No albums yet.')}</div>`)
  +card('Memory timeline',`<div class="tv-tl">${X(all,'um_time').sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div>${btn(r,`<time>${esc(fd(r.date))}</time><span>${esc(d(r,'moment'))}<em>${esc(d(r,'album'))}</em></span>`)}</div>`).join('')||empty('No moments yet.')}</div>`)
  +card('Yearbooks and print',`<div class="wbvr">${X(all,'um_year','um_print').map(r=>`<div><span>${esc(r.title)}</span><b>${esc(d(r,'stage'))}</b></div>`).join('')||''}</div>`||'')
  +card('Who can see what',`<div class="wbvr">${X(all,'um_share').map(r=>`<div><span>${esc(d(r,'album'))} → ${esc(d(r,'with'))}</span><b>${esc(d(r,'access'))} · ${d(r,'consent')==='Yes'?'everyone pictured agreed':'asking first'}</b></div>`).join('')||empty('Nothing shared outside the family.')}</div>`)
- +sec('Stories, art and scrapbooks',X(all,'um_audio','um_art','um_scrap'),t,6)+sec('Letters for later',X(all,'um_letter'),t,3)
- +note('Letters stay sealed until their opening date and are visible only to parents and the writer. Long-term preservation of historical records sits with Family Records and Documentation.')+linksCard([link('Records',10),link('Journal',17,12),link('Travel history',16,13)])})
+ +card('Listen and watch',`<div class="cu-media">${X(all,'um_audio','um_video').map(r=>`<div><strong>${esc(d(r,'recording')||d(r,'collection')||r.title)}</strong><em>${esc(d(r,'speaker')||'')}</em>${players(r)||'<small>Attach an audio or video file to play it here.</small>'}</div>`).join('')||empty('No recordings yet.')}</div>`)+sec('Stories, art and scrapbooks',X(all,'um_audio','um_art','um_scrap'),t,6)+sec('Letters for later',X(all,'um_letter'),t,3)
+ +note('Attach real photos, videos and audio to any album record with Attach documents, up to 5 MB per save, and they show here. Letters stay sealed until their opening date and are visible only to parents and the writer. Long-term preservation of historical records sits with Family Records and Documentation.')+linksCard([link('Records',10),link('Journal',17,12),link('Travel history',16,13)])})
 
 // 16 dashboard
 V['u-dashboard']=(s,rs,c)=>{const all=A(c),t=c.today,isP=isParent(c),act=upcoming(X(all,...EVENTS),t,30),bl=X(all,...BKT),done=bl.filter(r=>d(r,'stage')==='Done').length,mo=paid(all).filter(r=>(r.date||'').slice(0,7)===t.slice(0,7))

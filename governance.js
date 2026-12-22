@@ -198,6 +198,7 @@ function record(id,featureIndex=0){
  const h=records[id]||[]
  const sp0=WB(category)?modules[section]?.spec:GC(category)?govFeatureSpec(section,modules[section]?.features[featureIndex],category):null
  const r=h.at(-1)||{m:section,title:'',notes:'',owner:PC(category)?who():'',access:category===0||category===3?'Can view':PC(category)?(sp0?.o?.access||ACCESS[category][section]||'Private'):'Private',status:sp0&&WB(category)?(sp0.o.ans?'Complete':'Active'):'Draft',remind:sp0?!!sp0.dated:true,files:[],data:{},__new:true,date:'',feature:GC(category)?modules[section]?.features[featureIndex]:undefined}
+ if(r.__new&&window.cklanPrefill&&window.cklanPrefill.m===section){const p=window.cklanPrefill;window.cklanPrefill=null;r.title=p.title||'';r.data={...(r.data||{}),...p.data}}
  if(!allowed(r)||(!h.length&&role!=='Admin'))return
  const m=modules[r.m],edit=editable(r)
  let sp=WB(category)?m.spec:GC(category)?govFeatureSpec(r.m,r.feature||m.features[featureIndex],category):null

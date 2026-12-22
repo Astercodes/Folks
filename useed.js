@@ -7,13 +7,15 @@ export function seedCulture(records,{today,stamp,offset}){
  const kv=s=>Object.fromEntries((s||'').split(';').filter(Boolean).map(p=>{const i=p.indexOf('=');return [p.slice(0,i).trim(),p.slice(i+1).trim().replaceAll('~','\n')]}))
  const where=new Map();CULT.forEach((mod,m)=>mod[4].forEach(([n,k])=>{if(typeof k==='string'&&!where.has(k))where.set(k,[m,n])}))
  let n=0
+ const cover=(t)=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%360;const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+h+',60%,38%)"/><stop offset="1" stop-color="hsl('+(h+40)+',70%,58%)"/></linearGradient></defs><rect width="120" height="90" rx="10" fill="url(#g)"/><circle cx="84" cy="28" r="10" fill="#ffffffaa"/><path d="M0 90L40 44l26 30 18-16 36 32z" fill="#ffffff55"/></svg>';return {name:t.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg',bytes:btoa(svg)}}
+ const wav=(t)=>{const sr=8000,N=4000,b=new Uint8Array(44+N),dv=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');dv.setUint32(4,36+N,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,N,true);for(let i=0;i<N;i++)b[44+i]=128+Math.round(40*Math.sin(2*Math.PI*440*i/sr));let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return {name:t.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.wav',bytes:btoa(s)}}
  const M=(form,title,off,owner,data='')=>{
   const key='u_'+form,loc=where.get(key);if(!loc)throw Error('No feature for '+form)
   const sp=formSpec(key),dd={...sp.def,...kv(data)}
   const done=FIN.has(dd.stage)||(sp.act==='task'&&/\[x\]/.test(dd.steps||'')&&!/\[ \]/.test(dd.steps||''))
   const date=typeof off==='string'?off:off===null?'':rel(off)
   const when=date?new Date(date+'T12:00:00'):today
-  records.push([{category:17,m:loc[0],title,notes:'',feature:loc[1],time:Math.min(+when,+today)-(n++)*60000,date,files:[],owner,access:sp.o.access||CULT[loc[0]][3],remind:false,status:done?'Complete':'Active',data:dd}])
+  records.push([{category:17,m:loc[0],title,notes:'',feature:loc[1],time:Math.min(+when,+today)-(n++)*60000,date,files:['um_photo','um_vac','um_celeb','um_child','um_multi','um_art','uj_media'].includes(form)?[cover(title)]:form==='um_audio'?[wav(title)]:[],owner,access:sp.o.access||CULT[loc[0]][3],remind:false,status:done?'Complete':'Active',data:dd}])
  }
  const K='Kemi',D='Dami',A='Amara',T='Tobi',G='Grandma Sade',F='Grandpa Femi',U='Kunle',I='Ife'
  const ck=(a,b)=>a.map(x=>'[x] '+x).concat(b.map(x=>'[ ] '+x)).join('~')
