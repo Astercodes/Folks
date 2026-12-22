@@ -394,14 +394,14 @@ function showSettings(){
  const f=panel.querySelector('#sform')
  f.onchange=async()=>{const d=new FormData(f);vault.data.household=String(d.get('household')||'').trim()||vault.data.household
   vault.data.settings={currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),bigText:d.has('bigText'),calm:d.has('calm')}
-  applySettings();try{await vault.save()}catch(e){alert(e.message)}}
+  applySettings();drawHouse();const hs=sidebar.querySelector('.house strong');if(hs)hs.textContent=vault.data.household||'';try{await vault.save()}catch(e){alert(e.message)}}
  f.onsubmit=e=>e.preventDefault()
  panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Cklan-backup.json')
  panel.querySelector('#sprint').onclick=()=>window.print()
  const w=panel.querySelector('#swipe');if(w)w.onclick=async()=>{if(prompt('This deletes every record on this device but keeps family members. Type DELETE to confirm.')!=='DELETE')return;records.length=0;try{await vault.save()}catch(e){alert(e.message)};showSettings()}
  if(location.hash!=='#settings')history.pushState(null,'','#settings')
 }
-const shrink=file=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res('');img.src=u})
+const shrink=(file,max=240)=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res('');img.src=u})
 const dirCount=()=>{const e=sidebar.querySelector('#dirCount');if(e)e.textContent=familyPeople().length+' members'}
 function csvTable(button){
  const box=button.closest('details'),rows=[...box.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(','))
@@ -525,13 +525,39 @@ main.innerHTML=`<button id="openCategories" aria-controls="drawer" aria-haspopup
 const sidebar=document.createElement('aside')
 sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
-<label class="find">${searchIcon}<input type="search" id="filter" placeholder="Find categories or features" aria-label="Search categories and features"></label>
 <a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
 <div class="railTitle">Categories <span>${areas.length}</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>
 <div class="sbFoot"><a href="#settings" id="setLink"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Settings</b><span>Household, reminders, privacy</span></a></div>`
 dirCount()
-const search=sidebar.querySelector('input')
+const hdr=document.querySelector('header'),sess=document.querySelector('#session')
+const topFind=document.createElement('label');topFind.className='find topFind'
+topFind.innerHTML=`${searchIcon}<input type="search" id="filter" placeholder="Find a category or feature" aria-label="Search categories and features">`
+hdr.insertBefore(topFind,sess)
+const search=topFind.querySelector('input')
+search.addEventListener('keydown',e=>{if(e.key==='Enter'&&mobile.matches&&!drawer.open)drawer.showModal()})
+// Household chip: family photo, name and a menu to upload, replace or remove the picture
+const hh=document.createElement('div');hh.className='hh';sess.append(hh)
+const HOUSEICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>'
+function drawHouse(){
+ const ph=vault.data.photo,nm=safe(vault.data.household||'Household')
+ hh.innerHTML=`<button class="hhBtn" id="hhBtn" aria-haspopup="menu" aria-expanded="false" aria-label="${nm} family picture and options"><span class="hhAv">${ph?`<img src="${safe(ph)}" alt="">`:HOUSEICON}</span><b>${nm}</b><i aria-hidden="true"></i></button>
+ <div class="hhMenu" id="hhMenu" role="menu" hidden><div class="hhHead"><span class="hhAv big">${ph?`<img src="${safe(ph)}" alt="">`:HOUSEICON}</span><div><strong>${nm}</strong><small>${ph?'Family picture':'No family picture yet'}</small></div></div>
+ <button role="menuitem" data-hh="up">${ph?'Replace picture':'Upload a family picture'}</button>${ph?'<button role="menuitem" data-hh="rm" class="danger">Remove picture</button>':''}<button role="menuitem" data-hh="set">Settings</button><button role="menuitem" data-hh="out" class="onlyM">${demo?'Exit demo':'Sign out'}</button>
+ <input type="file" id="hhFile" accept="image/*" hidden></div>`
+ const btn=hh.querySelector('#hhBtn'),menu=hh.querySelector('#hhMenu'),file=hh.querySelector('#hhFile')
+ const close=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false')}
+ btn.onclick=e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o)menu.querySelector('button').focus()}
+ menu.onkeydown=e=>{if(e.key==='Escape'){close();btn.focus()}}
+ menu.onclick=async e=>{const b=e.target.closest('[data-hh]');if(!b)return;const k=b.dataset.hh;close()
+  if(k==='up')file.click()
+  else if(k==='set')location.hash='#settings'
+  else if(k==='out')lock()
+  else if(k==='rm'){if(!confirm('Remove the family picture?'))return;delete vault.data.photo;try{await vault.save()}catch(x){alert(x.message)};drawHouse()}}
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;const p=await shrink(f,360);if(!p){alert('That file could not be read as a picture.');return};vault.data.photo=p;try{await vault.save()}catch(x){alert(x.message)};drawHouse()}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.hh')){const m=hh.querySelector('#hhMenu');if(m&&!m.hidden){m.hidden=true;hh.querySelector('#hhBtn').setAttribute('aria-expanded','false')}}})
+drawHouse()
 const rail=sidebar.querySelector('.rail')
 const drawer=main.querySelector('#drawer')
 const mobile=matchMedia('(max-width:760px)')
