@@ -372,5 +372,26 @@ const areas = [
       "Family memory albums"
     ],
     "description": "Ensuring that the family does not merely function but enjoys life together."
+  },
+  {
+    "title": "Personal Care, Grooming and Wardrobe Management",
+    "features": [
+      "Personal care profiles",
+      "Personal hygiene",
+      "Skincare and body care",
+      "Haircare",
+      "Grooming and beauty",
+      "Self-care and rejuvenation",
+      "Digital wardrobe",
+      "Style and outfit planning",
+      "Clothing measurements",
+      "Wardrobe organisation",
+      "Clothing procurement",
+      "Personal care product inventory",
+      "Service provider directory",
+      "Personal care expenditure",
+      "Wardrobe sustainability"
+    ],
+    "description": "Making sure every family member is cared for, comfortably clothed and confident in who they are."
   }
 ]
