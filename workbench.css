@@ -467,3 +467,33 @@ header{box-shadow:0 1px 0 #ead7e6,0 8px 24px -18px #4a0b40}
 @media(prefers-reduced-motion:reduce){#gcontent{animation:none}.rail button:hover .ci{transform:none}}
 html.calm #gcontent{animation:none}
 #gcontent>h3{margin-bottom:16px}.wtiles{margin-top:6px}
+/* ---- Feature pages: category colour carried through every card, tile and table ---- */
+#governance{--ah:var(--h,280);--a1:hsl(var(--ah) 70% 42%);--a2:hsl(var(--ah) 85% 95%);--a3:hsl(var(--ah) 70% 88%)}
+.lx-body,#gcontent{position:relative}
+#gcontent>h3{font-size:clamp(26px,3vw,38px);letter-spacing:-.035em;background:linear-gradient(90deg,#2e0429,var(--a1));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+#gcontent>small{display:inline-flex;align-items:center;gap:8px;background:var(--a2);color:var(--a1);padding:5px 12px;border-radius:999px;font-weight:700;letter-spacing:.1em}
+#gcontent>small:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 4px var(--a3)}
+.wtile{background:linear-gradient(160deg,#fff 40%,var(--a2));overflow:hidden}
+.wtile:after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--a3);opacity:.55}
+.wtile strong{position:relative;z-index:1;background:linear-gradient(120deg,#2e0429,var(--a1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wtile.bad strong{color:#a30060;background:none;-webkit-text-fill-color:#a30060}
+.wtile span{position:relative;z-index:1}
+.wcard{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#fff 75%,var(--a2))}
+.wcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--a1),var(--a3))}
+#governance .wcard h4{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px dashed var(--a3)}
+#governance .wcard h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--a1);transform:rotate(45deg);flex:none}
+.wtable>div:not(.wth),.wtable>button{border-radius:12px;transition:background .15s,transform .15s}
+.wtable>div:not(.wth):nth-child(even),.wtable>button:nth-child(odd){background:var(--a2)}
+.wtable>div:not(.wth):hover,.wtable>button:hover{background:var(--a3);transform:translateX(3px)}
+.wtable .wth{background:var(--a1);color:#fff!important;border-radius:12px}
+.wtable .wth *{color:#fff}
+.wrow{border-radius:10px;padding:.55rem .6rem;transition:background .15s}.wrow:hover{background:var(--a2)}
+.wbars .wline,.wline{border-radius:12px;transition:background .15s}.wline:hover{background:var(--a2)}
+.wline i,.wbar i,.wbars i{background:linear-gradient(90deg,var(--a1),hsl(calc(var(--ah) + 40) 85% 55%))!important}
+.lx-body .chip,.dtag{background:var(--a2);color:var(--a1)}
+.wfeat>summary>span{background:linear-gradient(135deg,var(--a1),hsl(calc(var(--ah) + 30) 80% 35%));color:#fff}
+.wfeat[open]{box-shadow:0 24px 50px -28px var(--a1)}
+.wfeat{border:1px solid var(--a3)}
+.wcard:hover:before{width:8px}.wcard:before{transition:width .2s}
+#governance .wcard>ul li,#governance .wcard>ol li{padding:3px 0}
+#governance .wcard>ul li::marker{color:var(--a1)}
