@@ -1,8 +1,32 @@
+// The nineteen categories of the portal. Names, descriptions and feature lists come from areas.js;
+// module and feature counts come from stats.js. The copy below says what each category actually does.
 const clean = s=>s.replace(/\*\*/g,'')
+const artFor=['governance','relationships','finances','household','property','faith','health','food','calendar','people','records','safety','legal','projects','kinship','hospitality','travel','experiences','care']
+const copy=[
+ ['Build on a foundation that lasts.','Write the family constitution, values, policies and code of conduct once, then govern from them: meetings with minutes, resolutions that turn into tracked actions, and an annual performance review.','Roles, decision rules and strategic plans live beside the documents they come from, so nobody has to ask what was agreed.'],
+ ['Nurture the relationships that make a home.','Shared marriage vision and goals, regular check-ins, appreciation, milestones and care for the relationship, with each partner choosing what stays private.','Entries can be shared together, held privately, or kept as a reflection for later. Counselling coordination and conflict repair have their own spaces.'],
+ ['Steward today. Strengthen tomorrow.','Income, budgets, expenses, savings, debt, investments, insurance, tax, retirement, giving and banking in one place, with net worth, reports and a financial dashboard on top.','Payments recorded anywhere in Cklan, from school fees to a spa visit, flow into your expense tracking. Amounts can be entered in another currency and are converted at rates you control.'],
+ ['A home that works for everyone within it.','Chores, cleaning, laundry, routines, grocery lists, supplies, waste, utilities, domestic staff, service providers and maintenance, with procurement and standard operating procedures for the house.','Tasks can be assigned, scheduled and automated, and the household dashboard shows what needs doing today.'],
+ ['Administer everything the family owns.','Homes, land, vehicles, furniture, valuables, ownership papers, valuations, maintenance, renovations, warranties, taxes, mortgage, rentals, insurance and the look and feel of the home.','Mortgage balances and insurance premiums are read from Finance instead of being typed twice. Valuations, deeds and tenants stay with the parents.'],
+ ['Keep the spiritual life of the home alive.','Family altar, prayer schedule and requests, scripture reading, worship, fasting, devotion, discipleship, giving and the milestones of faith.','Rhythms and reminders keep devotion regular, and private reflections stay private.'],
+ ['Protect the wellbeing of every member.','Health profiles, medical history, appointments, medications, vaccinations, insurance, screenings, mental health check-ins, fitness and emergency medical information for the whole household.','Each person controls their own health records. Parents see their children’s.'],
+ ['Administer the nourishment of the household.','Meal planning, recipes, dietary needs and allergies, grocery and pantry, budgets, special occasions and a fully tracked kitchen with equipment, cookware and replacement planning.','Food spending joins the household budget automatically.'],
+ ['Coordinate the time of every member.','A shared calendar and individual calendars that surface birthdays, appointments, school terms, travel, hospitality, projects and reminders from every other category.','One schedule, no double-booking, and a clear view of the week ahead.'],
+ ['Manage the people who support the home.','Staff directory, recruitment, contracts, payroll, attendance, leave, training, performance, discipline, benefits and safe offboarding, with fair records for both sides.','Compensation and discipline records are limited to the people who need them.'],
+ ['A secure repository of what the family must never lose.','Civil, immigration, education, medical, property, insurance, financial and legal documents, with expiry alerts, retrieval, version history, secure sharing and succession access.','Originals, copies and who holds them are recorded, and sensitive files stay behind permissions.'],
+ ['Protect people, information and assets.','Emergency plans and contacts, home security, cyber and digital safety, child protection, travel safety, safe-sharing rules, incident reporting and drills.','Everything a family needs in a crisis is gathered where it can be found fast.'],
+ ['Keep legal and statutory affairs in order.','Family law matters, wills and trusts, powers of attorney, guardianship, contracts, compliance deadlines, disputes and the advisers who help.','Renewals and filing dates surface in the calendar before they become problems.'],
+ ['Execute the family’s shared ambitions.','Portfolios of projects, home construction and renovation, relocation, family business initiatives, education and savings goals, with budgets, milestones, risks and reviews.','Large builds and moves are planned phase by phase and tied back to Finance.'],
+ ['Honour the wider family.','Extended family directory, family tree, commitments, financial support, visits, gatherings, care for elders and the relationships that hold the wider family together.','Obligations are written down fairly, so goodwill never depends on memory.'],
+ ['Receive and serve others well.','Guest directory, visit scheduling, accommodation, event planning, menus, gifts, hospitality inventory, hosting budgets and thank-you follow-up.','Every gathering becomes a plan you can reuse next time.'],
+ ['Coordinate how the family moves.','Vacations and itineraries, bookings, travel documents, budgets, packing, vehicles and servicing, registration and compliance, school runs and travel safety.','Trips, vehicle renewals and journeys appear in the shared calendar.'],
+ ['Make sure the family enjoys life together.','Traditions, rituals, bucket list, holidays, hobbies, games, media and photo albums with real photos, audio and video, memories, milestones and family challenges.','The memories you keep today become the story future generations inherit.'],
+ ['Care for every person, comfortably and with dignity.','Care profiles, hygiene, skincare, hair, grooming, wardrobes with photographs, an outfit builder, measurements, laundry, shopping, providers and budgets.','Personal care is private by default, and nobody is judged on how they look.']
+]
+const topics=areas.map((a,i)=>{
+ const [headline,c1,c2]=copy[i],mods=stats[i]
+ return {name:a.title,headline,copy:c1,more:c2,description:a.description,features:a.features,modules:mods,count:mods.reduce((n,x)=>n+x[1],0),art:artFor[i]}
+})
 function pairs(section){
  return brief[section].flatMap((line,i)=>line.startsWith('### ')?[[line.slice(4),brief[section][i+1]]]:[])
 }
-const topics=brief[3].join('\n').split('### ').slice(1).filter(b=>!/Heritage/.test(b.split('\n')[0])).map(block=>{
- const [name,headline,copy,more,...rest]=block.trim().split('\n')
- return {name:name.slice(4),headline:clean(headline),copy,more,features:rest.filter(s=>s.startsWith('- ')).map(s=>s.slice(2))}
-})

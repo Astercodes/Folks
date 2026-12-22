@@ -305,3 +305,22 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 #feature .artwork{object-fit:contain;object-position:center top;height:auto}
 #feature>div{position:relative;padding:7%;background:linear-gradient(135deg,#990030,#650025)}
 @media(max-width:850px){.photo.artwork{max-height:none}}
+
+/* Numbers strip, secondary buttons, category counts */
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:34px var(--pad);background:var(--wine);color:#fff}
+.numbers div{display:grid;gap:4px;justify-items:center;text-align:center}
+.numbers b{font:700 clamp(34px,5vw,58px) Figtree;color:#ffe09d;line-height:1}
+.numbers span{font:500 14px/1.35 Inter;max-width:20ch;opacity:.9}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.hero .btn.ghost{color:#fff;background:#ffffff1f}
+.heroctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.heroctas .btn{min-height:52px;white-space:nowrap}
+.count{font:600 15px Inter;color:#a3321c;margin:14px 0}.count b{font:700 22px Figtree}
+.modlist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 22px}
+.modlist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.modlist span{color:#a3321c;font:600 13px Inter;white-space:nowrap}
+.btn,.outline,.subscribe .btn{white-space:nowrap;flex-shrink:0}
+.catalog>div{max-height:none}
+#dropdown:not([hidden]){grid-template-columns:repeat(3,auto)}
+.demo p{max-width:640px;margin-inline:auto}
+@media(max-width:850px){.numbers{grid-template-columns:repeat(2,1fr)}#dropdown:not([hidden]){grid-template-columns:1fr 1fr}.heroctas .btn{flex:1 1 100%}.btn{white-space:normal;min-height:52px;padding:10px 22px}}

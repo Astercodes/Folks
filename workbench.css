@@ -419,3 +419,18 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .pa-moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .pa-moods article{display:grid;gap:6px;border:1px solid var(--line,#e3d6e6);border-radius:14px;padding:8px;background:#fff}
 .pa-moods em{display:block;font-style:normal;color:#6b5a70;font-size:.85em}
+/* Buttons never collapse: they keep their natural width and the row wraps instead. */
+#governance .gq,#governance .gprimary,#governance a.btn,.wfeat>summary>button{white-space:nowrap;flex-shrink:0}
+#governance button{min-width:0;overflow-wrap:anywhere}
+#governance .gq,#governance .gprimary{overflow-wrap:normal}
+#governance .gq,#governance .gprimary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;line-height:1.2}
+.wfeat>summary{flex-wrap:wrap;row-gap:8px}
+.wfeat>summary strong{flex:1 1 150px;min-width:0}
+.wfeat.lx>summary small{flex:0 1 auto}
+.wfeat>summary>button{margin-left:auto}
+@media(max-width:700px){.wfeat>summary>button{flex:1 1 100%;margin-left:0}}
+/* Content never forces the page wider than the screen. */
+.wb,.wsplit{grid-template-columns:minmax(0,1fr)}
+.wb>*,.wsplit>*,#gcontent>*{min-width:0;max-width:100%}
+@media(max-width:700px){.wtiles{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important}.wsplit{grid-template-columns:minmax(0,1fr)!important}}
+.wfeat.lx{grid-template-columns:minmax(0,1fr)}.wfeat.lx>summary{min-width:0}.lx-body{min-width:0;overflow-x:auto}

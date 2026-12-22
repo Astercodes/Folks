@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="deep" x2="0.75" y2="1"><stop stop-color="#b40045"/><stop offset="1" stop-color="#390635"/></linearGradient><linearGradient id="sun" x2="0.75" y2="1"><stop stop-color="#ffedaa"/><stop offset="1" stop-color="#ff8c16"/></linearGradient><linearGradient id="fire" x2="0.75" y2="1"><stop stop-color="#ff7814"/><stop offset="1" stop-color="#d10726"/></linearGradient><linearGradient id="rose" x2="0.75" y2="1"><stop stop-color="#ff6c88"/><stop offset="1" stop-color="#a40037"/></linearGradient></defs><style>g[class]:not([class=""]){transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+.swing{animation:swing 6s ease-in-out infinite}
+.beat{animation:beat 3s ease-in-out infinite}
+.spin{animation:spin 44s linear infinite}
+.sway{animation:sway 6s ease-in-out infinite}
+.float{animation:float 5s ease-in-out infinite}
+.drop{animation:drop 3.6s ease-in infinite}
+.rise{animation:rise 4s ease-out infinite}
+.pulse{stroke-dasharray:860;animation:pulse 4s infinite}
+}
+@keyframes pulse{0%{stroke-dashoffset:860}65%,100%{stroke-dashoffset:0}}
+@keyframes swing{25%{transform:rotate(-57deg)}65%{transform:rotate(26deg)}}
+@keyframes beat{40%{transform:scale(1.075)}55%{transform:scale(.97)}70%{transform:scale(1.035)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{50%{transform:rotate(-9deg) translateY(-5px)}}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes rise{0%{opacity:0}25%{opacity:1}100%{opacity:0;transform:translateY(-44px)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotate(-45deg)}26%,50%{opacity:1;transform:none}72%,100%{opacity:0;transform:translateY(105px) rotate(35deg)}}.flick{animation:flick 2.4s ease-in-out infinite}.tick{animation:float 3s ease-in-out infinite}.flag{transform-origin:left center;animation:flag 2.6s ease-in-out infinite}.sparkle{animation:rise 3.4s ease-out infinite}
+@keyframes flick{50%{opacity:.55}}@keyframes flag{50%{transform:skewY(-9deg) scaleX(.94)}}</style><rect width="600" height="600" fill="url(#sun)"/><g transform="translate(300 300)"><circle r="224" fill="#fffcde" opacity=".68"/><circle r="240" stroke="#fff3cc" fill="none" stroke-width="2"/><g class="spin"><circle r="240" fill="none" stroke="#fff3cc" stroke-width="6" stroke-dasharray="2 18"/></g><path d="M-170 0H170A170 150 0 0 1-170 0z" fill="url(#deep)"/><rect x="-190" y="-12" width="380" height="26" rx="13" fill="url(#fire)"/><g class="rise" style="animation-delay:0s"><path d="M-70-30c-40-50 40-70 0-120" stroke="url(#fire)" stroke-width="16" fill="none"/></g><g class="rise" style="animation-delay:1.2s"><path d="M0-30c-40-50 40-70 0-130" stroke="url(#rose)" stroke-width="16" fill="none"/></g><g class="rise" style="animation-delay:2.4s"><path d="M70-30c-40-50 40-70 0-120" stroke="url(#fire)" stroke-width="16" fill="none"/></g><circle cx="-60" cy="60" r="14" fill="url(#sun)"/><circle cx="20" cy="80" r="14" fill="url(#sun)"/><circle cx="80" cy="50" r="14" fill="url(#sun)"/></g></svg>

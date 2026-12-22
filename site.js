@@ -1,9 +1,9 @@
 const $ = s => document.querySelector(s)
-const ids=[[1,14],[2],[4,5,8,10],[3],[6],[7],[11,12,13],[9,16,17,18],[15],[19]]
 const illustrations=["governance","relationships","household","finances","faith","health","safety","experiences","kinship","heritage","cobridey","folks","orchard"]
 const descriptions=[
  'A compass finding its direction','Two hearts and interlocking rings','A home with a glowing heart','Coins dropping into a savings jar','An open Bible beneath a radiant cross','A heartbeat tracing across a heart','A shield and padlock','A kite flying in the sunshine','A circle of blossoms connected to a heart','A flowering family tree','Two wedding rings','A home surrounded by leaves','An apple with a green leaf'
 ]
+const art19=i=>`<img class="photo artwork" src="images/${topics[i].art}.svg" alt="${topics[i].name}" width="600" height="600" loading="lazy">`
 function artwork(i){
  return `<img class="photo artwork" src="images/${illustrations[i]}.svg" alt="${descriptions[i]}" width="600" height="600" loading="lazy">`
 }
@@ -18,7 +18,7 @@ const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
 const routes=['how','features','privacy','faq','story','philosophy','suite','cobridey','orchard','resources','faq','contact','feedback','partnerships','policy','terms','cookies']
 let routeIndex=0
-$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${menu}</div>`+brief[14].slice(15,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
+$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${topics.slice(0,7).map((t,i)=>link('topic-'+i,t.name)).join('')}${link('platform','All '+topics.length+' categories →')}</div>`+brief[14].slice(15,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
  $('#dropdown').hidden=true
  $('nav').classList.remove('open')
@@ -37,7 +37,7 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenus()}
 const hero=`<div class="stage"><section class="hero">
 <img class="back" src="family.webp" alt="A family sharing a laugh at sunset">
 <div class="headline"><small>Built for families. Designed for generations.</small>
-<h1>Everything that<br>makes <em>a family.</em></h1><p>${brief[1][2]}</p></div>
+<h1>Everything that<br>makes <em>a family.</em></h1><p>${brief[1][2]}</p><div class="heroctas"><a class="btn" href="portal.html#create">Get Started <span>↗</span></a><a class="btn ghost" href="portal.html?demo">Explore the demo family <span>↗</span></a></div></div>
 </section><div class="controls"><div><span>↓</span> Scroll to discover</div></div></div>`
 const paragraphs=lines=>lines.map(l=>`<p>${clean(l)}</p>`).join('')
 const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About Cklan')}</section>`
@@ -47,7 +47,7 @@ function directory(){
 function selectTopic(i){
  document.querySelectorAll('.catalog button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  const t=topics[i]
- $('#feature').innerHTML=artwork(i)+`<div><h3>${t.headline}</h3><p>${t.copy}</p>${cta('topic-'+i,'Explore '+t.name)}</div>`
+ $('#feature').innerHTML=art19(i)+`<div><h3>${t.headline}</h3><p>${t.copy}</p>${cta('topic-'+i,'Explore '+t.name)}</div>`
  if(document.activeElement.matches('.catalog button') && innerWidth<=850)$('#feature').scrollIntoView({block:'center'})
 }
 const accordion=n=>pairs(n).map(([q,a],i)=>`<details name="section${n}" ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('')
@@ -64,8 +64,11 @@ const newsletter=split(intro('Newsletter',brief[13][0],brief[13][1]),'<div class
 
 const list=(title,rows)=>`<section class="list">${intro('Cklan',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
- const t=topics[i]
- return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Get Started'),artwork(i),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
+ const t=topics[i],n=topics.length
+ const mods=t.modules.map(([m,c],k)=>`<li><strong>${m}</strong><span>${c} features</span></li>`).join('')
+ return split(intro(t.name,t.headline,t.copy+" "+t.more)+`<p class="count"><b>${t.modules.length}</b> modules · <b>${t.count}</b> features</p>`+cta('start-'+i,'Get Started')+`<a class="btn ghost" href="portal.html?demo#area-${i+1}">Open it in the demo family <span>↗</span></a>`,art19(i),'sand')
+ +list('Inside '+t.name,[['Modules and what each one holds',`<ul class="modlist">${mods}</ul>`],['What you can record',`<p>${t.description}</p><ul>${t.features.map(x=>`<li>${x}</li>`).join('')}</ul>`],['How it behaves',`<ul><li>Every feature has its own form and layout, shaped to the job rather than a generic table.</li><li>Records can carry attached documents and photographs, revision history, reminders and exports.</li><li>Access is set per record: together, private, or parents only. Private by default where it matters.</li></ul>`]])
+ +`<section class="center sand">${intro('A first step','Start with: '+t.features[0])}${cta('topic-'+((i+1)%n),'Next · '+topics[(i+1)%n].name)}</section>`
 }
 const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${i===11?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
 const notices={
@@ -89,15 +92,17 @@ function readingGrid(n,label,theme=''){
 }
 function dimensions(){
  return topics.map((t,i)=>`<article class="chapter">
- <figure><div class="frame">${artwork(i)}</div>
+ <figure><div class="frame">${art19(i)}</div>
  </figure>
- <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p></div>
+ <div class="caption"><small>${num(i+1)} <i></i> ${t.name}</small><h3>${t.headline}</h3><p>${t.copy}</p><p>${t.more}</p><p class="count"><b>${t.modules.length}</b> modules · <b>${t.count}</b> features</p>${link('topic-'+i,'See what is inside →')}</div>
  </article>`).join('')
 }
-const landing=hero+
+const numbers=`<section class="numbers"><div><b>${topics.length}</b><span>connected categories</span></div><div><b>${totals.modules}</b><span>modules</span></div><div><b>${Math.floor(totals.features/100)*100}+</b><span>features, each with its own layout</span></div><div><b>1</b><span>family directory, with roles and permissions</span></div></section>`
+const demoBand=`<section class="center end demo"><h2>See it with a real household.</h2><p>Walk through the Adeyemi family: eight members across three generations, with records in every category. Nothing is saved, and it resets when you refresh.</p><a class="btn" href="portal.html?demo">Explore the demo family <span>↗</span></a></section>`
+const landing=hero+numbers+
  `<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}</section>
  <section class="dimensions sand">${intro('Explore Cklan','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
- ${dimensions()}</section>`+
+ ${dimensions()}</section>`+demoBand+
  readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
  split(intro('Every generation',brief[6][0],brief[6][1])+artwork(11),entries(pairs(6)),'journal sand')+
  readingGrid(7,'How it works')+
