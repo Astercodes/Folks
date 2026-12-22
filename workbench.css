@@ -434,3 +434,36 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .wb>*,.wsplit>*,#gcontent>*{min-width:0;max-width:100%}
 @media(max-width:700px){.wtiles{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important}.wsplit{grid-template-columns:minmax(0,1fr)!important}}
 .wfeat.lx{grid-template-columns:minmax(0,1fr)}.wfeat.lx>summary{min-width:0}.lx-body{min-width:0;overflow-x:auto}
+/* ---- Portal polish: icons, colour per category, depth and motion ---- */
+.rail button{gap:12px;padding:9px 10px;border-radius:14px;align-items:center}
+.rail button .ci{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;min-width:36px;background:hsl(var(--h,270) 85% 94%);color:hsl(var(--h,270) 65% 36%);box-shadow:inset 0 0 0 1px hsl(var(--h,270) 60% 85%);transition:transform .25s,background .25s,color .25s}
+.rail button .ci svg{width:19px;height:19px}
+.rail button b{font-weight:inherit;flex:1;text-align:left;line-height:1.3}
+.rail button:hover .ci{transform:scale(1.08) rotate(-4deg)}
+.rail button.active,.rail button[aria-current]{background:linear-gradient(120deg,#33052d,#5d1050);box-shadow:0 10px 24px -12px #4a0b40,inset 4px 0 #b8f000}
+.rail button.active .ci,.rail button[aria-current] .ci{background:hsl(var(--h,270) 90% 60%);color:#fff;box-shadow:0 0 0 3px #ffffff22,0 6px 14px -4px hsl(var(--h,270) 90% 50%)}
+.rail button.active b{color:#fff}
+.subrail a{border-radius:10px;transition:background .15s,padding .15s}.subrail a:hover{background:#f3e1ef;padding-left:6px}
+.railTitle{padding-top:16px}
+header{box-shadow:0 1px 0 #ead7e6,0 8px 24px -18px #4a0b40}
+.workspace .gbanner,.gbanner{background:radial-gradient(circle at 88% 20%,hsl(var(--h,300) 95% 58% / .55),transparent 46%),radial-gradient(circle at 10% 120%,hsl(var(--h,300) 80% 45% / .45),transparent 50%),linear-gradient(120deg,#220320,#4d0d43 60%,#2b0527)!important;isolation:isolate}
+.gbanner:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff26 1.2px,transparent 1.4px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);z-index:-1}
+.gbanner h2{text-shadow:0 2px 30px #0006}
+.gbanner img{filter:drop-shadow(0 18px 30px #0007)}
+#gcontent{animation:gin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wtile{border-radius:20px;border-top-width:0;box-shadow:0 12px 28px -20px #4a0b40,inset 0 4px 0 #4a0b40;transition:transform .2s,box-shadow .2s}
+.wtile.good{box-shadow:0 12px 28px -20px #4a0b40,inset 0 4px 0 #b8f000}.wtile.warn{box-shadow:0 12px 28px -20px #b36b00,inset 0 4px 0 #ffb300}.wtile.bad{box-shadow:0 12px 28px -20px #a30060,inset 0 4px 0 #d6007a}
+.wtile:hover{transform:translateY(-3px);box-shadow:0 20px 36px -18px #4a0b40,inset 0 4px 0 currentColor}
+.wcard,.wfeat{border-radius:22px;box-shadow:0 14px 34px -26px #4a0b40;transition:box-shadow .25s,transform .25s}
+.wcard:hover,.wfeat:hover{box-shadow:0 22px 44px -26px #4a0b40}
+.wfeat>summary{border-radius:22px}
+.wfeat>summary>span{background:linear-gradient(135deg,#4a0b40,#7b1b66);color:#d4ff3a}
+.lx-ic{background:linear-gradient(135deg,#fff,var(--soft,#f6e9f3));box-shadow:inset 0 0 0 1px #ead7e6}
+#governance .gq{border-radius:999px;transition:transform .15s,box-shadow .15s,background .15s}
+#governance .gq:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px #4a0b40}
+#governance .gq.go,#governance .gprimary{background:linear-gradient(135deg,#d4ff3a,#a8e600);color:#2e0429;box-shadow:0 8px 20px -10px #7fb300}
+.workspace{background:radial-gradient(circle at 100% 0,#eaffa633,transparent 40%),radial-gradient(circle at 0 100%,#f3e1ef88,transparent 45%),var(--paper)}
+@media(prefers-reduced-motion:reduce){#gcontent{animation:none}.rail button:hover .ci{transform:none}}
+html.calm #gcontent{animation:none}
+#gcontent>h3{margin-bottom:16px}.wtiles{margin-top:6px}

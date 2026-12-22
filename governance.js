@@ -24,6 +24,7 @@ const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,PROP_ACCESS,SPI_ACCESS,HEALTH_ACCE
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 import {rateTable} from './currency.js'
+import {ICON,HUE,ART} from './icons.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
 const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15||index===16||index===17||index===18||index===4?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
@@ -125,7 +126,7 @@ const bell=icon('M4 17h16l-2-4V9a6 6 0 1 0-12 0v4ZM10 20q2 3 4 0')
 const report=icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')
 function paint(){
  const area=areas[category]
- panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>${PC(category)?`Family portal · ${modules.length} sections · private by default`:category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${artwork(category===19?11:Math.max(0,ids.findIndex(a=>a.includes(category+1))))}</div>
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner" style="--h:${HUE[category]??270}"><div><small>${PC(category)?`Family portal · ${modules.length} sections · private by default`:category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${ART[category]?`<img class="photo artwork" src="images/${ART[category]}.svg" alt="" width="600" height="600">`:artwork(11)}</div>
  <div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search this category" aria-label="Search this category" id="gquery"></div>
  ${category===0?'<button data-act="members" class="pairBtn">Family members</button>':''}${PC(category)?`<label class="gviewer">Viewing as <select id="gviewer" aria-label="Viewing as">${options(pset(),who())}</select></label>${FAM(category)?'':'<button data-act="partners" class="pairBtn">Partners</button>'}${category===1?'<button data-act="together" class="pairBtn">View together</button>':''}`:` <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>`}
@@ -183,7 +184,7 @@ function show(i){
  else{
  const m=modules[i]
  const extras=GC(category)?moduleView(m.spec,visibleRecords().filter(r=>r.m===i),ctx()):''
- main.innerHTML=`<small>${areas[category].title} · ${num(i+1)} / ${num(modules.length)}</small><h3>${m.title}</h3>${extras}
+ main.innerHTML=`<small>${areas[category].title}</small><h3>${m.title}</h3>${extras}
  ${GC(category)?featureSections(i,m):''}<div class="gtitle" ${GC(category)?'hidden':''}><h4>${WB(category)?(m.spec.v?.startsWith('i-')?'Notes':'Entries'):'Records'}</h4>${role==='Admin'&&!(category>1&&m.spec.v?.startsWith('i-'))?`<button class="gprimary" data-act="new">＋ ${category>1?'Add':'New'} ${category>1?'entry':'record'}</button>`:''}</div>
  ${WB(category)?`<div class="wb">${moduleView(m.spec,visibleRecords().filter(r=>r.m===i),ctx())}</div>${m.spec.v?.startsWith('i-')?'':toolbar(m.spec,visibleRecords().filter(r=>r.m===i))}`:''}${GC(category)?'':rows(filtered(m.spec,visibleRecords().filter(r=>r.m===i)))}
  <button class="gnext" data-act="module" data-id="${(i+1)%modules.length}">Next · ${modules[(i+1)%modules.length].title} →</button>`
@@ -583,7 +584,7 @@ function filter(){
  `<a href="${route(i,j)}" data-feature="${j}" data-parent="${i}" ${category===i&&section===j?'aria-current="page"':''}>${m.title}</a>`:'').join('')
  if(!children)return ''
  const open=query?true:expanded===i
- return `<button data-category="${i}" aria-controls="features-${i}" aria-expanded="${open}" ${i===category?'class="active"':''}><span>${num(i+1)}</span>${a.title}<i aria-hidden="true"></i></button>
+ return `<button data-category="${i}" aria-controls="features-${i}" aria-expanded="${open}" ${i===category?'class="active"':''}><span class="ci" style="--h:${HUE[i]??270}">${ICON[i]||''}</span><b>${a.title}</b><i aria-hidden="true"></i></button>
  <div id="features-${i}" class="subrail" ${open?'':'hidden'}>
  ${children}</div>`
  }).join('')||'<p>No matching categories or features.</p>'
