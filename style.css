@@ -196,7 +196,7 @@ em,small,.catalog button[aria-pressed=true],details[open] summary,.center svg{co
 .subscribe{display:flex;gap:10px;flex-wrap:wrap}
 .subscribe input{width:54%;height:56px;background:white;border:none;border-radius:28px;padding:14px}
 .subscribe button:disabled{cursor:default}
-footer{grid-template-columns:repeat(5,1fr);gap:35px;background:linear-gradient(125deg,#750022,#8e001e 62%,#ba0900);font-size:15px}
+footer{grid-template-columns:2fr 1fr 1fr;gap:35px 60px;background:linear-gradient(125deg,#750022,#8e001e 62%,#ba0900);font-size:15px}
 .brand{grid-column:1/-1}
 .brand p{max-width:670px}
 footer a:not(.logo){opacity:1}
@@ -204,7 +204,7 @@ footer a:not(.logo){opacity:1}
 header{font-size:14px;gap:14px;padding-inline:3%}
 nav{gap:14px}
 header .btn{padding:0 15px;gap:6px}
-footer{grid-template-columns:repeat(3,1fr)}
+footer{grid-template-columns:2fr 1fr 1fr}
 }
 @media(max-width:950px){
 #menu{display:block;margin-left:4px;font-size:23px}
@@ -324,3 +324,9 @@ footer{grid-template-columns:1fr 1fr;gap:25px;font-size:14px}
 #dropdown:not([hidden]){grid-template-columns:repeat(3,auto)}
 .demo p{max-width:640px;margin-inline:auto}
 @media(max-width:850px){.numbers{grid-template-columns:repeat(2,1fr)}#dropdown:not([hidden]){grid-template-columns:1fr 1fr}.heroctas .btn{flex:1 1 100%}.btn{white-space:normal;min-height:52px;padding:10px 22px}}
+/* Footer: brand on the left edge, link columns on the right edge, one baseline row. */
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;justify-content:space-between;align-items:start;gap:44px clamp(48px,8vw,140px)}
+footer>div:first-child{grid-column:auto;max-width:520px}
+footer>div:not(:first-child){min-width:150px}footer>div:nth-last-of-type(1){justify-self:end;min-width:0}
+footer aside{grid-column:1/-1}
+@media(max-width:700px){footer{grid-template-columns:1fr 1fr;gap:32px 24px}footer>div:first-child{grid-column:1/-1;max-width:none}footer>div:not(:first-child){min-width:0}}
