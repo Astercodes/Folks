@@ -16,7 +16,7 @@ const intro=(label,title,body='')=>`<small>${label}</small><h2>${title}</h2>${bo
 const split=(a,b,cls='')=>`<section class="split ${cls}"><div>${a}</div><div>${b}</div></section>`
 const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
-const routes=['how','features','privacy','faq','story','philosophy','resources','faq','contact','feedback','partnerships']
+const routes=['how','features','privacy','faq','story','philosophy']
 let routeIndex=0
 $('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,3).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${topics.slice(0,7).map((t,i)=>link('topic-'+i,t.name)).join('')}${link('platform','All '+topics.length+' categories →')}</div>`+brief[14].slice(14,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
@@ -67,12 +67,7 @@ function topic(i){
  +list('Inside '+t.name,[['Modules and what each one holds',`<ul class="modlist">${mods}</ul>`],['What you can record',`<p>${t.description}</p><ul>${t.features.map(x=>`<li>${x}</li>`).join('')}</ul>`],['How it behaves',`<ul><li>Every feature has its own form and layout, shaped to the job rather than a generic table.</li><li>Records can carry attached documents and photographs, revision history, reminders and exports.</li><li>Access is set per record: together, private, or parents only. Private by default where it matters.</li></ul>`]])
  +`<section class="center sand">${intro('A first step','Start with: '+t.features[0])}${cta('topic-'+((i+1)%n),'Next · '+topics[(i+1)%n].name)}</section>`
 }
-const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${/How do I get started/.test(q)?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
-const notices={
- contact:['Contact Us','Direct enquiries are not open yet. Find answers about the platform in our FAQs.'],
- feedback:['Feedback & Suggestions','The feedback channel is not open yet.'],
- partnerships:['Partnerships','Partnership enquiries are not open yet.']
-}
+const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${/How do I get started/.test(q)?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]))
 const privacyPage=privacy.split('<a class="btn"')[0]+'</section>'+list('Our principles',pairs(9))+list('Device profiles',[
  ['Household information','Your profile and records are stored in this browser. Clearing site data or losing the password means losing access.'],
  ['Access and sharing','Sign out to lock your profile. The local portal does not sync or share records with other family members.'],
@@ -111,8 +106,7 @@ function render(){
  }
  if(route==='group')route='platform'
  let content
- if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('Cklan',...notices[route])}${cta('faq','Read FAQs')}</section>`
- else switch(route){
+ switch(route){
  case 'features':content=focus;break
  case 'resources':content=seasons+directory();break
  case 'philosophy':content=philosophy+fullness;break

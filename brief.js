@@ -395,12 +395,6 @@ const brief=[
     "**Our Company**",
     "About Cklan",
     "Our Philosophy",
-    "**Resources & Support**",
-    "Family Resources",
-    "Help Centre",
-    "Contact Us",
-    "Feedback & Suggestions",
-    "Partnerships",
     "© 2026 Cklan. All rights reserved.",
     "Building families. Strengthening generations."
   ]
