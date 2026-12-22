@@ -16,9 +16,9 @@ const intro=(label,title,body='')=>`<small>${label}</small><h2>${title}</h2>${bo
 const split=(a,b,cls='')=>`<section class="split ${cls}"><div>${a}</div><div>${b}</div></section>`
 const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
-const routes=['how','features','privacy','faq','story','philosophy','suite','cobridey','orchard','resources','faq','contact','feedback','partnerships','policy','terms','cookies']
+const routes=['how','features','privacy','faq','story','philosophy','resources','faq','contact','feedback','partnerships']
 let routeIndex=0
-$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${topics.slice(0,7).map((t,i)=>link('topic-'+i,t.name)).join('')}${link('platform','All '+topics.length+' categories →')}</div>`+brief[14].slice(15,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
+$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,3).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${topics.slice(0,7).map((t,i)=>link('topic-'+i,t.name)).join('')}${link('platform','All '+topics.length+' categories →')}</div>`+brief[14].slice(14,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
  $('#dropdown').hidden=true
  $('nav').classList.remove('open')
@@ -57,10 +57,7 @@ const focus=chapter(5,'Features & capabilities','sand')
 const seasons=split(artwork(9),intro('Every generation',brief[6][0],brief[6][1])+accordion(6),'seasons')
 const how=split(intro('How it works',brief[7][0],brief[7][3])+accordion(7)+cta('start','Create Your Family Space'),artwork(2),'sand')
 const privacy=`<section class="center">${intro('Privacy & security',brief[9][0],brief[9][3])}${cta('privacy','Learn About Privacy & Security')}</section>`
-const products=brief[10].join('\n').split('### ').slice(1).map(p=>p.split('**Discover')[0].trim().split('\n'))
-const suite=`<section class="sand suite">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([a,b],i)=>`<article>${artwork(10+i)}<h3>${a}</h3><p>${clean(b)}</p>${link(['cobridey','platform','orchard'][i],'Discover '+a+' ↗')}</article>`).join('')}</div>${cta('suite','Explore CLANOR GROUP')}</section>`
 const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with Cklan')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
-const newsletter=split(intro('Newsletter',brief[13][0],brief[13][1]),'<div class="subscribe"><input type="email" disabled placeholder="Email Address" aria-label="Email Address"><button disabled class="btn">Subscribe</button></div><p>Subscriptions are coming soon. No emails are collected.</p>','sand')
 
 const list=(title,rows)=>`<section class="list">${intro('Cklan',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
@@ -70,14 +67,11 @@ function topic(i){
  +list('Inside '+t.name,[['Modules and what each one holds',`<ul class="modlist">${mods}</ul>`],['What you can record',`<p>${t.description}</p><ul>${t.features.map(x=>`<li>${x}</li>`).join('')}</ul>`],['How it behaves',`<ul><li>Every feature has its own form and layout, shaped to the job rather than a generic table.</li><li>Records can carry attached documents and photographs, revision history, reminders and exports.</li><li>Access is set per record: together, private, or parents only. Private by default where it matters.</li></ul>`]])
  +`<section class="center sand">${intro('A first step','Start with: '+t.features[0])}${cta('topic-'+((i+1)%n),'Next · '+topics[(i+1)%n].name)}</section>`
 }
-const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${i===11?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
+const faq=list(brief[11][0],pairs(11).map(([q,a],i)=>[q,`<p>${/How do I get started/.test(q)?'Select Get Started to create a profile on this device, then open the family portal.':a}</p>`]).concat([['Still have questions?',link('contact','Contact Us →')]]))
 const notices={
  contact:['Contact Us','Direct enquiries are not open yet. Find answers about the platform in our FAQs.'],
  feedback:['Feedback & Suggestions','The feedback channel is not open yet.'],
- partnerships:['Partnerships','Partnership enquiries are not open yet.'],
- policy:['Privacy Policy','The full policy is pending. Our privacy page explains how local profiles work.'],
- terms:['Terms of Service','Terms for household accounts are pending. This demo uses temporary sample data only.'],
- cookies:['Cookie Policy','The portal stores your local profile in this browser using IndexedDB. Clearing site data removes it.']
+ partnerships:['Partnerships','Partnership enquiries are not open yet.']
 }
 const privacyPage=privacy.split('<a class="btn"')[0]+'</section>'+list('Our principles',pairs(9))+list('Device profiles',[
  ['Household information','Your profile and records are stored in this browser. Clearing site data or losing the password means losing access.'],
@@ -107,8 +101,7 @@ const landing=hero+numbers+
  split(intro('Every generation',brief[6][0],brief[6][1])+artwork(11),entries(pairs(6)),'journal sand')+
  readingGrid(7,'How it works')+
  readingGrid(9,'Privacy & security')+
- `<section class="suite sand">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([name,title,...copy],i)=>`<article>${artwork(10+i)}<h3>${name}</h3><p><strong>${clean(title)}</strong></p><p>${copy.find(line=>line.startsWith(name))||copy[0]}</p></article>`).join('')}</div></section>
- <section class="reading answers">${intro('FAQs',brief[11][0],'Profiles are local to this browser. Shared accounts and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,i===11?'Select Get Started to create a profile on this device, then open the family portal.':a]))}</div></section>`
+ `<section class="reading answers">${intro('FAQs',brief[11][0],'Profiles are local to this browser. Shared accounts and invitations are planned.')}<div>${entries(pairs(11).map(([q,a],i)=>[q,/How do I get started/.test(q)?'Select Get Started to create a profile on this device, then open the family portal.':a]))}</div></section>`
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}))
 function render(){
  closeMenus();observer.disconnect()
@@ -118,27 +111,22 @@ function render(){
  }
  if(route==='group')route='platform'
  let content
- if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('Cklan',...notices[route])}${cta(route==='policy'?'privacy':'faq',route==='policy'?'Privacy & security':'Read FAQs')}</section>`
+ if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('Cklan',...notices[route])}${cta('faq','Read FAQs')}</section>`
  else switch(route){
  case 'features':content=focus;break
  case 'resources':content=seasons+directory();break
  case 'philosophy':content=philosophy+fullness;break
- case 'cobridey':case 'orchard':{
- const n=route==='orchard'?2:0,[name,title,...copy]=products[n]
- content=split(intro(name,clean(title))+paragraphs(copy)+cta('suite','Explore CLANOR GROUP'),artwork(10+n));break
- }
  case 'platform':content=directory();break
  case 'topic':content=topic(topics[i]?i:0);break
  case 'how':content=how+faq;break
- case 'story':content=split(intro('About Cklan',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy+suite;break
- case 'suite':content=suite+fullness;break
+ case 'story':content=split(intro('About Cklan',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy;break
  case 'privacy':content=privacyPage;break
  case 'faq':content=faq;break
  default:content=landing
  }
  const home=content.startsWith(hero)
  document.body.classList.toggle('home',home)
- $('main').innerHTML=content+(home?end:end+newsletter)
+ $('main').innerHTML=content+end
 
  if($('#feature'))selectTopic(0)
  document.title='Cklan — '+(home?'Everything that makes a family.':$('h2').innerText)
