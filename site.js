@@ -18,7 +18,7 @@ const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
 const routes=['how','features','privacy','faq','story','philosophy','suite','cobridey','orchard','resources','faq','contact','feedback','partnerships','policy','terms','cookies']
 let routeIndex=0
-$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore FOLKS</strong>${menu}</div>`+brief[14].slice(15,-2).filter(l=>l!=='FOLKS Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
+$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,4).join('<br>')}</p></div><div><strong>Explore Cklan</strong>${menu}</div>`+brief[14].slice(15,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
  $('#dropdown').hidden=true
  $('nav').classList.remove('open')
@@ -40,7 +40,7 @@ const hero=`<div class="stage"><section class="hero">
 <h1>Everything that<br>makes <em>a family.</em></h1><p>${brief[1][2]}</p></div>
 </section><div class="controls"><div><span>↓</span> Scroll to discover</div></div></div>`
 const paragraphs=lines=>lines.map(l=>`<p>${clean(l)}</p>`).join('')
-const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About FOLKS')}</section>`
+const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About Cklan')}</section>`
 function directory(){
  return `<section class="directory">${intro('Explore the platform','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}<div class="catalog"><div>${topics.map((t,i)=>`<button onclick="this.focus();selectTopic(${i})"><sup>${num(i+1)}</sup>${t.name}<span>↗</span></button>`).join('')}</div><article id="feature"></article></div></section>`
 }
@@ -59,10 +59,10 @@ const how=split(intro('How it works',brief[7][0],brief[7][3])+accordion(7)+cta('
 const privacy=`<section class="center">${intro('Privacy & security',brief[9][0],brief[9][3])}${cta('privacy','Learn About Privacy & Security')}</section>`
 const products=brief[10].join('\n').split('### ').slice(1).map(p=>p.split('**Discover')[0].trim().split('\n'))
 const suite=`<section class="sand suite">${intro('CLANOR Group',brief[10][0],brief[10][1])}<div>${products.map(([a,b],i)=>`<article>${artwork(10+i)}<h3>${a}</h3><p>${clean(b)}</p>${link(['cobridey','platform','orchard'][i],'Discover '+a+' ↗')}</article>`).join('')}</div>${cta('suite','Explore CLANOR GROUP')}</section>`
-const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with FOLKS')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
+const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with Cklan')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
 const newsletter=split(intro('Newsletter',brief[13][0],brief[13][1]),'<div class="subscribe"><input type="email" disabled placeholder="Email Address" aria-label="Email Address"><button disabled class="btn">Subscribe</button></div><p>Subscriptions are coming soon. No emails are collected.</p>','sand')
 
-const list=(title,rows)=>`<section class="list">${intro('FOLKS',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
+const list=(title,rows)=>`<section class="list">${intro('Cklan',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
  const t=topics[i]
  return split(intro(t.name,t.headline,t.copy+" "+t.more)+cta('start-'+i,'Get Started'),artwork(i),'sand')+list('Inside '+t.name,[['Features & capabilities','<ul>'+t.features.map(x=>'<li>'+x+'</li>').join('')+'</ul>'],...ids[i].map(n=>[areas[n-1].title,`<p>${areas[n-1].description}</p><ul>${areas[n-1].features.map(x=>`<li>${x}</li>`).join('')}</ul>`])])+`<section class="center sand">${intro('A first step',tasks[i])}${cta('topic-'+((i+1)%10),'Next · '+topics[(i+1)%10].name)}</section>`
@@ -96,7 +96,7 @@ function dimensions(){
 }
 const landing=hero+
  `<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}</section>
- <section class="dimensions sand">${intro('Explore FOLKS','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
+ <section class="dimensions sand">${intro('Explore Cklan','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
  ${dimensions()}</section>`+
  readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
  split(intro('Every generation',brief[6][0],brief[6][1])+artwork(11),entries(pairs(6)),'journal sand')+
@@ -113,7 +113,7 @@ function render(){
  }
  if(route==='group')route='platform'
  let content
- if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('FOLKS',...notices[route])}${cta(route==='policy'?'privacy':'faq',route==='policy'?'Privacy & security':'Read FAQs')}</section>`
+ if(Object.hasOwn(notices,route))content=`<section class="center sand">${intro('Cklan',...notices[route])}${cta(route==='policy'?'privacy':'faq',route==='policy'?'Privacy & security':'Read FAQs')}</section>`
  else switch(route){
  case 'features':content=focus;break
  case 'resources':content=seasons+directory();break
@@ -125,7 +125,7 @@ function render(){
  case 'platform':content=directory();break
  case 'topic':content=topic(topics[i]?i:0);break
  case 'how':content=how+faq;break
- case 'story':content=split(intro('About FOLKS',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy+suite;break
+ case 'story':content=split(intro('About Cklan',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy+suite;break
  case 'suite':content=suite+fullness;break
  case 'privacy':content=privacyPage;break
  case 'faq':content=faq;break
@@ -136,7 +136,7 @@ function render(){
  $('main').innerHTML=content+(home?end:end+newsletter)
 
  if($('#feature'))selectTopic(0)
- document.title='FOLKS — '+(home?'Everything that makes a family.':$('h2').innerText)
+ document.title='Cklan — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
  document.querySelectorAll('main>section:not(:first-child):not(.dimensions):not(.journal), .home main article:not(.suite article,.chapter)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
