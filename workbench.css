@@ -489,7 +489,6 @@ html.calm #gcontent{animation:none}
 .wtable .wth *{color:#fff}
 .wrow{border-radius:10px;padding:.55rem .6rem;transition:background .15s}.wrow:hover{background:var(--a2)}
 .wbars .wline,.wline{border-radius:12px;transition:background .15s}.wline:hover{background:var(--a2)}
-.wline i,.wbar i,.wbars i{background:linear-gradient(90deg,var(--a1),hsl(calc(var(--ah) + 40) 85% 55%))!important}
 .lx-body .chip,.dtag{background:var(--a2);color:var(--a1)}
 .wfeat>summary>span{background:linear-gradient(135deg,var(--a1),hsl(calc(var(--ah) + 30) 80% 35%));color:#fff}
 .wfeat[open]{box-shadow:0 24px 50px -28px var(--a1)}
@@ -516,9 +515,9 @@ html.calm #gcontent{animation:none}
 #session{display:flex;align-items:center;gap:10px}
 /* ---- Dark background ---- */
 html.dark{background:#0d0206;filter:invert(1) hue-rotate(180deg)}
-html.dark img,html.dark video,html.dark canvas,html.dark .gbanner,html.dark .dpic,html.dark .ci,html.dark .wtile:after,html.dark .rail button.active,html.dark .rail button[aria-current],html.dark .btn,html.dark #logout,html.dark .gprimary,html.dark .go,html.dark .demoTag,html.dark .wfeat>summary>span,html.dark .logo svg,html.dark .house img,html.dark [style*="background:#"],html.dark [style*="background:hsl"],html.dark .pa-sw,html.dark .swatch{filter:invert(1) hue-rotate(180deg)}
+html.dark img,html.dark video,html.dark canvas,html.dark .gbanner,html.dark .dpic,html.dark .ci,html.dark .wtile:after,html.dark .rail button.active,html.dark .rail button[aria-current],html.dark .btn,html.dark #logout,html.dark .gprimary,html.dark .go,html.dark .demoTag,html.dark .wfeat>summary>span,html.dark .logo svg,html.dark .house img,html.dark [style*="background:#"],html.dark [style*="background:hsl"],html.dark .pa-sw,html.dark .swatch{filter:hue-rotate(180deg) invert(1)}
 html.dark body{background:#fff}
-html.dark .wnet,html.dark .wstatement,html.dark .wvision>div,html.dark .widentity,html.dark .wprivacy,html.dark .wmeals button,html.dark .wcol h6 b,html.dark .wreports button,html.dark .wcadd button,html.dark .privacyBox,html.dark .tv-matrix th,html.dark .wtable .wth,html.dark .wcard:before,html.dark .lx-ic,html.dark .wbadge,html.dark .wev{filter:invert(1) hue-rotate(180deg)}
+html.dark .wnet,html.dark .wstatement,html.dark .wvision>div,html.dark .widentity,html.dark .wprivacy,html.dark .wmeals button,html.dark .wcol h6 b,html.dark .wreports button,html.dark .wcadd button,html.dark .privacyBox,html.dark .tv-matrix th,html.dark .wtable .wth,html.dark .wcard:before,html.dark .lx-ic,html.dark .wbadge,html.dark .wev{filter:hue-rotate(180deg) invert(1)}
 #gcontent>small{display:flex;width:fit-content;margin-bottom:8px}
 #gcontent>h3{display:block}
 /* ---- Never let a text panel squeeze its words into a sliver ---- */
@@ -537,9 +536,12 @@ html.dark .wnet,html.dark .wstatement,html.dark .wvision>div,html.dark .widentit
 /* dark mode touch-ups */
 html.dark .gbanner img{filter:drop-shadow(0 18px 30px #0007)}
 html.dark .wtile:after{opacity:.12}
-html.dark .wline i,html.dark .wbar i,html.dark .wbars i,html.dark .wtally i,html.dark .wchart i{filter:invert(1) hue-rotate(180deg)}
-html.dark .wcard>h4:before{filter:invert(1) hue-rotate(180deg)}
-.wline i,.wbar i,.wbars i{background:linear-gradient(90deg,#c5051c,#e8330a 60%,#ff7a1a)!important}
+html.dark .wtally i,html.dark .wchart i{filter:hue-rotate(180deg) invert(1)}
+html.dark .wcard>h4:before{filter:hue-rotate(180deg) invert(1)}
 html.dark #gcontent>h3{background:none;-webkit-text-fill-color:#2a0610;color:#2a0610}
 html.dark .wtile strong{background:none;-webkit-text-fill-color:#2a0610}
 html.dark .wtile.bad strong{-webkit-text-fill-color:#a30060}
+
+/* Every progress bar: one red-to-orange fill */
+.wbar u,.wbar.bad u,.wmeter u,.wmeter.warn u,.wmeter.bad u,.lx-meter i,.lx-track i{background:linear-gradient(90deg,#d90b0d,#fe5100)!important}
+html.dark .wbar u,html.dark .wmeter u,html.dark .lx-meter i,html.dark .lx-track i{filter:hue-rotate(180deg) invert(1)}
