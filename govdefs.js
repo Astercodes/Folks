@@ -14,6 +14,7 @@ import {LEGALFORMS,LEGAL} from './ldefs.js'
 import {PROJFORMS,PROJ} from './pdefs.js'
 import {EXTFORMS,EXT} from './xdefs.js'
 import {HOSPFORMS,HOSP} from './qdefs.js'
+import {TRAVFORMS,TRAV} from './tdefs.js'
 const FORMS={
  template:'f=tname:Template:Faith-centred/Secular/Concise,scope:Applies to; dl=Adopted on; sg=1',
  article:'f=ref:Number,atype:Type:Article/Clause/Provision/Preamble,heading:Heading; dl=Effective from; ap=1',
@@ -83,7 +84,7 @@ const FORMS={
 }
 const parse=line=>{const o={};line.split(';').map(s=>s.trim()).forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});return o}
 const cache={}
-export const formSpec=key=>cache[key]||(cache[key]=(()=>{const o=parse(FORMS[key]||MFORMS[key]||FFORMS[key]||OFORMS[key]||SFORMS[key]||HFORMS[key]||NFORMS[key]||CFORMS[key]||HRFORMS[key]||DFORMS[key]||SAFEFORMS[key]||LEGALFORMS[key]||PROJFORMS[key]||EXTFORMS[key]||HOSPFORMS[key]),fields=parseFields(o.f),def={};fields.forEach(f=>{if(o[f.k]!==undefined)def[f.k]=o[f.k]});return {kind:'gov',form:key,o,fields,def,xkind:o.xk||'',dl:o.dl||'Due or review date',dated:o.dated==='1'?1:0,ap:o.ap==='1',sg:o.sg==='1',vote:o.vote==='1',mt:o.mt==='1',act:o.act||'',v:'',cat:FORMS[key]?0:MFORMS[key]?1:FFORMS[key]?2:OFORMS[key]?3:SFORMS[key]?5:HFORMS[key]?6:NFORMS[key]?7:CFORMS[key]?8:HRFORMS[key]?9:DFORMS[key]?10:SAFEFORMS[key]?11:LEGALFORMS[key]?12:PROJFORMS[key]?13:EXTFORMS[key]?14:15}})())
+export const formSpec=key=>cache[key]||(cache[key]=(()=>{const o=parse(FORMS[key]||MFORMS[key]||FFORMS[key]||OFORMS[key]||SFORMS[key]||HFORMS[key]||NFORMS[key]||CFORMS[key]||HRFORMS[key]||DFORMS[key]||SAFEFORMS[key]||LEGALFORMS[key]||PROJFORMS[key]||EXTFORMS[key]||HOSPFORMS[key]||TRAVFORMS[key]),fields=parseFields(o.f),def={};fields.forEach(f=>{if(o[f.k]!==undefined)def[f.k]=o[f.k]});return {kind:'gov',form:key,o,fields,def,xkind:o.xk||'',dl:o.dl||'Due or review date',dated:o.dated==='1'?1:0,ap:o.ap==='1',sg:o.sg==='1',vote:o.vote==='1',mt:o.mt==='1',act:o.act||'',v:'',cat:FORMS[key]?0:MFORMS[key]?1:FFORMS[key]?2:OFORMS[key]?3:SFORMS[key]?5:HFORMS[key]?6:NFORMS[key]?7:CFORMS[key]?8:HRFORMS[key]?9:DFORMS[key]?10:SAFEFORMS[key]?11:LEGALFORMS[key]?12:PROJFORMS[key]?13:EXTFORMS[key]?14:HOSPFORMS[key]?15:16}})())
 // [module title, prompt, view, [feature, form]...]
 export const GOV=[
 ['Family Constitution','Article 1 · Our purpose','constitution',[['Constitution creation and customisable templates','template'],['Articles, clauses and provisions','article'],['Family rights and obligations','right'],['Member review and approval','review'],['Digital acknowledgement and signatures','signature'],['Amendments and version history','amendment']]],
@@ -129,6 +130,8 @@ export const EXTM=EXT.map(([t,p,v,a,f])=>[t,p,v,f])
 export const EXT_ACCESS=EXT.map(m=>m[3])
 export const HOSPM=HOSP.map(([t,p,v,a,f])=>[t,p,v,f])
 export const HOSP_ACCESS=HOSP.map(m=>m[3])
-export const MODS=[GOV,MARS,FINS,OPSM,[],SPIM,HEALTHM,FOODM,CALM,HRM,DOCM,SAFEM,LEGALM,PROJM,EXTM,HOSPM]
+export const TRAVM=TRAV.map(([t,p,v,a,f])=>[t,p,v,f])
+export const TRAV_ACCESS=TRAV.map(m=>m[3])
+export const MODS=[GOV,MARS,FINS,OPSM,[],SPIM,HEALTHM,FOODM,CALM,HRM,DOCM,SAFEM,LEGALM,PROJM,EXTM,HOSPM,TRAVM]
 export const govCatalog=(c=0)=>MODS[c].map(([title,prompt,view,feats])=>({title,prompt,features:feats.map(f=>f[0]),spec:{kind:'gov',gov:true,cat:c,view,v:'gov-'+view,forms:feats.map(f=>f[1]),fields:[],def:{},o:{},dl:'Date',dated:0}}))
 export const govFeatureSpec=(m,feature,c=0)=>{const mod=MODS[c]?.[m];if(!mod)return null;const i=Math.max(0,mod[3].findIndex(f=>f[0]===feature));return formSpec(mod[3][i][1])}

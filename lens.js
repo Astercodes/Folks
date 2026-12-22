@@ -15,11 +15,17 @@ const ICON={
  roster:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 11a3 3 0 100-6M18 20c0-3-1-5-3-6"/>',
  notes:'<path d="M6 5h12v14l-3-2-3 2-3-2-3 2z"/><path d="M9 9h6M9 12h4"/>',
  cards:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ range:'<path d="M4 7h9M8 12h12M6 17h8"/><circle cx="4" cy="7" r="1"/>',
+ budget:'<path d="M5 19V9M12 19V5M19 19v-7"/>',
+ figures:'<path d="M5 18V12M10 18V7M15 18v-8M20 18V4"/>',
+ lanes:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="8" cy="18" r="1.6"/>',
+ chips:'<rect x="3" y="5" width="10" height="5" rx="2.5"/><rect x="9" y="13" width="12" height="5" rx="2.5"/>',
+ dossier:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
  table:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>'
 }
 const svg=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`
-const LABEL={ledger:'Log a payment',timeline:'Schedule',board:'New item',todo:'Add task',checklist:'New checklist',gauges:'Record a reading',stock:'Add stock',heat:'Add a risk',roster:'Add a person',notes:'Write an entry',cards:'Add card',table:'Add'}
-const EMPTY={ledger:'No payments logged yet. Paid items will appear here and count in Family Finance.',timeline:'Nothing scheduled. Dates you add will line up here.',board:'Nothing on the board yet.',todo:'Nothing to do. Add a task to get started.',checklist:'No checklists yet.',gauges:'No readings yet.',stock:'No stock recorded.',heat:'No risks recorded.',roster:'Nobody added yet.',notes:'Nothing written yet.',cards:'Nothing filed yet.',table:'Nothing recorded yet.'}
+const LABEL={ledger:'Log a payment',timeline:'Schedule',board:'New item',todo:'Add task',checklist:'New checklist',gauges:'Record a reading',stock:'Add stock',heat:'Add a risk',roster:'Add a person',notes:'Write an entry',cards:'Add card',range:'Add period',budget:'Add amount',figures:'Add figures',lanes:'Add entry',chips:'Add',dossier:'Add record',table:'Add'}
+const EMPTY={ledger:'No payments logged yet. Paid items will appear here and count in Family Finance.',timeline:'Nothing scheduled. Dates you add will line up here.',board:'Nothing on the board yet.',todo:'Nothing to do. Add a task to get started.',checklist:'No checklists yet.',gauges:'No readings yet.',stock:'No stock recorded.',heat:'No risks recorded.',roster:'Nobody added yet.',notes:'Nothing written yet.',cards:'Nothing filed yet.',range:'No periods recorded.',budget:'No amounts recorded.',figures:'No figures recorded.',lanes:'Nobody has an entry yet.',chips:'Nothing listed yet.',dossier:'Nothing on file yet.',table:'Nothing recorded yet.'}
 
 export function kindOf(spec){
  if(!spec)return 'table'
@@ -31,12 +37,19 @@ export function kindOf(spec){
  if(spec.xkind==='event')return 'timeline'
  if(stage&&stage.o&&stage.o.length>=3)return 'board'
  if(stage&&stage.o&&stage.o.length===2)return 'todo'
+ if(f.filter(x=>x.t==='date').length>=2)return 'range'
  if(f.some(x=>/^(percent|progress|score|rating|done|raised)$/.test(x.k)))return 'gauges'
  if(f.some(x=>x.k==='phone'||x.k==='email'))return 'roster'
  if(f.some(x=>x.t==='textarea'&&x.k!=='notes'))return 'notes'
  if(spec.dl&&/^(due|next|expires|renew|renewal|deadline|appointment|starts?|when|review|target|valid)/i.test(spec.dl))return 'timeline'
- if(f.filter(x=>x.t==='select').length>=1&&f.length>=3)return 'cards'
- return 'table'
+  if(f.filter(x=>x.t==='select').length>=1&&f.length>=3)return 'cards'
+ const mo=f.filter(x=>x.t==='money'),nu=f.filter(x=>x.t==='number'),me=f.filter(x=>x.t==='member')
+ const body=f.filter(x=>!['notes','stage','who','steps','time'].includes(x.k)&&x.t!=='member')
+ if(nu.length>=2)return 'figures'
+ if(mo.length)return 'budget'
+ if(me.length&&body.length<=3)return 'lanes'
+ if(body.length<=2&&!f.some(x=>x.t==='textarea'&&x.k!=='notes'))return 'chips'
+ return 'dossier'
 }
 const val=(r,k)=>d(r,k)
 const initials=n=>String(n||'?').replace(/^(Mr|Mrs|Dr|Aunt|Uncle|Pastor|Chief|Pa|Mama|Grandpa|Grandma|Barrister)\.?\s+/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
@@ -111,6 +124,30 @@ export function workspace(D){
   const groups=[...new Set(recs.map(r=>d(r,sel.k)||'Other'))]
   head=`${recs.length} ${recs.length===1?'record':'records'} · ${groups.length} ${esc(sel.l.toLowerCase())}`
   body=groups.map(g=>`<h6 class="lx-sub">${esc(g)} · ${recs.filter(r=>(d(r,sel.k)||'Other')===g).length}</h6><div class="lx-tiles">${recs.filter(r=>(d(r,sel.k)||'Other')===g).map(r=>`<div class="lx-tile">${open(r,`<strong>${esc(r.title)}</strong>${rest.map(c=>d(r,c.k)?`<small><b>${esc(c.l)}</b> ${esc(c.t==='money'?money(num(d(r,c.k))):d(r,c.k))}</small>`:'').join('')}<em>${r.date?fd(r.date)+' · ':''}${metaOf(r)}</em>`)}${chip(r)}</div>`).join('')}</div>`).join('')
+ }else if(kind==='range'){
+  const [a,b2]=f.filter(x=>x.t==='date'),rs=recs.filter(r=>d(r,a.k)||r.date),st=r=>d(r,a.k)||r.date,en=r=>d(r,b2.k)||st(r)
+  const lo=rs.map(st).sort()[0]||t,hi=rs.map(en).sort().slice(-1)[0]||t,span=Math.max(1,diff(hi,lo))
+  head=`${recs.length} ${recs.length===1?'period':'periods'} · ${esc(fd(lo))} to ${esc(fd(hi))}`
+  body=`<div class="lx-range">${rs.map(r=>{const l=Math.round(100*diff(st(r),lo)/span),w=Math.max(4,Math.round(100*(diff(en(r),st(r))||1)/span));return `<div class="lx-rg">${open(r,`<span>${esc(r.title)}<em>${esc(fd(st(r)))} → ${esc(fd(en(r)))}${metaOf(r)?' · '+metaOf(r):''}</em>`)}<div class="lx-track"><i style="left:${Math.min(l,96)}%;width:${Math.min(w,100-Math.min(l,96))}%"></i></div></div>`}).join('')}</div>`
+ }else if(kind==='budget'){
+  const [m1,m2]=f.filter(x=>x.t==='money'),v1=r=>num(d(r,m1.k)),v2=r=>m2?num(d(r,m2.k)):0,mx=Math.max(1,...recs.map(r=>Math.max(v1(r),v2(r))))
+  head=m2?`${esc(m1.l)} <b>${money(sum(recs,v1))}</b> · ${esc(m2.l)} ${money(sum(recs,v2))}`:`Total <b>${money(sum(recs,v1))}</b>`
+  body=`<div class="lx-bud">${recs.map(r=>`<div class="lx-bd">${open(r,`<span>${esc(r.title)}<em>${metaOf(r)}</em>`)}<div class="lx-pair"><div><i style="width:${Math.round(100*v1(r)/mx)}%"></i><b>${money(v1(r))}</b></div>${m2?`<div class="two ${v2(r)>v1(r)&&v1(r)?'over':''}"><i style="width:${Math.round(100*v2(r)/mx)}%"></i><b>${money(v2(r))}</b></div>`:''}</div></div>`).join('')}</div>${m2?`<p class="lx-key"><u></u>${esc(m1.l)} <u class="b"></u>${esc(m2.l)}</p>`:''}`
+ }else if(kind==='figures'){
+  const ns=f.filter(x=>x.t==='number').slice(0,4)
+  head=`${recs.length} ${recs.length===1?'record':'records'} · ${ns.map(x=>esc(x.l)+' '+sum(recs,r=>num(d(r,x.k)))).slice(0,2).join(' · ')}`
+  body=`<div class="lx-figs">${recs.map(r=>`<div class="lx-fig">${open(r,`<strong>${esc(r.title)}</strong><em>${metaOf(r)}</em>`)}<div>${ns.map(x=>`<span><b>${num(d(r,x.k))}</b><small>${esc(x.l)}</small></span>`).join('')}</div></div>`).join('')}</div>`
+ }else if(kind==='lanes'){
+  const mf=f.find(x=>x.t==='member'),by=new Map();recs.forEach(r=>{const k=d(r,mf.k)||r.owner||'Unassigned';(by.get(k)||by.set(k,[]).get(k)).push(r)})
+  head=`${recs.length} across ${by.size} ${by.size===1?'person':'people'}`
+  body=`<div class="lx-lanes">${[...by].map(([k,a])=>`<div class="lx-lane"><span class="lx-av" style="--h:${hue(k)}">${esc(initials(k))}</span><div><h6>${esc(k)} <b>${a.length}</b></h6>${a.map(r=>`<div class="lx-lr">${open(r,`<strong>${esc(r.title)}</strong><em>${[mainField(spec,r),r.date?fd(r.date):''].filter(Boolean).map(esc).join(' · ')}</em>`)}${chip(r)}</div>`).join('')}</div></div>`).join('')}</div>`
+ }else if(kind==='chips'){
+  head=`${recs.length} ${recs.length===1?'entry':'entries'}`
+  body=`<div class="lx-chips">${recs.map(r=>`<span class="lx-pill">${open(r,`<strong>${esc(r.title)}</strong>${mainField(spec,r)?`<em>${esc(cut(mainField(spec,r),40))}</em>`:''}`)}</span>`).join('')}</div>`
+ }else if(kind==='dossier'){
+  const cols=f.filter(x=>!['notes','stage','who','steps','time'].includes(x.k)).slice(0,5),tf=f.find(x=>x.t==='textarea'&&x.k!=='notes')
+  head=`${recs.length} ${recs.length===1?'record':'records'} on file`
+  body=`<div class="lx-doss">${recs.map(r=>`<article class="lx-dc">${open(r,`<strong>${esc(r.title)}</strong><em>${[r.date?fd(r.date):'',metaOf(r)].filter(Boolean).join(' · ')}</em>`)}<dl>${cols.map(c=>d(r,c.k)?`<div><dt>${esc(c.l)}</dt><dd>${esc(c.t==='money'?money(num(d(r,c.k))):cut(d(r,c.k),90))}</dd></div>`:'').join('')}</dl>${tf&&d(r,tf.k)?`<p>${esc(cut(d(r,tf.k),140))}</p>`:''}</article>`).join('')}</div>`
  }else{
   const cols=f.filter(x=>!['notes','stage','who','steps','time'].includes(x.k)&&x.t!=='textarea').slice(0,4)
   head=`${recs.length} ${recs.length===1?'record':'records'}`

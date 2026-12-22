@@ -14,14 +14,15 @@ import './lviews.js'
 import './pviews.js'
 import './xviews.js'
 import './qviews.js'
+import './tviews.js'
 import {workspace} from './lens.js'
-import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS} from './govdefs.js'
-const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS]
+import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS} from './govdefs.js'
+const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,null,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
-const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
+const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15||index===16?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
 if(demoHousehold)vault=demoHousehold(catalog)
 const demo=vault.demo===true
 let year=''
@@ -48,7 +49,7 @@ const familyPeople=()=>vault.data.members?.length?vault.data.members:demo?DEFAUL
 const people=()=>FAM(category)?familyPeople():PC(category)?partners().map(name=>({name,role:'Spouse',vote:true})):familyPeople()
 let viewer=''
 const who=()=>viewer&&pset().includes(viewer)?viewer:pset()[0]
-const FAM=n=>n===5||n===6||n===7||n===8||n===9||n===10||n===11||n===12||n===13||n===14||n===15
+const FAM=n=>n===16||n===5||n===6||n===7||n===8||n===9||n===10||n===11||n===12||n===13||n===14||n===15
 const GC=n=>n<4||FAM(n)
 const PC=n=>n===1||n===2||FAM(n)
 const WB=n=>n>3&&!FAM(n)
@@ -58,16 +59,16 @@ const ctx=()=>{const p=people();hooks.setPeople(p);return {people:p,viewer:who()
 const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 const mineR=r=>!r.owner||['Both','Unassigned'].includes(r.owner)||sameN(r.owner,who())
-const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
+const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15&&r.category!==16)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
 const calHidden=r=>{if(r.category!==8)return false;const v=r.data?.visible;if(!v||v==='Whole family'||mineR(r))return false;const P=familyPeople(),me=P.find(p=>sameN(p.name,who())),par=me&&/parent|head/i.test(me.role);if(v==='Parents only')return !par;const raw=[r.data.who,r.data.with,r.data.child,r.data.driver].join(',');return !(par||new RegExp('\\b'+who().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
 const hrParent=()=>{const me=familyPeople().find(p=>sameN(p.name,who()));return me?/parent|head/i.test(me.role):role==='Admin'}
 const hrConf=r=>r.category===9&&govFeatureSpec(r.m,r.feature,9)?.o?.conf==='1'
-const prjConf=r=>(r.category>=13&&r.category<=15)&&govFeatureSpec(r.m,r.feature,r.category)?.o?.conf==='1'
+const prjConf=r=>(r.category>=13&&r.category<=16)&&govFeatureSpec(r.m,r.feature,r.category)?.o?.conf==='1'
 const legConf=r=>r.category===12&&govFeatureSpec(r.m,r.feature,12)?.o?.conf==='1'
 const secConf=r=>r.category===11&&govFeatureSpec(r.m,r.feature,11)?.o?.conf==='1'
-function allowed(r){if(r.category>=13&&r.category<=15){if(prjConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)}
+function allowed(r){if(r.category>=13&&r.category<=16){if(prjConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)}
 if(r.category===12){if(legConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)||(hrParent()&&!mineR(r)&&legConf(r)&&r.access==='Private'&&!/Grandpa|Grandma/.test(r.owner||''))}if(r.category===11){if(secConf(r)&&!hrParent())return false;return r.access==='Together'||mineR(r)||guardianCan(r)}if(r.category===9)return hrParent()||!hrConf(r);if(calHidden(r))return false;return PC(r.category)?r.access==='Together'||mineR(r)||guardianCan(r):role==='Admin'||r.access!=='Private'}
-function editable(r){if(r.category>=13&&r.category<=15)return mineR(r)||guardianCan(r)||hrParent();
+function editable(r){if(r.category>=13&&r.category<=16)return mineR(r)||guardianCan(r)||hrParent();
 if(r.category===9)return hrParent();if(r.category===11)return mineR(r)||guardianCan(r)||(hrParent()&&r.access==='Together');if(r.category===12)return mineR(r)||guardianCan(r)||(hrParent()&&legConf(r)&&!/Grandpa|Grandma/.test(r.owner||''));return PC(r.category)?mineR(r)||guardianCan(r):role==='Admin'||r.access==='Can edit'}
 const REC=['k_sched','d_sched','ms_anniv','ms_remind','p_remind','cm_remind']
 const recDate=h=>{const r=h.at(-1);if(r.category!==1||r.status==='Complete'||!r.data?.freq)return r.date;const f=specOf({...r,id:0})?.form;return REC.includes(f)?nextDate(r.date,({Annual:'Yearly',Yearly:'Yearly',Monthly:'Monthly',Weekly:'Weekly',Daily:'Daily'})[r.data.freq]||'Once',day(0)):r.date}
@@ -181,7 +182,7 @@ function show(i){
  inside('.gscroll').scrollTop=0
 }
 function featureSections(i,m){
- if(['dashboard','m-dashboard','f-dashboard'].includes(m.spec.view))return `<div class="gtitle"><h4>Recent activity</h4></div>${rows(visibleRecords().sort((a,b)=>b.time-a.time).slice(0,12))}`
+ if(/dashboard$/.test(m.spec.view||''))return `<div class="gtitle"><h4>Recent activity</h4></div>${rows(visibleRecords().sort((a,b)=>b.time-a.time).slice(0,12))}`
  const recs=visibleRecords().filter(r=>r.m===i)
  const t=day(0),cx=ctx()
  const deps={status:r=>{const sp=specOf(r);return sp?hooks.status(sp,r,t):null},meta:r=>{const sp=specOf(r);return sp?metaLine(sp,r,t):(r.owner||'')},acts:r=>{const sp=specOf(r);const ac=sp?actionsFor(sp,r,t,cx).filter(a=>editable(r)||a.any):[];return ac.length?`<div class="gqs">${ac.map(a=>`<button class="gq ${a.tone||''}" data-act="quick" data-id="${r.id}" data-q="${safe(a.a)}">${safe(a.label)}</button>`).join('')}</div>`:''}}
