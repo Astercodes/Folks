@@ -269,3 +269,7 @@ details.wreport summary{cursor:pointer;font:700 15px Inter;color:#4a0b40;display
 .whrt th:first-child,.whrt td:first-child{text-align:left}
 .whrt td{padding:9px 10px;border-bottom:1px solid #f3e1ef;text-align:right;white-space:nowrap}
 .whrt small{color:#6a1257}
+.wgantt{display:grid;gap:10px}.wgr{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:10px;align-items:center;font:600 13px Inter}
+.wgt{position:relative;height:18px;background:#faf3f8;border-radius:9px}.wgb{position:absolute;top:2px;bottom:2px;border-radius:7px;background:#6a1257}
+.wgb.done{background:#2f9e44}.wgb.late{background:#d6007a}.wgtoday{position:absolute;top:-3px;bottom:-3px;width:2px;background:#b8f000}
+@media(max-width:700px){.wgr{grid-template-columns:1fr}.wboard[style]{grid-template-columns:1fr 1fr!important}}
