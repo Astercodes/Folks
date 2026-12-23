@@ -17,6 +17,7 @@ import {seedHospitality} from './qseed.js'
 import {seedTravel} from './tseed.js'
 import {seedCulture} from './useed.js'
 import {seedCare} from './wseed.js'
+import {seedBirth} from './bseed.js'
 import {seedProperty} from './zseed.js'
 import {seedNewMembers} from './famseed.js'
 // Fictional household. Runs entirely in memory, independent of local profiles.
@@ -443,7 +444,7 @@ export function demoHousehold(catalog){
  const owners=[0,1,0,1,1,0,0,0,1,0,1,1,0,0,5,0,1,2,4,0]
  stories.forEach((group,c)=>{
  if(!catalog[c])return
- if(c>4&&c!==5&&c!==6&&c!==7&&c!==8&&c!==9&&c!==10&&c!==11&&c!==12&&c!==13&&c!==14&&c!==15&&c!==16&&c!==17&&c!==18&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
+ if(c>4&&c!==5&&c!==6&&c!==7&&c!==8&&c!==9&&c!==10&&c!==11&&c!==12&&c!==13&&c!==14&&c!==15&&c!==16&&c!==17&&c!==18&&c!==19&&group.length!==catalog[c].length)throw Error('Demo catalogue mismatch in '+c)
  group.slice(0,catalog[c].length).forEach(([title,notes],m)=>{
  const anchor=anchors.findIndex(rx=>rx.test(title))
  const y=anchor<0?(c+m*3)%5:anchor
@@ -519,6 +520,8 @@ export function demoHousehold(catalog){
  seedCulture(records,{today,stamp,offset:n=>relative(n)})
  for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===18)records.splice(i,1)
  seedCare(records,{today,stamp,offset:n=>relative(n)})
+ for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===19)records.splice(i,1)
+ seedBirth(records,{today,stamp,offset:n=>relative(n)})
  for(let i=records.length-1;i>=0;i--)if(records[i].at(-1).category===4)records.splice(i,1)
  seedProperty(records,{today,stamp,offset:n=>relative(n)})
  seedNewMembers(records,{today,stamp,offset:n=>relative(n)})

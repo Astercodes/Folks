@@ -18,16 +18,17 @@ import './tviews.js'
 import './uviews.js'
 import './wviews.js'
 import './zviews.js'
+import './bviews.js'
 import {workspace} from './lens.js'
-import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS,CULT_ACCESS,PCW_ACCESS,PROP_ACCESS} from './govdefs.js'
-const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,PROP_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS,CULT_ACCESS,PCW_ACCESS]
+import {GOV,govCatalog,govFeatureSpec,MAR_ACCESS,FIN_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS,CULT_ACCESS,PCW_ACCESS,PROP_ACCESS,BIRTH_ACCESS} from './govdefs.js'
+const ACCESS=[null,MAR_ACCESS,FIN_ACCESS,null,PROP_ACCESS,SPI_ACCESS,HEALTH_ACCESS,FOOD_ACCESS,CAL_ACCESS,HR_ACCESS,DOC_ACCESS,SAFE_ACCESS,LEGAL_ACCESS,PROJ_ACCESS,EXT_ACCESS,HOSP_ACCESS,TRAV_ACCESS,CULT_ACCESS,PCW_ACCESS,BIRTH_ACCESS]
 import {TEMPLATES,lines as glines} from './govviews.js'
 import {hooks,specOf,specFor,fieldInputs,readData,steps,stepsText,metaLine,badgeFor,actionsFor,applyAction,moduleView,categoryView,num,dv} from './workbench.js'
 import {rateTable} from './currency.js'
 import {ICON,HUE,ART} from './icons.js'
 export function portal(vault,{artwork,num,ids,lock,demoHousehold}){
 
-const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15||index===16||index===17||index===18||index===4?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
+const catalog=areas.map((area,index)=>index<4||index===5||index===6||index===7||index===8||index===9||index===10||index===11||index===12||index===13||index===14||index===15||index===16||index===17||index===18||index===19||index===4?govCatalog(index).map((m,k)=>({...m,spec:{...m.spec,m:k}})):area.features.map((title,m)=>({title,prompt:title,features:[title],spec:specFor(index,m)})))
 if(demoHousehold)vault=demoHousehold(catalog)
 const demo=vault.demo===true
 let year=''
@@ -54,33 +55,33 @@ const familyPeople=()=>vault.data.members?.length?vault.data.members:demo?DEFAUL
 const people=()=>FAM(category)?familyPeople():PC(category)?partners().map(name=>({name,role:'Spouse',vote:true})):familyPeople()
 let viewer=''
 const who=()=>viewer&&pset().includes(viewer)?viewer:pset()[0]
-const FAM=n=>n===4||n===18||n===17||n===16||n===5||n===6||n===7||n===8||n===9||n===10||n===11||n===12||n===13||n===14||n===15
+const FAM=n=>n===4||n===19||n===18||n===17||n===16||n===5||n===6||n===7||n===8||n===9||n===10||n===11||n===12||n===13||n===14||n===15
 const GC=n=>n<4||FAM(n)
 const PC=n=>n===1||n===2||FAM(n)
 const WB=n=>n>3&&!FAM(n)
 const dashIndex=()=>Math.max(0,modules.findIndex(m=>/dashboard$/.test(m.spec.view||'')))
 const sameN=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase()
-const ctx=()=>{const p=people();hooks.setPeople(p);return {people:p,viewer:who(),cat:category,reviewYear,today:day(0),everything:everything(),members:memberNames(),areas,household:vault.data.household,weekOffset,titleOf:(c,m)=>catalog[c]?.[m]?.title||''}}
+const ctx=()=>{const p=people();hooks.setPeople(p);return {people:p,viewer:who(),cat:category,reviewYear,today:day(0),everything:everything(),members:memberNames(),areas,household:vault.data.household,pregPause:!!vault.data.settings?.pregPause,weekOffset,titleOf:(c,m)=>catalog[c]?.[m]?.title||''}}
 const records=vault.data.records
 const couple=relationshipTools({safe,rows,day,vault})
 const mineR=r=>!r.owner||['Both','Unassigned'].includes(r.owner)||sameN(r.owner,who())
-const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15&&r.category!==16&&r.category!==17&&r.category!==18&&r.category!==4)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
+const guardianCan=r=>{if(r.category!==6&&r.category!==7&&r.category!==8&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15&&r.category!==16&&r.category!==17&&r.category!==18&&r.category!==19&&r.category!==4)return false;const P=familyPeople(),v=P.find(p=>sameN(p.name,who()));if(!v||!/parent|head/i.test(v.role))return false;const o=P.find(p=>sameN(p.name,r.owner));if(!o)return false;if(/child/i.test(o.role))return true;if(/teen/i.test(o.role))return !specOf({...r,id:0})?.o?.sens;return false}
 const calHidden=r=>{if(r.category!==8)return false;const v=r.data?.visible;if(!v||v==='Whole family'||mineR(r))return false;const P=familyPeople(),me=P.find(p=>sameN(p.name,who())),par=me&&/parent|head/i.test(me.role);if(v==='Parents only')return !par;const raw=[r.data.who,r.data.with,r.data.child,r.data.driver].join(',');return !(par||new RegExp('\\b'+who().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(raw))}
 const hrParent=()=>{const me=familyPeople().find(p=>sameN(p.name,who()));return me?/parent|head/i.test(me.role):role==='Admin'}
 const hrConf=r=>r.category===9&&govFeatureSpec(r.m,r.feature,9)?.o?.conf==='1'
-const prjConf=r=>(r.category===4||(r.category>=13&&r.category<=18))&&govFeatureSpec(r.m,r.feature,r.category)?.o?.conf==='1'
+const prjConf=r=>(r.category===4||(r.category>=13&&r.category<=19))&&govFeatureSpec(r.m,r.feature,r.category)?.o?.conf==='1'
 const legConf=r=>r.category===12&&govFeatureSpec(r.m,r.feature,12)?.o?.conf==='1'
 const secConf=r=>r.category===11&&govFeatureSpec(r.m,r.feature,11)?.o?.conf==='1'
-function allowed(r){if(r.category===4||(r.category>=13&&r.category<=18)){if(prjConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)}
+function allowed(r){if(r.category===4||(r.category>=13&&r.category<=19)){if(prjConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)}
 if(r.category===12){if(legConf(r)&&!hrParent()&&!mineR(r))return false;return r.access==='Together'||mineR(r)||guardianCan(r)||(hrParent()&&!mineR(r)&&legConf(r)&&r.access==='Private'&&!/Grandpa|Grandma/.test(r.owner||''))}if(r.category===11){if(secConf(r)&&!hrParent())return false;return r.access==='Together'||mineR(r)||guardianCan(r)}if(r.category===9)return hrParent()||!hrConf(r);if(calHidden(r))return false;return PC(r.category)?r.access==='Together'||mineR(r)||guardianCan(r):role==='Admin'||r.access!=='Private'}
-function editable(r){if(r.category===4||(r.category>=13&&r.category<=18))return mineR(r)||guardianCan(r)||hrParent();
+function editable(r){if(r.category===4||(r.category>=13&&r.category<=19))return mineR(r)||guardianCan(r)||hrParent();
 if(r.category===9)return hrParent();if(r.category===11)return mineR(r)||guardianCan(r)||(hrParent()&&r.access==='Together');if(r.category===12)return mineR(r)||guardianCan(r)||(hrParent()&&legConf(r)&&!/Grandpa|Grandma/.test(r.owner||''));return PC(r.category)?mineR(r)||guardianCan(r):role==='Admin'||r.access==='Can edit'}
 const REC=['k_sched','d_sched','ms_anniv','ms_remind','p_remind','cm_remind']
 const recDate=h=>{const r=h.at(-1);if(r.category!==1||r.status==='Complete'||!r.data?.freq)return r.date;const f=specOf({...r,id:0})?.form;return REC.includes(f)?nextDate(r.date,({Annual:'Yearly',Yearly:'Yearly',Monthly:'Monthly',Weekly:'Weekly',Daily:'Daily'})[r.data.freq]||'Once',day(0)):r.date}
 const visibleRecords=()=>records.map((h,id)=>({...h.at(-1),id,date:recDate(h)})).filter(r=>(r.category??0)===category&&allowed(r)&&(!year||r.date?.startsWith(year))).sort((a,b)=>b.time-a.time)
 const openRecords=()=>visibleRecords().filter(r=>r.status!=='Complete')
 const lead=()=>[3,7,14,30].includes(Number(vault.data.settings?.lead))?Number(vault.data.settings.lead):7
-const reminders=()=>openRecords().filter(r=>r.remind&&r.date&&r.date<=day(lead())).sort((a,b)=>a.date.localeCompare(b.date))
+const reminders=()=>openRecords().filter(r=>!(r.category===19&&vault.data.settings?.pregPause)).filter(r=>r.remind&&r.date&&r.date<=day(lead())).sort((a,b)=>a.date.localeCompare(b.date))
 function route(n,i){
  return '#area-'+(n+1)+(i>=0?'/feature-'+(i+1):'')
 }
@@ -392,7 +393,7 @@ function showSettings(){
  <div class="srates">${Object.keys(CUR).filter(k=>k!=='USD').map(k=>`<label>1 ${k}<input name="rate_${k}" type="number" step="any" min="0" value="${rateTable()[k]}"> USD</label>`).join('')}</div>
  </section>
  <section class="scard"><h3>Reminders</h3><label>Remind me before a due date${sel('lead',[[3,'3 days before'],[7,'7 days before'],[14,'14 days before'],[30,'30 days before']],st.lead||7)}</label><p class="gnote">Sets the notification bell window and the default wording on every dated record.</p></section>
- <section class="scard"><h3>Privacy</h3><label class="stick"><input type="checkbox" name="privateFirst" ${st.privateFirst?'checked':''}> Start every new personal record as Private</label><p class="gnote">Overrides category defaults, so nothing is shared until you choose to share it. Records you already saved keep their visibility.</p>
+ <section class="scard"><h3>Privacy</h3><label class="stick"><input type="checkbox" name="privateFirst" ${st.privateFirst?'checked':''}> Start every new personal record as Private</label><label class="stick"><input type="checkbox" name="pregPause" ${st.pregPause?'checked':''}> Pause pregnancy reminders, updates and calendar notices</label><p class="gnote">Overrides category defaults, so nothing is shared until you choose to share it. Records you already saved keep their visibility.</p>
  <p class="gnote">${n} family member${n===1?'':'s'} · <a href="#directory">Manage members and roles</a></p></section>
  <section class="scard"><h3>Display</h3><label class="stick"><input type="checkbox" name="bigText" ${st.bigText?'checked':''}> Larger text</label><label class="stick"><input type="checkbox" name="calm" ${st.calm?'checked':''}> Reduce motion and animation</label></section>
  <section class="scard"><h3>Your data</h3><p class="gnote">${rc} record${rc===1?'':'s'} · ${demo?'Fictional household. Everything resets when you refresh.':'Saved encrypted on this device only.'}</p>
@@ -401,7 +402,7 @@ function showSettings(){
  </form></div></div>`
  const f=panel.querySelector('#sform')
  f.onchange=async()=>{const d=new FormData(f);vault.data.household=String(d.get('household')||'').trim()||vault.data.household
-  vault.data.settings={rates:Object.fromEntries(Object.keys(CUR).filter(k=>k!=='USD').map(k=>[k,Number(d.get('rate_'+k))||rateTable()[k]])),currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),bigText:d.has('bigText'),calm:d.has('calm')}
+  vault.data.settings={rates:Object.fromEntries(Object.keys(CUR).filter(k=>k!=='USD').map(k=>[k,Number(d.get('rate_'+k))||rateTable()[k]])),currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),pregPause:d.has('pregPause'),bigText:d.has('bigText'),calm:d.has('calm')}
   applySettings();drawHouse();const hs=sidebar.querySelector('.house strong');if(hs)hs.textContent=vault.data.household||'';try{await vault.save()}catch(e){alert(e.message)}}
  f.onsubmit=e=>e.preventDefault()
  panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Cklan-backup.json')
@@ -499,6 +500,7 @@ panel.onclick=e=>{
  switch(button.dataset.act){
  case 'module':enterArea(category,id);break
  case 'back':enterArea(category,section>=0?section:0);break
+ case 'pregpause':{vault.data.settings={...(vault.data.settings||{}),pregPause:!vault.data.settings?.pregPause};vault.save().catch(e=>alert(e.message));{const top=inside('.gscroll').scrollTop;show(section);inside('.gscroll').scrollTop=top};break}
  case 'alerts':inside('#gquery').value='';show(-2);break
  case 'record':{const c=button.dataset.cat!==undefined?Number(button.dataset.cat):category;if(enterArea(c,records[id].at(-1).m))record(id);break}
  case 'quick':quick(id,button.dataset.q);break

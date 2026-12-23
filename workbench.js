@@ -350,7 +350,7 @@ function conflictList(cf){
 }
 
 // ---------- cross-category helpers ----------
-export const specOf=r=>(r.category??0)>=4&&r.category!==4&&r.category!==5&&r.category!==6&&r.category!==7&&r.category!==8&&r.category!==9&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15&&r.category!==16&&r.category!==17&&r.category!==18?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
+export const specOf=r=>(r.category??0)>=4&&r.category!==4&&r.category!==5&&r.category!==6&&r.category!==7&&r.category!==8&&r.category!==9&&r.category!==10&&r.category!==11&&r.category!==12&&r.category!==13&&r.category!==14&&r.category!==15&&r.category!==16&&r.category!==17&&r.category!==18&&r.category!==19&&r.category!==99?specFor(r.category,r.m):govFeatureSpec(r.m,r.feature,r.category??0)
 const ofKind=(all,kind)=>all.filter(r=>{const s=specOf(r);return s?.kind===kind||s?.xkind===kind})
 const isInc=r=>d(r,'flow')==='Income'||specOf(r)?.o?.inc==='1'
 export function netWorth(all){
@@ -428,7 +428,7 @@ const VIEWS={
  },
  calendar(spec,rs,c){
   const t=c.today,to=addDays(t,45),mk=monthKey(t)
-  const dated=c.everything.filter(r=>open(r)&&r.date&&(specOf(r)?specOf(r).kind==='event'||(r.remind&&specOf(r).dated&&r.category!==19):r.remind))
+  const dated=c.everything.filter(r=>open(r)&&r.date&&(specOf(r)?specOf(r).kind==='event'||(r.remind&&specOf(r).dated&&r.category!==99):r.remind))
   const items=dated.flatMap(r=>specOf(r)?.kind==='event'?occurrences(r,t.slice(0,8)+'01',addDays(t,45)).map(x=>({r,x})):r.date>=t.slice(0,8)+'01'&&r.date<=to?[{r,x:r.date}]:[])
   const cf=conflicts(dated.filter(r=>specOf(r)?.kind==='event'),t,to)
   return tiles([[String(items.filter(i=>i.x>=t&&i.x<=addDays(t,7)).length),'Next 7 days'],[String(items.filter(i=>monthKey(i.x)===mk).length),'This month'],[String(cf.length),'Clashes',cf.length?'bad':'good']])
@@ -491,7 +491,7 @@ export function categoryView(category,rs,c){
  const as=k('asset');if(as.length)out.push(card('Assets',tiles([[money(sum(as,r=>num(d(r,'value')))),'Total value'],[String(as.length),'Items']])))
  const pry=k('prayer');if(pry.length)out.push(card('Prayer life',tiles([[String(pry.filter(r=>!d(r,'answered')&&!specOf(r).o.ans).length),'Still praying'],[String(pry.filter(r=>d(r,'answered')||specOf(r).o.ans).length),'Answered','good']])))
  const kn=k('kin');if(kn.length)out.push(card('Family circle',tiles([[String(kn.length),'Relatives'],[money(sum(kn,r=>num(d(r,'support')))),'Support per month']])))
- if(category===19)out.push(scorecards(c))
+ if(category===99)out.push(scorecards(c))
  return out.join('')
 }
 const modTitle=(c,cat,m)=>c.titleOf?.(cat,m)||''
@@ -512,7 +512,7 @@ function metrics(c){
  const bene=[...groupBy(all.filter(r=>specOf(r)?.v==='beneficiary'),r=>d(r,'account'))].filter(([,a])=>sum(a,r=>num(d(r,'share')))!==100)
  const unins=K('asset').filter(r=>d(r,'insured')==='No')
  const high=all.filter(r=>specOf(r)?.v==='risk'&&d(r,'likelihood')==='High'&&d(r,'impact')==='High')
- const overdue=all.filter(r=>open(r)&&specOf(r)?.dated&&r.date&&r.date<t&&r.category!==19)
+ const overdue=all.filter(r=>open(r)&&specOf(r)?.dated&&r.date&&r.date<t&&r.category!==99)
  const tasks=K('task'),done=sum(tasks,r=>num(d(r,'_done')))
  return {all,t,fin,inc,out,rate:inc?Math.round(100*(inc-out)/inc):0,last3:sum(last3,x=>x.b),prev3:sum(prev3,x=>x.b),docs,expired,soon,monthlySpend,emergency,cover:monthlySpend?emergency/monthlySpend:0,meds,will,bene,unins,high,overdue,tasks,done,nw:netWorth(all)}
 }
@@ -566,7 +566,7 @@ function INTEL(v,c){
  case 'i-projects':{const pr=ofKind(all,'project'),b=sum(pr,r=>num(d(r,'budget'))),s=sum(pr,r=>num(d(r,'spent')))
   return tiles([[String(pr.length),'Projects'],[String(pr.filter(open).length),'Active'],[money(s)+' / '+money(b),'Spent / budget',s>b?'bad':''],[String(pr.filter(r=>open(r)&&r.date&&r.date<t).length),'Behind schedule']])+card('Progress',bars(pr.map(r=>[r.title,num(d(r,'progress'))]),x=>x+'%'))}
  case 'i-risk':{const r=risks(m);return tiles([[String(r.filter(x=>x.sev>=3).length),'High',r.some(x=>x.sev>=3)?'bad':'good'],[String(r.filter(x=>x.sev===2).length),'Medium'],[String(r.filter(x=>x.sev===1).length),'Low']])+card('Vulnerabilities found',r.length?`<div class="wagenda">${r.map(riskRow).join('')}</div>`:empty('No gaps found.'))+note}
- case 'i-obligations':{const to=addDays(t,45),o=all.filter(r=>open(r)&&specOf(r)?.dated&&r.date&&r.date>=t&&r.date<=to&&r.category!==19&&specOf(r).kind!=='event').sort((a,b)=>a.date.localeCompare(b.date))
+ case 'i-obligations':{const to=addDays(t,45),o=all.filter(r=>open(r)&&specOf(r)?.dated&&r.date&&r.date>=t&&r.date<=to&&r.category!==99&&specOf(r).kind!=='event').sort((a,b)=>a.date.localeCompare(b.date))
   return tiles([[String(o.length),'Obligations in 45 days'],[money(sum(o.filter(r=>['bill','entry'].includes(specOf(r).kind)),r=>num(d(r,'amount'))||num(d(r,'fee'))||num(d(r,'cost'))||0)),'With a known cost']])+card('Everything due',o.length?`<div class="wagenda">${o.slice(0,25).map(r=>`<button data-act="record" data-id="${r.id}" data-cat="${r.category}"><time>${fd(r.date)}</time>${esc(r.title)}<em>${esc(c.areas[r.category].title)} · ${rel(r.date,t)}</em></button>`).join('')}</div>`:empty('Nothing due.'))}
  case 'i-resources':{const sp=new Map();ofKind(all,'money').filter(r=>!isInc(r)&&r.date>=addMonths(t,-12)).forEach(r=>{const k=c.areas[r.category].title;sp.set(k,(sp.get(k)||0)+num(d(r,'amount')))})
   const pay=sum(all.filter(r=>specOf(r)?.o.sum==='wage'),r=>num(d(r,'wage')))

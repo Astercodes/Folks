@@ -209,7 +209,7 @@ const brief=[
   [
     "Built for the real work of running a family.",
     "Know where your family stands, what requires attention, what has been accomplished and what lies ahead.",
-    "Cklan is not a folder of forms. Nineteen connected categories hold more than 320 modules and over 4,400 features, and each one is laid out for the job it does.",
+    "Cklan is not a folder of forms. Twenty connected categories hold more than 340 modules and over 4,700 features, and each one is laid out for the job it does.",
     "### A layout for every feature",
     "A vaccination record, a repair pipeline, a rent roll and a wardrobe closet should not look alike. Every feature has its own form and its own view: boards, timelines, ledgers, rosters, gauges, galleries and checklists.",
     "### Private by default",
@@ -261,7 +261,7 @@ const brief=[
     "### 02. Bring your folks together.",
     "Add the people who belong in your family directory and give each a role. Decide what is shared together, private or for parents only.",
     "### 03. Choose what matters to you.",
-    "Browse the nineteen categories, or try the demo family first, and start with the areas that reflect your family's current needs.",
+    "Browse the twenty categories, or try the demo family first, and start with the areas that reflect your family's current needs.",
     "### 04. Bring everything together.",
     "Organise your information, establish routines, coordinate schedules, administer resources and create actionable plans for the life you are building.",
     "### 05. Build, grow and flourish.",
@@ -330,7 +330,7 @@ const brief=[
   [
     "Frequently Asked Questions",
     "### What is Cklan?",
-    "Cklan is a comprehensive family and household administration platform designed to bring the many dimensions of family life into one connected environment. It is organised into nineteen categories: governance, marriage, finances, household operations, property and assets, spiritual life, health, food, calendar, staff, records, safety, legal affairs, projects, extended family, hospitality, travel, culture and personal care.",
+    "Cklan is a comprehensive family and household administration platform designed to bring the many dimensions of family life into one connected environment. It is organised into twenty categories: governance, marriage, finances, household operations, property and assets, spiritual life, health, food, calendar, staff, records, safety, legal affairs, projects, extended family, hospitality, travel, culture and personal care.",
     "### Who is Cklan designed for?",
     "Cklan is designed for individuals, couples, growing families, established households and multigenerational families seeking a more intentional and organised approach to family life.",
     "### Do I need to be married to use Cklan?",

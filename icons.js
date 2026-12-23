@@ -1,4 +1,4 @@
-// One icon, one hue and one illustration for each of the nineteen categories.
+// One icon, one hue and one illustration for each of the twenty categories.
 const p=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 export const ICON=[
  p('<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6"/>'),
@@ -19,7 +19,8 @@ export const ICON=[
  p('<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 2v3M12 2v3"/>'),
  p('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'),
  p('<path d="M12 2l3 7 7 .8-5.3 4.8 1.6 7.4L12 18l-6.3 4 1.6-7.4L2 9.8 9 9z"/>'),
- p('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>')
+ p('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),
+ p('<path d="M12 21c-5-3.6-8-6.4-8-10a4.3 4.3 0 0 1 8-2.2A4.3 4.3 0 0 1 20 11c0 3.6-3 6.4-8 10z"/><path d="M12 9.5v5M9.5 12h5"/>')
 ]
-export const HUE=[268,330,152,28,205,45,350,18,216,176,240,2,286,128,312,14,192,48,322]
-export const ART=['governance','relationships','finances','household','property','faith','health','food','calendar','people','records','safety','legal','projects','kinship','hospitality','travel','experiences','care']
+export const HUE=[268,330,152,28,205,45,350,18,216,176,240,2,286,128,312,14,192,48,322,340]
+export const ART=['governance','relationships','finances','household','property','faith','health','food','calendar','people','records','safety','legal','projects','kinship','hospitality','travel','experiences','care','nurture']

@@ -12,9 +12,13 @@ const WARN=new Set(['Maybe','Expected','Queued','Due','Seen','Awaiting','Reserve
 ;['Returned','Surveyed','Resolved','Replaced','Actioned','Appraised','Recovered','Renewed','Registered','Cleared','Fixed','Won','Answered','Closed','Bought','Accepted','Given','Chosen','Let','Valid','Sold'].forEach(x=>GOOD.add(x))
 ;['Lost','Disputed','Missing','Expired','Late','Issue found','Overdue'].forEach(x=>BAD.add(x))
 ;['Filed','Reported','Quoted','In progress','Snagging','Requested','Expiring','Renew soon','Watch','Act','Not yet','Saving','Looking','Due','Raised','Escalated','Queried','Submitted','Countered','Considering','Listed','Commissioned','Lent','In talks','Shopping','Researching','Expected'].forEach(x=>WARN.add(x))
+;['Attended','Taken','Skipped','Missed','Rescheduled','Prayed','Weighed','Learned','Gifted','Borrowed','Set up','Issued','Enrolled','Updated','Printed','Authorised','Resumed','Seen','Ended','Hired','Notified','Managed','Reached','Sent','Fulfilled','Answered','Final','Received','Delivered','Chosen','Completed','Reviewed','Acknowledged','Registered'].forEach(x=>FINAL.add(x))
+;['Attended','Taken','Prayed','Weighed','Learned','Gifted','Borrowed','Set up','Issued','Enrolled','Updated','Printed','Authorised','Resumed','Seen','Ended','Hired','Notified','Managed','Reached','Sent','Fulfilled','Answered','Agreed','Ready','Discussed with clinician','Started','Chosen','Final'].forEach(x=>GOOD.add(x))
+;['Postponed','Missed','Disputed'].forEach(x=>BAD.add(x))
+;['Planned','Praying','Waiting','To weigh','Monitoring','Under way','Paused','Not started','Scheduled','Shortlist','Revisit','Wanted','Asked','Searching','Interviewing','Offered','Outstanding','Part-paid','In follow-up','Being supported','To notify','Gathering','Ready for review','Drafting','Planning','Requested','Needed','Looking','Considering','Due'].forEach(x=>WARN.add(x))
 const stageF=spec=>spec.fields.find(f=>f.k==='stage')
 hooks.status=(spec,r,t)=>{
- if(!((r.category===4||(r.category>=13&&r.category<=18))))return prevStatus(spec,r,t)
+ if(!((r.category===4||(r.category>=13&&r.category<=19))))return prevStatus(spec,r,t)
  if(spec.act==='task')return prevStatus(spec,r,t)
  const v=d(r,'stage')||(stageF(spec)?.o?.[0]||'')
  if(!stageF(spec))return prevStatus(spec,r,t)
@@ -23,7 +27,7 @@ hooks.status=(spec,r,t)=>{
  return [v,GOOD.has(v)?'ok':BAD.has(v)?'bad':WARN.has(v)?'warn':'']
 }
 hooks.meta=(spec,r,t)=>{
- if(!((r.category===4||(r.category>=13&&r.category<=18))))return prevMeta(spec,r,t)
+ if(!((r.category===4||(r.category>=13&&r.category<=19))))return prevMeta(spec,r,t)
  const skip=new Set(['notes','stage','who','steps','project','description','summary','minutes','tasks','update','message','comment','lessons','details','findings'])
  const out=[];if(d(r,'project'))out.push(d(r,'project'));else if(d(r,'person'))out.push(d(r,'person'));if(d(r,'who')&&!out.includes(d(r,'who')))out.push(d(r,'who'))
  for(const f of spec.fields){
@@ -35,7 +39,7 @@ hooks.meta=(spec,r,t)=>{
  return out.join(' · ')
 }
 hooks.apply=(spec,r,act,arg,t,c)=>{
- if(!((r.category===4||(r.category>=13&&r.category<=18))))return prevApply(spec,r,act,arg,t,c)
+ if(!((r.category===4||(r.category>=13&&r.category<=19))))return prevApply(spec,r,act,arg,t,c)
  const out=prevApply(spec,r,act,arg,t,c)
  if(out&&!out.error&&/^set:stage:/.test(act)){const v=act.split(':').slice(2).join(':');out.status=FINAL.has(v)?'Complete':'Active'
   if(FM(r)==='j_tk_task'&&v==='Done')out.data={...(out.data||{}),completed:t}

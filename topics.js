@@ -1,7 +1,7 @@
-// The nineteen categories of the portal. Names, descriptions and feature lists come from areas.js;
+// The twenty categories of the portal. Names, descriptions and feature lists come from areas.js;
 // module and feature counts come from stats.js. The copy below says what each category actually does.
 const clean = s=>s.replace(/\*\*/g,'')
-const artFor=['governance','relationships','finances','household','property','faith','health','food','calendar','people','records','safety','legal','projects','kinship','hospitality','travel','experiences','care']
+const artFor=['governance','relationships','finances','household','property','faith','health','food','calendar','people','records','safety','legal','projects','kinship','hospitality','travel','experiences','care','nurture']
 const copy=[
  ['Build on a foundation that lasts.','Write the family constitution, values, policies and code of conduct once, then govern from them: meetings with minutes, resolutions that turn into tracked actions, and an annual performance review.','Roles, decision rules and strategic plans live beside the documents they come from, so nobody has to ask what was agreed.'],
  ['Nurture the relationships that make a home.','Shared marriage vision and goals, regular check-ins, appreciation, milestones and care for the relationship, with each partner choosing what stays private.','Entries can be shared together, held privately, or kept as a reflection for later. Counselling coordination and conflict repair have their own spaces.'],
@@ -21,7 +21,8 @@ const copy=[
  ['Receive and serve others well.','Guest directory, visit scheduling, accommodation, event planning, menus, gifts, hospitality inventory, hosting budgets and thank-you follow-up.','Every gathering becomes a plan you can reuse next time.'],
  ['Coordinate how the family moves.','Vacations and itineraries, bookings, travel documents, budgets, packing, vehicles and servicing, registration and compliance, school runs and travel safety.','Trips, vehicle renewals and journeys appear in the shared calendar.'],
  ['Make sure the family enjoys life together.','Traditions, rituals, bucket list, holidays, hobbies, games, media and photo albums with real photos, audio and video, memories, milestones and family challenges.','The memories you keep today become the story future generations inherit.'],
- ['Care for every person, comfortably and with dignity.','Care profiles, hygiene, skincare, hair, grooming, wardrobes with photographs, an outfit builder, measurements, laundry, shopping, providers and budgets.','Personal care is private by default, and nobody is judged on how they look.']
+ ['Care for every person, comfortably and with dignity.','Care profiles, hygiene, skincare, hair, grooming, wardrobes with photographs, an outfit builder, measurements, laundry, shopping, providers and budgets.','Personal care is private by default, and nobody is judged on how they look.'],
+ ['Welcome a child with preparation and peace.','Family planning, fertility and conception, prayer, pregnancy tracking, antenatal care, nutrition, education, finances, the nursery, naming, birth planning, labour records, recovery, feeding, leave, registration, memories and the move to ORCHARD.','Reproductive and medical records are private by default, predictions are only estimates, and pregnancy notices can be paused at any moment without losing anything.']
 ]
 const topics=areas.map((a,i)=>{
  const [headline,c1,c2]=copy[i],mods=stats[i]
