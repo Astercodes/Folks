@@ -319,6 +319,7 @@ const avatar=(p,i,big)=>p.photo?`<img class="dpic ${big?'big':''}" src="${safe(p
 const fmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''
 function showDirectory(){
  category=-1;section=-1
+ if(!rail.children.length)filter()
  document.title='Family directory · Cklan'
  sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
  sidebar.querySelector('#dirLink')?.setAttribute('aria-current','page')
@@ -375,6 +376,7 @@ function applySettings(){
 }
 function showSettings(){
  category=-1;section=-1
+ if(!rail.children.length)filter()
  document.title='Settings · Cklan'
  sidebar.querySelector('#setLink')?.setAttribute('aria-current','page')
  sidebar.querySelector('#dirLink')?.removeAttribute('aria-current')
