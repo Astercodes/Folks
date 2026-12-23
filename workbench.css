@@ -585,9 +585,7 @@ html.dark .gbanner .bart img,html.dark .gbanner .bart img.fam,html.dark .gbanner
 /* dark mode readability: neutral grey pre-colours display as bright text */
 html.dark #governance{--muted:#2e2e2e}
 html.dark .subrail a,html.dark .rail button b{color:#1a1a1a}
-html.dark #governance :is(h4,h5,h6):not(:is(.wnet,.wstatement,.wvision>div,.widentity,.wprivacy,.privacyBox,.gbanner,.wcol h6) *){color:#121212}
 html.dark :is(.wempty,.wnote,.wlegend,.lx-empty,#governance .gnote){color:#2e2e2e}
-html.dark #governance :is(em,small):not(.wbadge):not(:is(.wnet,.wstatement,.wvision>div,.widentity,.wprivacy,.privacyBox,.gbanner,.dirLink) *){color:#2e2e2e}
 html.dark #governance .wbadge{color:#2a0610}
 .tv-rw b{color:#fff;text-shadow:0 1px 2px #0007}
 html.dark .tv-rw b{filter:hue-rotate(180deg) invert(1)}
