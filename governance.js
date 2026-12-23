@@ -523,12 +523,12 @@ let saving=false,changed=false
 panel.addEventListener("input",e=>{if(e.target.closest("#gedit"))changed=true})
 window.onhashchange=()=>followLocation('history')
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}})
-document.querySelector('#session').innerHTML=demo?'<strong class="demoTag">Demo family</strong><button id="logout">Exit demo ↗</button>':'<a class="demoLink" target="_blank" rel="noopener" href="portal.html?demo">Demo family ↗</a><button id="logout">Sign out ↗</button>'
+document.querySelector('#session').innerHTML=demo?'':'<button id="logout">Sign out ↗</button>'
 {const ss=document.querySelector('#session'),b=document.createElement('button');b.id='themeToggle';b.type='button'
  const paint=()=>{const d=document.documentElement.classList.contains('dark');b.innerHTML=d?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Dark</span>';b.setAttribute('aria-label',d?'Switch to light background':'Switch to dark background')}
  b.onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('cklanTheme',d?'dark':'light')}catch(e){};paint()}
  paint();ss.prepend(b)}
-document.querySelector('#logout').onclick=lock
+{const lo=document.querySelector('#logout');if(lo)lo.onclick=lock}
 const main=document.querySelector('main')
 main.className='workspace'
 main.innerHTML=`<button id="openCategories" aria-controls="drawer" aria-haspopup="dialog">☰ &nbsp; Categories</button><dialog id="drawer" aria-label="Categories"></dialog>`
