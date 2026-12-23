@@ -327,3 +327,14 @@ footer>div:first-child{grid-column:auto;max-width:520px}
 footer>div:not(:first-child){min-width:150px}footer>div:nth-last-of-type(1){justify-self:end;min-width:0}
 footer aside{grid-column:1/-1}
 @media(max-width:700px){footer{grid-template-columns:1fr 1fr;gap:32px 24px}footer>div:first-child{grid-column:1/-1;max-width:none}footer>div:not(:first-child){min-width:0}}
+/* Theme button and dark background */
+.themeBtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;flex:none;opacity:.9;transition:transform .2s,background .2s}
+.themeBtn:hover{background:#ffffff26;transform:rotate(-12deg)}
+html.dark{background:#0d0206;filter:invert(1) hue-rotate(180deg)}
+html.dark :is(.hero,.dark,footer,.end,.numbers,.home header){filter:hue-rotate(180deg) invert(1)}
+html.dark :is(img,video,canvas,.btn):not(body :is(.hero,.dark,footer,.end,.numbers,.home header) *){filter:hue-rotate(180deg) invert(1)}
+html.dark body{background:#fff}
+/* dark background: accent words and eyebrows stay bright */
+html.dark main em:not(body :is(.hero,.dark,.end,.numbers) em){display:inline-block;color:#ff9a4d;filter:hue-rotate(180deg) invert(1)}
+html.dark main small:not(body :is(.hero,.dark,.end,.numbers) small){color:#e8553a}
+html.dark .btn.ghost:not(body :is(.hero,.dark,footer,.end,.numbers,.home header) *){filter:none}

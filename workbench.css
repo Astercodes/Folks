@@ -574,3 +574,5 @@ html.dark .wbar u,html.dark .wmeter u,html.dark .lx-meter i,html.dark .lx-track 
 .workspace .gbanner{min-height:178px!important;padding-block:34px!important}
 .gbanner .bart{height:80%}
 @media(max-width:700px){.workspace .gbanner{min-height:150px!important;padding-block:26px!important}}
+.workspace .gbanner,.gbanner{margin:16px 22px 0!important;border-radius:28px!important}
+@media(max-width:700px){.workspace .gbanner,.gbanner{margin:12px 12px 0!important;border-radius:22px!important}}
