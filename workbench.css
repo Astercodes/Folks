@@ -581,3 +581,4 @@ html.dark .wbar u,html.dark .wmeter u,html.dark .lx-meter i,html.dark .lx-track 
 .gbanner .bart{height:min(80%,190px)!important;width:auto!important;aspect-ratio:1/1!important;right:calc(6% + 14px)!important}
 .gbanner .bart img.fam{width:100%!important;height:100%!important;aspect-ratio:1/1;object-fit:cover!important;object-position:center!important}
 @media(max-width:700px){.gbanner .bart{height:88px!important;width:88px!important;right:20px!important}}
+html.dark .gbanner .bart img,html.dark .gbanner .bart img.fam,html.dark .gbanner .bart img.cat{filter:none!important}
