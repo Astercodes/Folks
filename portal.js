@@ -1,4 +1,5 @@
 import {unlock} from './vault.js'
+import {enabled,signUp,signIn,resume,openHousehold} from './cloud.js'
 const $ = s => document.querySelector(s)
 const ids=[[1,14],[2],[4,5,8,10],[3],[6],[7],[11,12,13],[9,16,17,18],[15],[19]]
 const illustrations=["governance","relationships","household","finances","faith","health","safety","experiences","kinship","heritage","cobridey","folks","orchard"]
@@ -14,19 +15,20 @@ const main=$('main')
 const lock=()=>{document.body.replaceChildren();location.replace('portal.html')}
 window.addEventListener('pageshow',e=>{if(e.persisted)lock()})
 function login(){
- const create=location.hash==='#create'
+ const create=location.hash==='#create',cloud=enabled()
  $('#session').innerHTML='<a href="./">← Back to website</a>'
  main.innerHTML=`<div class="gate"><aside>${artwork(11)}<div><small>Clanor · Family portal</small><h1>One home.<br><em>One shared purpose.</em></h1></div></aside>
- <form><small>On this device</small><h2>${create?'Create your profile':'Welcome back'}</h2>
+ <form><small>${cloud?'Your family account':'On this device'}</small><h2>${create?'Create your profile':'Welcome back'}</h2>
  <p>${create?'Set up your private family portal in this browser.':'Sign in to your family portal.'}</p>
  ${create?'<label>Household name<input name="house" placeholder="The Martins" maxlength="56" required></label>':''}
- <label>Profile name<input name="user" required maxlength="64" autocomplete="username" autocapitalize="none"></label>
+ ${cloud&&create?'<label>Your name<input name="me" required maxlength="64" autocomplete="name"></label>':''}
+ ${cloud?'<label>Email<input type="email" name="user" required maxlength="120" autocomplete="email" autocapitalize="none"></label>':'<label>Profile name<input name="user" required maxlength="64" autocomplete="username" autocapitalize="none"></label>'}
  <label>Password<input type="password" name="pass" required minlength="12" autocomplete="${create?'new':'current'}-password" placeholder="${create?'At least 12 characters':''}"></label>
  ${create?'<label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>':''}
  <output role="alert"></output><button class="btn">${create?'Create profile':'Sign in'} →</button>
  <a href="${create?'#signin':'#create'}">${create?'Already have a profile? Sign in':'New here? Create a profile'}</a>
  <a class="demoLink" href="portal.html?demo">Explore a demo family →</a>
- <p class="notice">This browser only. No cloud sync or password recovery. Clearing site data removes your profile and records.</p></form></div>`
+ <p class="notice">${cloud?'Your records are stored securely online and sync across your devices. Private records stay private to the person they belong to.':'This browser only. No cloud sync or password recovery. Clearing site data removes your profile and records.'}</p></form></div>`
  const form=$('form')
  form.onsubmit=async e=>{
  e.preventDefault()
@@ -36,7 +38,9 @@ function login(){
  if(create&&d.get('pass')!==d.get('confirm')){output.textContent='Passwords do not match.';return}
  form.querySelector('button').disabled=true
  try{
- const vault=await unlock(username,d.get('pass'),household)
+ let vault
+ if(cloud){create?await signUp(username,d.get('pass')):await signIn(username,d.get('pass'));vault=await openHousehold({create,household,myName:d.get('me')?.trim()})}
+ else vault=await unlock(username,d.get('pass'),household)
  if(!form.isConnected)return
  const {portal}=await import('./governance.js')
  if(form.isConnected)portal(vault,{artwork,num,ids,lock})
@@ -52,6 +56,7 @@ if(new URLSearchParams(location.search).has('demo')){
 }else{
  window.onhashchange=login
  login()
+ if(enabled()&&await resume()){try{const vault=await openHousehold();const {portal}=await import('./governance.js');portal(vault,{artwork,num,ids,lock})}catch{}}
 }
 
 
