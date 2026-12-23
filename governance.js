@@ -126,7 +126,7 @@ const bell=icon('M4 17h16l-2-4V9a6 6 0 1 0-12 0v4ZM10 20q2 3 4 0')
 const report=icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')
 function paint(){
  const area=areas[category]
- panel.style.setProperty("--h",HUE[category]??270);panel.innerHTML=`<div class="gscroll"><div class="gbanner" style="--h:${HUE[category]??270}"><div><small>${PC(category)?`Family portal · ${modules.length} sections · private by default`:category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${ART[category]?`<img class="photo artwork" src="images/${ART[category]}.svg" alt="" width="600" height="600">`:artwork(11)}</div>
+ panel.style.setProperty("--h",HUE[category]??270);panel.innerHTML=`<div class="gscroll"><div class="gbanner" style="--h:${HUE[category]??270}"><div><small>${PC(category)?`Family portal · ${modules.length} sections · private by default`:category?'Family administration':'Family portal · 14 sections'}</small><h2>${area.title}</h2><p>${area.description}</p></div>${bannerArt(ART[category]?`images/${ART[category]}.svg`:'')}</div>
  <div class="gtools">
  <div class="gsearch">${searchIcon}<input type="search" placeholder="Search this category" aria-label="Search this category" id="gquery"></div>
  ${category===0?'<button data-act="members" class="pairBtn">Family members</button>':''}${PC(category)?`<label class="gviewer">Viewing as <select id="gviewer" aria-label="Viewing as">${options(pset(),who())}</select></label>${FAM(category)?'':'<button data-act="partners" class="pairBtn">Partners</button>'}${category===1?'<button data-act="together" class="pairBtn">View together</button>':''}`:` <select id="grole" title="Simulate a member’s view" aria-label="Preview role">${options(['Admin','Member'],role)}</select>`}
@@ -328,7 +328,7 @@ function showDirectory(){
  const shown=list.map((p,i)=>({p,i})).filter(({p})=>!q||JSON.stringify({...p,photo:''}).toLowerCase().includes(q))
  const soon=list.map((p,i)=>({p,i,n:nextBday(p.dob)})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n).slice(0,3)
  const row=(l,v)=>v?`<div><dt>${l}</dt><dd>${safe(v)}</dd></div>`:''
- panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal · ${list.length} members</small><h2>Family directory</h2><p>Everyone in ${safe(vault.data.household||'the household')}, with the details the family needs close at hand.</p></div>${vault.data.photo?`<img class="famPortrait" src="${safe(vault.data.photo)}" alt="${safe(vault.data.household||'Family')} portrait">`:''}</div>
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal · ${list.length} members</small><h2>Family directory</h2><p>Everyone in ${safe(vault.data.household||'the household')}, with the details the family needs close at hand.</p></div>${bannerArt('')}</div>
  <div class="gtools"><div class="gsearch">${searchIcon}<input type="search" placeholder="Search the directory" aria-label="Search the directory" id="dq" value="${safe(q)}"></div><button class="pairBtn" id="dadd">＋ Add member</button></div>
  <div class="gbody">${soon.length?`<div class="dbday"><b>Coming up</b>${soon.map(x=>`<span>${avatar(x.p,x.i)}${safe(x.p.name.split(' ')[0])} · ${x.n===0?'birthday today':x.n===1?'tomorrow':'in '+x.n+' days'} (turns ${AGE(x.p.dob)+(x.n===0?0:1)})</span>`).join('')}</div>`:''}
  <div class="dgrid">${shown.map(({p,i})=>{const a=AGE(p.dob);return `<article class="dcard">${avatar(p,i,1)}<div class="dtop"><h3>${safe(p.full||p.name)}</h3><span class="dtag">${safe(p.role||'Member')}</span>${p.relation?`<em>${safe(p.relation)}</em>`:''}</div>
@@ -546,6 +546,15 @@ topFind.innerHTML=`${searchIcon}<input type="search" id="filter" placeholder="Fi
 hdr.insertBefore(topFind,sess)
 const search=topFind.querySelector('input')
 search.addEventListener('keydown',e=>{if(e.key==='Enter'&&mobile.matches&&!drawer.open)drawer.showModal()})
+
+// Banner picture: the family portrait in a circle (shared by every banner), with the category's own illustration as a badge
+function bannerArt(art){
+ const ph=vault.data.photo,nm=safe(vault.data.household||'Family')
+ const cat=art?`<img class="cat" src="${art}" alt="" width="300" height="300">`:''
+ if(!ph)return art?`<div class="bart solo" data-art="${art}">${cat}</div>`:`<div class="bart" data-art=""></div>`
+ return `<div class="bart" data-art="${art}"><img class="fam" src="${safe(ph)}" alt="${nm} family picture">${cat}</div>`
+}
+function refreshBanners(){document.querySelectorAll('.gbanner .bart').forEach(el=>{el.outerHTML=bannerArt(el.dataset.art||'')})}
 // Household chip: family photo, name and a menu to upload, replace or remove the picture
 const hh=document.createElement('div');hh.className='hh';sess.append(hh)
 const HOUSEICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>'
@@ -563,8 +572,8 @@ function drawHouse(){
   if(k==='up')file.click()
   else if(k==='set')location.hash='#settings'
   else if(k==='out')lock()
-  else if(k==='rm'){if(!confirm('Remove the family picture?'))return;delete vault.data.photo;try{await vault.save()}catch(x){alert(x.message)};drawHouse()}}
- file.onchange=async()=>{const f=file.files[0];if(!f)return;const p=await shrink(f,360);if(!p){alert('That file could not be read as a picture.');return};vault.data.photo=p;try{await vault.save()}catch(x){alert(x.message)};drawHouse()}
+  else if(k==='rm'){if(!confirm('Remove the family picture?'))return;delete vault.data.photo;try{await vault.save()}catch(x){alert(x.message)};drawHouse();refreshBanners()}}
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;const p=await shrink(f,360);if(!p){alert('That file could not be read as a picture.');return};vault.data.photo=p;try{await vault.save()}catch(x){alert(x.message)};drawHouse();refreshBanners()}
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.hh')){const m=hh.querySelector('#hhMenu');if(m&&!m.hidden){m.hidden=true;hh.querySelector('#hhBtn').setAttribute('aria-expanded','false')}}})
 drawHouse()
