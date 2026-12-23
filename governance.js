@@ -552,7 +552,7 @@ function bannerArt(art){
  const ph=vault.data.photo,nm=safe(vault.data.household||'Family')
  const cat=art?`<img class="cat" src="${art}" alt="" width="300" height="300">`:''
  if(!ph)return art?`<div class="bart solo" data-art="${art}">${cat}</div>`:`<div class="bart" data-art=""></div>`
- return `<div class="bart" data-art="${art}"><img class="fam" src="${safe(ph)}" alt="${nm} family picture">${cat}</div>`
+ return `<div class="bart" data-art="${art}"><img class="fam" src="${safe(ph)}" alt="${nm} family picture"></div>`
 }
 function refreshBanners(){document.querySelectorAll('.gbanner .bart').forEach(el=>{el.outerHTML=bannerArt(el.dataset.art||'')})}
 // Household chip: family photo, name and a menu to upload, replace or remove the picture
