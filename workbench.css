@@ -561,3 +561,4 @@ html.dark .wbar u,html.dark .wmeter u,html.dark .lx-meter i,html.dark .lx-track 
 @media(max-width:700px){.gbanner .bart{height:68%;width:auto;right:calc(5% + 8px)}}
 @media(max-width:700px){.workspace .gbanner,.gbanner{padding-right:128px!important}.gbanner .bart{height:84px;width:84px;right:22px}.gbanner .bart img.cat{width:40%;height:40%;left:-14%}}
 .hhMenu .onlyM{display:block}
+#governance .gbanner small,.gbanner small{display:none!important}
