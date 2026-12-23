@@ -535,7 +535,7 @@ main.innerHTML=`<button id="openCategories" aria-controls="drawer" aria-haspopup
 const sidebar=document.createElement('aside')
 sidebar.className='categories'
 sidebar.innerHTML=`<div class="house"><strong>${safe(vault.data.household)}</strong><button aria-label="Close categories">×</button></div>
-<a class="dirLink" href="#directory" id="dirLink"><span aria-hidden="true">👪</span><b>Family directory</b><em id="dirCount"></em></a>
+<a class="dirLink" href="#directory" id="dirLink"><span class="dirAv" aria-hidden="true"></span><b>Family directory</b><em id="dirCount"></em></a>
 <div class="railTitle">Categories <span>${areas.length}</span></div>
 <div class="rail" role="navigation" aria-label="Family administration"></div>
 <div class="sbFoot"><a href="#settings" id="setLink"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Settings</b><span>Household, reminders, privacy</span></a></div>`
@@ -554,7 +554,8 @@ function bannerArt(art){
  if(!ph)return art?`<div class="bart solo" data-art="${art}">${cat}</div>`:`<div class="bart" data-art=""></div>`
  return `<div class="bart" data-art="${art}"><img class="fam" src="${safe(ph)}" alt="${nm} family picture"></div>`
 }
-function refreshBanners(){document.querySelectorAll('.gbanner .bart').forEach(el=>{el.outerHTML=bannerArt(el.dataset.art||'')})}
+function drawDirAv(){const e=(typeof sidebar!=='undefined'?sidebar:document).querySelector('#dirLink .dirAv');if(!e)return;const ph=vault.data.photo;e.innerHTML=ph?`<img src="${safe(ph)}" alt="">`:'👪'}
+function refreshBanners(){drawDirAv();document.querySelectorAll('.gbanner .bart').forEach(el=>{el.outerHTML=bannerArt(el.dataset.art||'')})}
 // Household chip: family photo, name and a menu to upload, replace or remove the picture
 const hh=document.createElement('div');hh.className='hh';sess.append(hh)
 const HOUSEICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>'
@@ -576,7 +577,7 @@ function drawHouse(){
  file.onchange=async()=>{const f=file.files[0];if(!f)return;const p=await shrink(f,360);if(!p){alert('That file could not be read as a picture.');return};vault.data.photo=p;try{await vault.save()}catch(x){alert(x.message)};drawHouse();refreshBanners()}
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.hh')){const m=hh.querySelector('#hhMenu');if(m&&!m.hidden){m.hidden=true;hh.querySelector('#hhBtn').setAttribute('aria-expanded','false')}}})
-drawHouse()
+drawHouse();drawDirAv()
 const rail=sidebar.querySelector('.rail')
 const drawer=main.querySelector('#drawer')
 const mobile=matchMedia('(max-width:760px)')
