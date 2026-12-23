@@ -1,4 +1,4 @@
-// Cklan workbench: typed records, per-feature summaries, dashboards and quick actions.
+// Clanor workbench: typed records, per-feature summaries, dashboards and quick actions.
 import {specFor,KINDS} from './specs.js'
 import {govFeatureSpec} from './govdefs.js'
 import {CODES,baseCode,rateTo} from './currency.js'

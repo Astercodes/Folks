@@ -18,7 +18,7 @@ const menu=topics.map((t,i)=>link('topic-'+i,t.name)).join('')
 $('#dropdown').innerHTML=menu+link('platform','Explore all areas →')
 const routes=['how','features','privacy','faq','story','philosophy']
 let routeIndex=0
-$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,3).join('<br>')}</p></div>`+brief[14].slice(14,-2).filter(l=>l!=='Cklan Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
+$('footer').innerHTML=`<div class="brand"><a href="#home" class="logo">${mark}</a><p>${brief[14].slice(1,3).join('<br>')}</p></div>`+brief[14].slice(14,-2).filter(l=>l!=='Clanor Intelligence').map(l=>l.startsWith('**')?`</div><div><strong>${clean(l)}</strong>`:link(routes[routeIndex++],l)).join('').slice(6)+`</div><aside>${brief[14].slice(-2).join(' · ')}</aside>`
 function closeMenus(){
  $('#dropdown').hidden=true
  $('nav').classList.remove('open')
@@ -40,7 +40,7 @@ const hero=`<div class="stage"><section class="hero">
 <h1>Everything that<br>makes <em>a family.</em></h1><p>${brief[1][2]}</p><div class="heroctas"><a class="btn" href="portal.html#create">Get Started <span>↗</span></a><a class="btn ghost" href="portal.html?demo">Explore the demo family <span>↗</span></a></div></div>
 </section><div class="controls"><div><span>↓</span> Scroll to discover</div></div></div>`
 const paragraphs=lines=>lines.map(l=>`<p>${clean(l)}</p>`).join('')
-const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About Cklan')}</section>`
+const fullness=`<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}${cta('story','About Clanor')}</section>`
 function directory(){
  return `<section class="directory">${intro('Explore the platform','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}<div class="catalog"><div>${topics.map((t,i)=>`<button onclick="this.focus();selectTopic(${i})"><sup>${num(i+1)}</sup>${t.name}<span>↗</span></button>`).join('')}</div><article id="feature"></article></div></section>`
 }
@@ -57,9 +57,9 @@ const focus=chapter(5,'Features & capabilities','sand')
 const seasons=split(artwork(9),intro('Every generation',brief[6][0],brief[6][1])+accordion(6),'seasons')
 const how=split(intro('How it works',brief[7][0],brief[7][3])+accordion(7)+cta('start','Create Your Family Space'),artwork(2),'sand')
 const privacy=`<section class="center">${intro('Privacy & security',brief[9][0],brief[9][3])}${cta('privacy','Learn About Privacy & Security')}</section>`
-const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with Cklan')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
+const end=`<section class="center end"><h2>Build a family that flourishes <em>beyond your lifetime.</em></h2><p>${brief[12][1]}</p>${cta('start','Get Started with Clanor')}<p>${brief[12].slice(5,9).join(' ')}</p></section>`
 
-const list=(title,rows)=>`<section class="list">${intro('Cklan',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
+const list=(title,rows)=>`<section class="list">${intro('Clanor',title)}${rows.map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary>${a}</details>`).join('')}</section>`
 function topic(i){
  const t=topics[i],n=topics.length
  const mods=t.modules.map(([m,c],k)=>`<li><strong>${m}</strong><span>${c} features</span></li>`).join('')
@@ -90,7 +90,7 @@ const numbers=`<section class="numbers"><div><b>${topics.length}</b><span>connec
 const demoBand=`<section class="center end demo"><h2>See it with a real household.</h2><p>Walk through the Adeyemi family: eight members across three generations, with records in every category. Nothing is saved, and it resets when you refresh.</p><a class="btn" href="portal.html?demo">Explore the demo family <span>↗</span></a></section>`
 const landing=hero+numbers+
  `<section id="fullness" class="center">${$('.logo svg').outerHTML}${intro('',"Family is life's <em>greatest undertaking.</em>",brief[1][1])}${paragraphs([brief[1][3],brief[2][7]])}</section>
- <section class="dimensions sand">${intro('Explore Cklan','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
+ <section class="dimensions sand">${intro('Explore Clanor','One family. Every dimension.<br><em>One connected space.</em>',brief[3][2])}
  ${dimensions()}</section>`+demoBand+
  readingGrid(4,'Our philosophy','dark')+readingGrid(5,'Features & capabilities')+
  split(intro('Every generation',brief[6][0],brief[6][1])+artwork(11),entries(pairs(6)),'journal sand')+
@@ -113,7 +113,7 @@ function render(){
  case 'platform':content=directory();break
  case 'topic':content=topic(topics[i]?i:0);break
  case 'how':content=how+faq;break
- case 'story':content=split(intro('About Cklan',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy;break
+ case 'story':content=split(intro('About Clanor',brief[2][0])+paragraphs(brief[2].slice(1)),artwork(11))+philosophy;break
  case 'privacy':content=privacyPage;break
  case 'faq':content=faq;break
  default:content=landing
@@ -123,7 +123,7 @@ function render(){
  $('main').innerHTML=content+end
 
  if($('#feature'))selectTopic(0)
- document.title='Cklan — '+(home?'Everything that makes a family.':$('h2').innerText)
+ document.title='Clanor — '+(home?'Everything that makes a family.':$('h2').innerText)
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
  document.querySelectorAll('main>section:not(:first-child):not(.dimensions):not(.journal), .home main article:not(.suite article,.chapter)').forEach(el=>{el.classList.add('reveal');observer.observe(el)})

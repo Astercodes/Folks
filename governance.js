@@ -105,7 +105,7 @@ function enterArea(n,i=-1,mode='push'){
  const current=rail.querySelector('[aria-current]')||rail.querySelector('[data-category="'+n+'"]')
  if(!mobile.matches)current?.scrollIntoView({block:'nearest'})
  panel.focus({preventScroll:true})
- document.title=(modules[i]?.title||areas[n].title)+' · Cklan'
+ document.title=(modules[i]?.title||areas[n].title)+' · Clanor'
  const path=route(n,i)
  if(mode==='initial')history.replaceState(null,'',path)
  else if(location.hash!==path)history.pushState(null,'',path)
@@ -321,7 +321,7 @@ const fmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'lo
 function showDirectory(){
  category=-1;section=-1
  if(!rail.children.length)filter()
- document.title='Family directory · Cklan'
+ document.title='Family directory · Clanor'
  sidebar.querySelector('#setLink')?.removeAttribute('aria-current')
  sidebar.querySelector('#dirLink')?.setAttribute('aria-current','page')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
@@ -378,14 +378,14 @@ function applySettings(){
 function showSettings(){
  category=-1;section=-1
  if(!rail.children.length)filter()
- document.title='Settings · Cklan'
+ document.title='Settings · Clanor'
  sidebar.querySelector('#setLink')?.setAttribute('aria-current','page')
  sidebar.querySelector('#dirLink')?.removeAttribute('aria-current')
  rail.querySelectorAll('[aria-current]').forEach(e=>e.removeAttribute('aria-current'));rail.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
  if(drawer.open)drawer.close()
  const st=vault.data.settings||{},n=familyPeople().length,rc=records.length
  const sel=(k,opts,cur)=>`<select name="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`
- panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal</small><h2>Settings</h2><p>How ${safe(vault.data.household||'the household')} uses Cklan. Changes save as you make them.</p></div></div>
+ panel.innerHTML=`<div class="gscroll"><div class="gbanner"><div><small>Family portal</small><h2>Settings</h2><p>How ${safe(vault.data.household||'the household')} uses Clanor. Changes save as you make them.</p></div></div>
  <div class="gbody"><form id="sform" class="sgrid">
  <section class="scard"><h3>Household</h3><label>Household name<input name="household" maxlength="60" placeholder="Household name" value="${safe(vault.data.household||'')}"></label>
  <label>Household currency${sel('currency',Object.keys(CUR).map(k=>[k,k+' · '+CUR[k]]),st.currency||'USD')}</label><p class="gnote">Amounts show in this currency. Changing it relabels amounts already saved; it does not convert them.</p>
@@ -398,14 +398,14 @@ function showSettings(){
  <section class="scard"><h3>Display</h3><label class="stick"><input type="checkbox" name="bigText" ${st.bigText?'checked':''}> Larger text</label><label class="stick"><input type="checkbox" name="calm" ${st.calm?'checked':''}> Reduce motion and animation</label></section>
  <section class="scard"><h3>Your data</h3><p class="gnote">${rc} record${rc===1?'':'s'} · ${demo?'Fictional household. Everything resets when you refresh.':'Saved encrypted on this device only.'}</p>
  <div class="srow"><button type="button" class="gq" id="sexp">Download everything (JSON)</button><button type="button" class="gq" id="sprint">Print this page</button>${demo?'':'<button type="button" class="gq sdanger" id="swipe">Delete all records…</button>'}</div></section>
- <section class="scard"><h3>About</h3><p class="gnote">Cklan · ${areas.length} categories · profiles are encrypted in your browser with your password. Nothing is sent to a server.</p></section>
+ <section class="scard"><h3>About</h3><p class="gnote">Clanor · ${areas.length} categories · profiles are encrypted in your browser with your password. Nothing is sent to a server.</p></section>
  </form></div></div>`
  const f=panel.querySelector('#sform')
  f.onchange=async()=>{const d=new FormData(f);vault.data.household=String(d.get('household')||'').trim()||vault.data.household
   vault.data.settings={rates:Object.fromEntries(Object.keys(CUR).filter(k=>k!=='USD').map(k=>[k,Number(d.get('rate_'+k))||rateTable()[k]])),currency:d.get('currency'),lead:Number(d.get('lead')),privateFirst:d.has('privateFirst'),pregPause:d.has('pregPause'),bigText:d.has('bigText'),calm:d.has('calm')}
   applySettings();drawHouse();const hs=sidebar.querySelector('.house strong');if(hs)hs.textContent=vault.data.household||'';try{await vault.save()}catch(e){alert(e.message)}}
  f.onsubmit=e=>e.preventDefault()
- panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Cklan-backup.json')
+ panel.querySelector('#sexp').onclick=()=>download(new Blob([JSON.stringify(vault.data,null,1)],{type:'application/json'}),'Clanor-backup.json')
  panel.querySelector('#sprint').onclick=()=>window.print()
  const w=panel.querySelector('#swipe');if(w)w.onclick=async()=>{if(prompt('This deletes every record on this device but keeps family members. Type DELETE to confirm.')!=='DELETE')return;records.length=0;try{await vault.save()}catch(e){alert(e.message)};showSettings()}
  if(location.hash!=='#settings')history.pushState(null,'','#settings')
@@ -455,7 +455,7 @@ async function signDoc(doc){
 function exportDoc(){
  const arts=visibleRecords().length?records.map((h,id)=>h.at(-1)).filter(r=>r.category===0&&r.m===0&&['Articles, clauses and provisions','Family rights and obligations'].includes(r.feature)).sort((a,b)=>(parseFloat(a.data?.ref)||99)-(parseFloat(b.data?.ref)||99)):[]
  const text=safe(vault.data.household).replaceAll('&amp;','&')+' Family Constitution\n\n'+arts.map(r=>(r.data?.atype==='Preamble'?'Preamble':(r.data?.atype||'Article')+' '+(r.data?.ref||''))+' · '+(r.data?.heading||r.title)+(r.status==='Complete'?' (ratified)':' (draft)')+'\n'+r.notes).join('\n\n')
- download(new Blob([text],{type:'text/plain;charset=utf-8'}),'Cklan-Family-Constitution.txt')
+ download(new Blob([text],{type:'text/plain;charset=utf-8'}),'Clanor-Family-Constitution.txt')
 }
 function download(blob,name){
  const a=document.createElement('a')
@@ -469,7 +469,7 @@ function exportReport(){
  const lines=visibleRecords().filter(r=>section<0||(GC(category)&&section===dashIndex())||r.m===section).map(r=>[modules[r.m].title,r.feature,r.title,r.status,r.owner,r.date,r.notes,r.questions||'',r.repeat||'',r.rating||'',r.access,r.files.map(f=>f.name).join(', '),det(r),new Date(r.time).toISOString()])
  lines.unshift(['Section','Feature','Title','Status','Owner','Date','Notes','Prompts','Repeat','Rating','Access','Attachments','Details','Updated'])
  const csv=lines.map(row=>row.map(x=>'"'+String(x||'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
- download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'Cklan-'+areas[category].title+'.csv')
+ download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'Clanor-'+areas[category].title+'.csv')
 }
 panel.oninput=e=>{
  if(e.target.id!=='gquery')return

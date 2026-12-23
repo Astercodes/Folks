@@ -16,7 +16,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)lock()})
 function login(){
  const create=location.hash==='#create'
  $('#session').innerHTML='<a href="./">← Back to website</a>'
- main.innerHTML=`<div class="gate"><aside>${artwork(11)}<div><small>Cklan · Family portal</small><h1>One home.<br><em>One shared purpose.</em></h1></div></aside>
+ main.innerHTML=`<div class="gate"><aside>${artwork(11)}<div><small>Clanor · Family portal</small><h1>One home.<br><em>One shared purpose.</em></h1></div></aside>
  <form><small>On this device</small><h2>${create?'Create your profile':'Welcome back'}</h2>
  <p>${create?'Set up your private family portal in this browser.':'Sign in to your family portal.'}</p>
  ${create?'<label>Household name<input name="house" placeholder="The Martins" maxlength="56" required></label>':''}

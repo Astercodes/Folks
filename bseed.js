@@ -303,7 +303,7 @@ export function seedBirth(records,{today,stamp,offset}){
  M('rg_benef','Update beneficiaries',130,D,'policy=Life insurance and pension;benef=Add the new baby;stage=Planned')
  M('rg_guardian','Guardianship',-60,D,'guardian=Grandma Sade;backup=Dami’s sister;documents=Will, section 4')
  M('rg_tree','Family tree',125,K,'change=Add the new baby;by=Kemi;stage=Planned')
- M('rg_house','Household membership',125,K,'change=Add the baby as a household member;where=Cklan family directory;stage=Planned')
+ M('rg_house','Household membership',125,K,'change=Add the baby as a household member;where=Clanor family directory;stage=Planned')
  M('rg_id','Hospital notification',-3000,K,'document=Hospital birth notification (Ife);number=LW-2020-188;keptin=Documents folder')
  // ---- 18 memories
  M('mm_journey','Before we knew',-190,K,'entry=Two weeks of waiting. I counted days and prayed for peace.;mood=Hopeful')
