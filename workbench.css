@@ -666,3 +666,7 @@ html.dark #governance .pc-scents :is(em,small,b,span),html.dark .pc-scents butto
 .bp-profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.bp-profile>button{display:grid;gap:3px;text-align:left;border:0;background:#fbf3ef;border-radius:14px;padding:12px}.bp-profile small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6d5a61}.bp-profile em{font-style:normal;font-size:12px;color:#6d5a61}.bp-profile b{font-size:12px;color:#7a5a64}.bp-profile b.ok{color:#17652b}.bp-profile b.warn{color:#8a5a00}
 @media(max-width:760px){.wb .bp-hero{grid-template-columns:1fr;padding:18px}.bp-tasks>button{grid-template-columns:1fr 44px}.bp-tasks .meter,.bp-tasks .wmeter{grid-column:1;grid-row:auto}.bp-tasks b{grid-column:2;grid-row:1}.bp-bridge{grid-template-columns:1fr}.bp-gantt>div>button{grid-template-columns:1fr}.bp-pause{grid-template-columns:1fr}.bp-pause button{grid-column:1;grid-row:auto}.bp-trail>button{grid-template-columns:1fr}.bp-trail time{grid-row:auto}}
 html.dark .bp-decl,html.dark .bp-week em{color:#4a1330}
+.bp-tri{padding-top:14px}.bp-trk u{top:-3px;height:20px}.bp-tri small{margin-top:14px}
+.bp-trk u{top:-2px;height:18px}.bp-tri small{margin-top:20px}
+.wb .bp-hero .bp-tri small{margin-top:14px;display:flex;justify-content:space-between}
+.wb .bp-hero .bp-tri small{margin:0!important;padding-top:16px}
