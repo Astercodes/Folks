@@ -601,3 +601,8 @@ html.dark .pc-scents button{color:#3a0820}
 html.dark #governance .pc-scents :is(em,small,b,span),html.dark .pc-scents button{color:#ffe8f2!important}
 .wstatement footer,.wvision footer,#governance footer{display:flex!important;grid-template-columns:none!important;padding:0!important;background:none!important;gap:10px!important;font-size:inherit}
 #governance footer .wlink,#governance footer button{white-space:nowrap}
+/* smaller titles */
+.workspace .gbanner h2,.gbanner h2{font-size:clamp(20px,1.9vw,27px)!important}
+#gcontent>h3{font-size:clamp(16px,1.35vw,19px)!important}
+.gbanner p{font-size:clamp(13px,1vw,15px)!important}
+@media(max-width:700px){.workspace .gbanner h2,.gbanner h2{font-size:19px!important}#gcontent>h3{font-size:16px!important}}
